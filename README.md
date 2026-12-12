@@ -69,7 +69,7 @@ Use conversation IDs in the selected project's recorded Eve traces to discover c
 
 ## Using the search bar
 
-The live browser opens from the `browserUrl` printed by Even. A separate simulated preview runs at http://127.0.0.1:5173/staging.html after `npm run dev:ui`. Click **Search traces...** for examples and field suggestions. Type to preview matching rows, use Up/Down and Enter to choose a suggestion, and Escape to dismiss the menu. Enter also remembers a valid query in the active trace tab’s recent searches. Each tab keeps its own recent queries until that tab closes or the app reloads. Remove a filter chip to remove its term, use the clear action to clear the query, or **Reset view** to clear that tab’s query.
+The live browser opens from the `browserUrl` printed by Even. A separate simulated preview runs at http://127.0.0.1:5173/staging.html after `npm run dev:ui`. Click **Search traces...** for examples and field suggestions. Type to preview matching rows, use Up/Down and Enter to choose a suggestion, and Escape to dismiss the menu. Enter also remembers a valid query in the active trace tab’s recent searches. Each tab keeps its own recent queries until that tab closes or the app reloads. Field filters appear as tokens inside the search bar when it loses focus. Hover or focus a token to reveal its remove button. Click the query to edit it as text, or use **Clear search** to clear the whole query.
 
 Use ordinary text when you do not need a field filter. Add `field:value` tags to narrow the question. Tags and plain text can be combined in one query:
 
@@ -98,7 +98,7 @@ Bare text searches original incoming input, tool arguments/results, replies and 
 
 Incomplete quotes, missing values, unknown fields and invalid durations show a validation message. The current query limit is 2000 characters and 32 terms. Only `error` is supported by `has:` and `tool.status:`. Missing timing cannot satisfy a numeric duration filter. A recorded tool error does not imply that the agent ultimately failed, and an ended span does not establish completion of the whole trace.
 
-Each matching row shows an excerpt and its source. Select the operation to open the best matching span in the inspector. **Why this trace matched** links to other matching spans. If content was not recorded, metadata can still match, but text search cannot recover absent prompts, outputs or error details.
+Search results use the standard trace rows. Select an operation to open the best matching span in the inspector. **Why this trace matched** links to other matching spans. If content was not recorded, metadata can still match, but text search cannot recover absent prompts, outputs or error details.
 
 The live browser uses actual Eve inventory and indexed search, scoped to its selected agent. Search is debounced, traces are always ordered newest first across the full result set before pagination, and **Load more traces** loads another page. The explorer has no sort controls; time-window filtering is planned as a separate control. Selecting a result fetches its full trace and opens the matching span; pruned traces and incomplete search coverage have explicit states.
 

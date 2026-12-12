@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { TraceSearch } from "./TraceSearch";
+import { parseTraceQuery, removeQueryToken } from "../../search/traceSearch";
 const suggestions = [
   {
     query: "tool:read_logs tool.status:error",
@@ -19,12 +20,21 @@ function Example(props) {
       {...props}
       value={value}
       onValueChange={setValue}
+      tokens={parseTraceQuery(value).tokens}
+      onRemoveToken={(token) => setValue(removeQueryToken(value, token))}
       suggestions={suggestions}
     />
   );
 }
 export const Default = { render: () => <Example /> };
 export const SuggestionsOpen = { render: () => <Example defaultOpen /> };
+export const Filters = {
+  render: () => (
+    <Example
+      initialValue={'tool:read_logs tool.status:error "deploy preview"'}
+    />
+  ),
+};
 export const InvalidQuery = {
   render: () => (
     <Example

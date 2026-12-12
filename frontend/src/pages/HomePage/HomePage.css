@@ -141,13 +141,6 @@ html[data-even-theme="light"]
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.even-home-control-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--even-space-gap-related);
-  min-height: var(--even-size-control-default);
-}
 .even-home-inspector-title {
   margin: 0 0 var(--even-space-gap-group);
   font-size: 1rem;
@@ -258,12 +251,6 @@ html[data-even-theme="light"]
 }
 .even-home-controls .even-trace-toolbar > .even-button {
   align-self: center;
-}
-.even-home .even-trace-operation-detail > span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .even-home mark {
   color: var(--even-selection-foreground);

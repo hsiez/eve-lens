@@ -1373,16 +1373,74 @@
     margin: 0;
   }
   :where(.even-trace-search-input) {
+    --trace-search-text-inset: calc(
+      var(--even-space-inset-compact) + var(--even-size-icon-default) +
+        var(--even-space-gap-related)
+    );
     position: relative;
   }
   :where(.even-trace-search-input > .even-input) {
     border-width: var(--even-size-border-control);
-    padding-inline-start: calc(
-      var(--even-space-inset-compact) + var(--even-size-icon-default) +
-        var(--even-space-gap-related)
-    );
+    padding-inline-start: var(--trace-search-text-inset);
     padding-inline-end: var(--even-size-control-default);
     font-family: var(--even-font-data);
+  }
+  :where(.even-trace-search-input[data-tokenized] > .even-input:not(:focus)) {
+    -webkit-text-fill-color: transparent;
+  }
+  :where(.even-trace-search-tokens) {
+    position: absolute;
+    inset-block: var(--even-size-border-control);
+    inset-inline: calc(
+        var(--trace-search-text-inset) + var(--even-size-border-control)
+      )
+      var(--even-size-control-default);
+    display: flex;
+    align-items: center;
+    gap: var(--even-space-gap-tight);
+    overflow: auto hidden;
+    scrollbar-width: none;
+    font-family: var(--even-font-data);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  :where(.even-trace-search-tokens > span) {
+    flex: none;
+  }
+  :where(.even-trace-search-token) {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    border-radius: var(--even-size-radius-control);
+    background: var(--even-surface-active);
+  }
+  :where(.even-trace-search-token > label) {
+    overflow: hidden;
+    padding-inline: var(--even-space-inset-compact)
+      var(--even-space-inset-tight);
+    text-overflow: ellipsis;
+    cursor: text;
+  }
+  :where(
+    .even-trace-search-input > .even-input:focus ~ .even-trace-search-tokens
+  ) {
+    opacity: 0;
+  }
+  :where(
+    .even-trace-search-input
+      > .even-input:not(:focus)
+      ~ .even-trace-search-tokens
+      :is(label, button)
+  ) {
+    pointer-events: auto;
+  }
+  :where(.even-trace-search-token > button):focus-visible {
+    outline-offset: calc(-1 * var(--even-size-focus-outline));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.even-trace-search-token:not(:hover, :focus-within) > button) {
+      opacity: 0;
+    }
   }
   :where(.even-trace-search-icon) {
     position: absolute;

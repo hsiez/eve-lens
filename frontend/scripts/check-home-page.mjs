@@ -136,7 +136,7 @@ export async function checkHomePage(page, base, theme, axe) {
   await page
     .getByText("No traces match these filters.", { exact: true })
     .waitFor();
-  await page.getByRole("button", { name: "Reset view" }).click();
+  await page.getByRole("button", { name: "Clear search" }).click();
   assert.match(await resultCount.innerText(), /13 traces/);
 
   assert.equal(
@@ -459,7 +459,8 @@ async function checkSearchPrototype(page, base, theme, axe) {
   await search.press("Enter");
   assert.match(await count.innerText(), /2 traces/);
   const operation = page.getByRole("button", {
-    name: /Check production deployment health/,
+    name: "Check production deployment health",
+    exact: true,
   });
   await operation.click();
   const inspector = page.getByRole("complementary", {
@@ -553,7 +554,7 @@ async function checkSearchPrototype(page, base, theme, axe) {
       if (cycle) await search.click();
       await search.press("Tab");
       await page.getByRole("listbox").waitFor({ state: "hidden" });
-      const nextControl = page.getByRole("button", { name: "Reset view" });
+      const nextControl = page.getByRole("button", { name: "Clear search" });
       assert.equal(
         await nextControl.evaluate(
           (node) =>

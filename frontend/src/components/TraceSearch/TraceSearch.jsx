@@ -1,12 +1,15 @@
 import React, { useId, useRef } from "react";
 import { Autocomplete } from "@base-ui/react/autocomplete";
+import { IconButton } from "../IconButton/IconButton";
 import { classes } from "../presentation";
-import { SearchIcon } from "../icons";
+import { CloseIcon, SearchIcon } from "../icons";
 
 export function TraceSearch({
   value = "",
   onValueChange,
   onCommit,
+  tokens = [],
+  onRemoveToken,
   suggestions = [],
   error,
   label = "Search traces",
@@ -18,6 +21,11 @@ export function TraceSearch({
 }) {
   const id = useId();
   const actions = useRef(null);
+  const showTokens =
+    !error &&
+    !disabled &&
+    !!onRemoveToken &&
+    tokens.some(({ field }) => field !== "text");
   return (
     <form
       className={classes("even-trace-search even-field", className)}
@@ -46,7 +54,10 @@ export function TraceSearch({
         openOnInputClick
         disabled={disabled}
       >
-        <div className="even-trace-search-input">
+        <div
+          className="even-trace-search-input"
+          data-tokenized={showTokens || undefined}
+        >
           <SearchIcon
             className="even-trace-search-icon"
             aria-hidden="true"
@@ -66,10 +77,42 @@ export function TraceSearch({
             }
             maxLength={2000}
           />
+          {showTokens && (
+            <div className="even-trace-search-tokens">
+              {tokens.map((token) =>
+                token.field === "text" ? (
+                  <span key={token.start} aria-hidden="true">
+                    {token.raw}
+                  </span>
+                ) : (
+                  <span className="even-trace-search-token" key={token.start}>
+                    <label htmlFor={id} title={token.raw} aria-hidden="true">
+                      {token.raw}
+                    </label>
+                    <IconButton
+                      label={`Remove ${token.raw} filter`}
+                      variant="ghost"
+                      size="small"
+                      onClick={(event) => {
+                        if (event.detail === 0)
+                          event.currentTarget.form?.elements
+                            .namedItem(id)
+                            ?.focus();
+                        onRemoveToken(token);
+                      }}
+                    >
+                      <CloseIcon focusable="false" />
+                    </IconButton>
+                  </span>
+                ),
+              )}
+            </div>
+          )}
           <Autocomplete.Clear
             className="even-button"
             data-variant="ghost"
             aria-label="Clear search"
+            tabIndex={0}
           >
             ×
           </Autocomplete.Clear>

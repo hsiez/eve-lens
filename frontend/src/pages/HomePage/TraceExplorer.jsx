@@ -170,22 +170,12 @@ export function TraceExplorer({
     setSpanId(undefined);
     setExpandedSpanIds(undefined);
   }
-  function changeFilter(update) {
+  function changeQuery(nextQuery) {
     setPreviewLocation(undefined);
     setSelection(undefined);
     setSpanId(undefined);
-    update();
+    setQuery(nextQuery);
   }
-  function clearFilters() {
-    changeFilter(() => {
-      setQuery("");
-    });
-  }
-  const filters = [
-    ...parsed.tokens
-      .filter((token) => token.field !== "text")
-      .map((token) => ({ id: `query:${token.start}`, label: token.raw })),
-  ];
   const state = error
     ? "error"
     : loading
@@ -224,9 +214,11 @@ export function TraceExplorer({
                     searchControl={
                       <TraceSearch
                         value={query}
-                        onValueChange={(value) =>
-                          changeFilter(() => setQuery(value))
+                        tokens={parsed.tokens}
+                        onRemoveToken={(token) =>
+                          changeQuery(removeQueryToken(query, token))
                         }
+                        onValueChange={changeQuery}
                         onCommit={(value) => {
                           if (value.trim() && !parseTraceQuery(value).error)
                             setRecentQueries((previous) =>
@@ -256,10 +248,6 @@ export function TraceExplorer({
                         error={parsed.error}
                       />
                     }
-                    query={query}
-                    onQueryChange={(value) =>
-                      changeFilter(() => setQuery(value))
-                    }
                     onRefresh={onRefresh}
                     refreshing={
                       refreshing ||
@@ -268,34 +256,7 @@ export function TraceExplorer({
                         !remote.loadingMore &&
                         filtered.length > 0)
                     }
-                    filters={filters}
-                    onRemoveFilter={(id) =>
-                      changeFilter(() =>
-                        id.startsWith("query:")
-                          ? setQuery(
-                              removeQueryToken(
-                                query,
-                                parsed.tokens.find(
-                                  (token) => `query:${token.start}` === id,
-                                ),
-                              ),
-                            )
-                          : undefined,
-                      )
-                    }
-                    onClearFilters={clearFilters}
                   />
-                  {(normalizedQuery || filters.length > 0) && (
-                    <div className="even-home-control-actions">
-                      <Button
-                        variant="ghost"
-                        size="compact"
-                        onClick={clearFilters}
-                      >
-                        Reset view
-                      </Button>
-                    </div>
-                  )}
                   {normalizedQuery &&
                     scope.some((trace) => trace.contentCaptured === false) && (
                       <p className="even-home-capture-note">
@@ -369,28 +330,6 @@ export function TraceExplorer({
                       onColumnWidthsChange={setColumnWidths}
                       selectedTraceId={selected?.traceId}
                       selectedOperationRef={operationRef}
-                      renderOperationDetail={
-                        normalizedQuery
-                          ? (trace) => {
-                              const matches =
-                                matchesByTrace.get(trace.traceId) ?? [];
-                              return matches[0] ? (
-                                <>
-                                  <span>
-                                    {matches[0].field} ·{" "}
-                                    {matches[0].operation ?? "Trace metadata"}
-                                    {matches.length > 1
-                                      ? ` · +${matches.length - 1} matches`
-                                      : ""}
-                                  </span>
-                                  <span>
-                                    <SearchExcerpt match={matches[0]} />
-                                  </span>
-                                </>
-                              ) : null;
-                            }
-                          : undefined
-                      }
                       onSelectTrace={(id) => {
                         setFocusInspector(true);
                         if (onOpenTrace) {

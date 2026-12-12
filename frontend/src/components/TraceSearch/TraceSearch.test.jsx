@@ -3,16 +3,19 @@ import { test, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TraceSearch } from "./TraceSearch";
+import { parseTraceQuery, removeQueryToken } from "../../search/traceSearch";
 const suggestions = [
   { query: "tool:read_logs", description: "Read operations" },
   { query: "tool:publish_release", description: "Publish operations" },
 ];
 function Example(props) {
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(props.initialValue ?? "");
   return (
     <TraceSearch
       value={value}
       onValueChange={setValue}
+      tokens={parseTraceQuery(value).tokens}
+      onRemoveToken={(token) => setValue(removeQueryToken(value, token))}
       suggestions={suggestions}
       {...props}
     />
@@ -93,4 +96,39 @@ test("passes cancellation details through without committing a rejected suggesti
   await user.click(screen.getByRole("option", { name: /tool:read_logs/ }));
   expect(screen.getByRole("combobox")).toHaveValue("");
   expect(commit).not.toHaveBeenCalled();
+});
+
+test("removes individual field tokens and restores the editable query from the bar", async () => {
+  const user = userEvent.setup();
+  const query = 'tool:read_logs output:"connection reset" request';
+  render(<Example initialValue={query} />);
+  const input = screen.getByRole("combobox", { name: "Search traces" });
+  const removeTool = screen.getByRole("button", {
+    name: "Remove tool:read_logs filter",
+  });
+
+  await user.click(screen.getByText("tool:read_logs", { selector: "label" }));
+  expect(input).toHaveFocus();
+  expect(input).toHaveValue(query);
+  await user.tab();
+  expect(removeTool).toHaveFocus();
+  await user.keyboard("{Enter}");
+  expect(input).toHaveFocus();
+  expect(input).toHaveValue('output:"connection reset" request');
+  expect(
+    screen.queryByRole("button", { name: "Remove tool:read_logs filter" }),
+  ).toBeNull();
+
+  await user.tab();
+  expect(
+    screen.getByRole("button", {
+      name: 'Remove output:"connection reset" filter',
+    }),
+  ).toHaveFocus();
+  await user.keyboard(" ");
+  expect(input).toHaveValue("request");
+  await user.tab();
+  expect(screen.getByRole("button", { name: "Clear search" })).toHaveFocus();
+  await user.keyboard("{Enter}");
+  expect(input).toHaveValue("");
 });
