@@ -13,6 +13,7 @@ import { metricValue, traceAgentName } from "./metrics";
 export function TraceTable({
   traces,
   reloads = [],
+  emptyMessage,
   selectedTraceId,
   selectedOperationRef,
   scrollRef,
@@ -37,6 +38,7 @@ export function TraceTable({
     defaultColumnWidths,
     onColumnWidthsChange,
   });
+  const rows = traceTimeline(traces, reloads, sort);
   return (
     <div
       ref={scrollRef}
@@ -119,7 +121,14 @@ export function TraceTable({
           </tr>
         </thead>
         <tbody>
-          {traceTimeline(traces, reloads, sort).map((row) => {
+          {rows.length === 0 && emptyMessage && (
+            <tr data-row-kind="empty">
+              <td colSpan={columns.length}>
+                <div className="even-trace-empty-message">{emptyMessage}</div>
+              </td>
+            </tr>
+          )}
+          {rows.map((row) => {
             if (row.kind === "reload")
               return (
                 <tr

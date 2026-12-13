@@ -67,6 +67,8 @@ export function TraceExplorer({
   const setQuery =
     controlledQuery === undefined ? setLocalQuery : onQueryChange;
   const [recentQueries, setRecentQueries] = useState([]);
+  const [searchPopup, setSearchPopup] = useState("closed");
+  const searchInput = useRef(null);
   const [detailTab, setDetailTab] = useState("spans");
   const [columnWidths, setColumnWidths] = useState({});
   const [selection, setSelection] = useState();
@@ -91,6 +93,7 @@ export function TraceExplorer({
   const focusOnClose = useRef(null);
   const scroll = useRef({ top: 0, left: 0, tableTop: 0 });
   if (!active && focusInspector) setFocusInspector(false);
+  if (!active && searchPopup !== "closed") setSearchPopup("closed");
   const attachView = useCallback((node) => {
     if (node) node.scrollTop = scroll.current.top;
   }, []);
@@ -179,6 +182,7 @@ export function TraceExplorer({
     setExpandedSpanIds(undefined);
   }
   function changeQuery(nextQuery) {
+    if (searchPopup === "browse") setSearchPopup("open");
     setPreviewLocation(undefined);
     setSelection(undefined);
     setSpanId(undefined);
@@ -193,7 +197,59 @@ export function TraceExplorer({
         : normalizedQuery
           ? "no-matches"
           : "empty";
+  const searching =
+    state === "loading" && normalizedQuery && !parsed.error && !filtered.length;
+  const emptyMessage = searching ? (
+    "Searching traces…"
+  ) : state === "no-matches" ? (
+    <>
+      <strong>No matching traces</strong>
+      <span>
+        <Button
+          variant="ghost"
+          className="even-home-search-text-action"
+          aria-label="Try a different search"
+          onClick={() => {
+            searchInput.current?.focus();
+            setSearchPopup("browse");
+          }}
+        >
+          Try
+        </Button>{" "}
+        a different search or{" "}
+        <Button
+          variant="ghost"
+          className="even-home-search-text-action"
+          aria-label="Clear filters"
+          onClick={() => {
+            searchInput.current?.focus();
+            changeQuery("");
+            setSearchPopup("closed");
+          }}
+        >
+          clear
+        </Button>{" "}
+        the filters.
+      </span>
+    </>
+  ) : undefined;
   if (preloadOnly) return null;
+  const searchCatalog = {
+    tools: remote.suggestions?.tools,
+    agents: [
+      ...(activeAgent
+        ? [activeAgent.id, activeAgent.name]
+        : agents.flatMap((agent) => [agent.id, agent.name])),
+      ...(remote.suggestions?.agents ?? []),
+    ].filter(Boolean),
+  };
+  const browsingSuggestions = searchPopup === "browse";
+  const suggestions = browsingSuggestions
+    ? [
+        ...searchSuggestions("tool:", traces, searchCatalog),
+        ...searchSuggestions("agent:", traces, searchCatalog),
+      ].slice(0, 8)
+    : searchSuggestions(query, traces, searchCatalog);
   return (
     <WorkbenchTabs.Panel value={tabId}>
       {active && (
@@ -236,19 +292,21 @@ export function TraceExplorer({
                               ].slice(0, 3),
                             );
                         }}
-                        recentQueries={recentQueries}
-                        suggestions={searchSuggestions(query, traces, {
-                          tools: remote.suggestions?.tools,
-                          agents: [
-                            ...(activeAgent
-                              ? [activeAgent.id, activeAgent.name]
-                              : agents.flatMap((agent) => [
-                                  agent.id,
-                                  agent.name,
-                                ])),
-                            ...(remote.suggestions?.agents ?? []),
-                          ].filter(Boolean),
-                        })}
+                        recentQueries={
+                          browsingSuggestions
+                            ? recentQueries.filter((recent) => recent !== query)
+                            : recentQueries
+                        }
+                        suggestions={
+                          browsingSuggestions && !suggestions.length
+                            ? searchSuggestions("", traces, searchCatalog)
+                            : suggestions
+                        }
+                        open={searchPopup !== "closed"}
+                        onOpenChange={(open) =>
+                          setSearchPopup(open ? "open" : "closed")
+                        }
+                        inputProps={{ ref: searchInput }}
                         error={parsed.error}
                       />
                     }
@@ -289,10 +347,17 @@ export function TraceExplorer({
                 aria-label="Trace explorer"
               >
                 <p className="even-home-results-status" role="status">
-                  {filtered.length} {filtered.length === 1 ? "trace" : "traces"}
-                  {dataSource && ` loaded of ${remote.total}`}
-                  {" · "}
-                  {activeAgent?.name ?? activeAgent?.id ?? "All agents"}
+                  {searching ? (
+                    "Searching traces…"
+                  ) : (
+                    <>
+                      {filtered.length}{" "}
+                      {filtered.length === 1 ? "trace" : "traces"}
+                      {dataSource && ` loaded of ${remote.total}`}
+                      {" · "}
+                      {activeAgent?.name ?? activeAgent?.id ?? "All agents"}
+                    </>
+                  )}
                 </p>
                 {dataSource && remote.coverage?.complete === false && (
                   <Notice>
@@ -305,7 +370,11 @@ export function TraceExplorer({
                   <Notice>{remote.notice}</Notice>
                 )}
                 <ResultsState
-                  state={parsed.error && !error && !loading ? "ready" : state}
+                  state={
+                    emptyMessage || (parsed.error && !error && !loading)
+                      ? "ready"
+                      : state
+                  }
                   error={error}
                   onRetry={onRefresh}
                   retainingResults={filtered.length > 0}
@@ -315,7 +384,7 @@ export function TraceExplorer({
                 )}
                 {!parsed.error &&
                   (!error || dataSource) &&
-                  filtered.length > 0 && (
+                  (filtered.length > 0 || emptyMessage) && (
                     <TraceTable
                       appearance="quiet"
                       density="compact"
@@ -329,7 +398,8 @@ export function TraceExplorer({
                         }
                       }}
                       traces={filtered}
-                      reloads={reloads}
+                      reloads={emptyMessage ? [] : reloads}
+                      emptyMessage={emptyMessage}
                       columnWidths={columnWidths}
                       onColumnWidthsChange={setColumnWidths}
                       selectedTraceId={selected?.traceId}

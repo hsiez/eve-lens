@@ -189,7 +189,17 @@ export const Default = {
 
 export const Empty = {
   render: function Example() {
-    return <TraceTable traces={[]} />;
+    return (
+      <TraceTable
+        traces={[]}
+        emptyMessage={
+          <>
+            <strong>No matching traces</strong>
+            <span>Try a different search or clear the filters.</span>
+          </>
+        }
+      />
+    );
   },
 };
 

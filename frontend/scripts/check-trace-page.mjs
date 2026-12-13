@@ -58,6 +58,28 @@ export async function checkTracePage(page, base, theme, axe) {
   assert.equal(statusOverflow.contained, true);
   assert.equal(await status.innerText(), "No recorded errors");
   const search = page.getByRole("combobox", { name: "Search traces" });
+  const headerHeight = (await columns.first().boundingBox()).height;
+  await search.fill("tool:no_such_tool");
+  await search.press("Enter");
+  const emptyCell = page.getByRole("cell", { name: /No matching traces/ });
+  await emptyCell.waitFor();
+  const emptyLayout = await emptyCell.evaluate((cell) => {
+    const scrollRegion = cell.closest(".even-table-scroll");
+    const results = scrollRegion.closest(".even-home-results");
+    const viewport = scrollRegion.getBoundingClientRect();
+    return {
+      cellBottom: cell.getBoundingClientRect().bottom,
+      contentBottom: viewport.top + scrollRegion.clientHeight,
+      viewportBottom: viewport.bottom,
+      resultsBottom: results.getBoundingClientRect().bottom,
+    };
+  });
+  assert.ok(Math.abs(emptyLayout.cellBottom - emptyLayout.contentBottom) <= 1);
+  assert.ok(
+    Math.abs(emptyLayout.viewportBottom - emptyLayout.resultsBottom) <= 1,
+  );
+  assert.equal((await columns.first().boundingBox()).height, headerHeight);
+
   await search.fill("deployment");
   await page.keyboard.press("Escape");
   const resize = page.getByRole("separator", {

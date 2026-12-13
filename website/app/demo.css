@@ -1,11 +1,12 @@
 .reader-site {
   --reader-page-gutter: var(--even-space-inset-spacious);
-  --reader-demo-proportion: 1;
+  --reader-architecture-proportion: 1;
   --reader-section-spacing: clamp(
     var(--even-space-gap-major),
     6vw,
     var(--even-space-gap-page-section)
   );
+  container: reader-site / inline-size;
   min-height: 100dvh;
   padding-block-start: var(--reader-section-spacing);
   padding-inline: var(--reader-page-gutter);
@@ -32,20 +33,34 @@
   gap: var(--even-space-gap-group);
 }
 
-.reader-demo-section {
-  inline-size: calc(
-    min(100%, var(--even-size-marketing-demo-width)) * var(--reader-demo-proportion)
-  );
+.reader-demo-section,
+.reader-details {
+  inline-size: min(100%, var(--even-size-marketing-demo-width));
 }
 
 .reader-demo-section {
-  block-size: calc(
-    clamp(
-      var(--even-size-marketing-demo-min-height),
-      76dvh,
-      var(--even-size-marketing-demo-max-height)
-    ) * var(--reader-demo-proportion)
+  block-size: clamp(
+    var(--even-size-marketing-demo-min-height),
+    82dvh,
+    var(--even-size-marketing-demo-max-height)
   );
+  overflow: hidden;
+  padding-inline: var(--even-space-inset-default);
+  border: var(--even-size-border-control) solid var(--even-border-default);
+  border-radius: calc(
+    var(--even-size-radius-panel) + var(--even-space-inset-default) +
+      var(--even-size-border-control)
+  );
+  background: var(--even-surface-page);
+}
+
+@container reader-site (width < 60rem) {
+  .reader-demo-section {
+    inline-size: auto;
+    margin-inline: calc(-1 * var(--reader-page-gutter));
+    border-inline: 0;
+    border-radius: 0;
+  }
 }
 
 .even-reader-demo.even-home {
@@ -60,7 +75,7 @@
 
 @media (width > 48rem) {
   .reader-site {
-    --reader-demo-proportion: 0.88;
+    --reader-architecture-proportion: 0.88;
   }
 }
 
@@ -186,14 +201,13 @@
 
 .reader-details {
   display: grid;
-  inline-size: min(100%, var(--even-size-marketing-demo-width));
   gap: var(--reader-section-spacing);
   padding-block: var(--reader-section-spacing);
 }
 
 .reader-architecture {
   justify-self: center;
-  inline-size: calc(100% * var(--reader-demo-proportion));
+  inline-size: calc(100% * var(--reader-architecture-proportion));
 }
 
 .reader-details h2,

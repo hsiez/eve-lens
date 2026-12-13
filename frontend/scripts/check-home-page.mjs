@@ -135,8 +135,10 @@ export async function checkHomePage(page, base, theme, axe) {
   assert.match(await resultCount.innerText(), /4 traces/);
   await search.fill("agent:research has:error");
   await search.press("Enter");
-  await page
-    .getByText("No traces match these filters.", { exact: true })
+  const noMatchesTable = page.getByRole("table", { name: "Recorded traces" });
+  await noMatchesTable.getByRole("columnheader", { name: "Time" }).waitFor();
+  await noMatchesTable
+    .getByRole("cell", { name: /No matching traces/ })
     .waitFor();
   await page.getByRole("button", { name: "Clear search" }).click();
   assert.match(await resultCount.innerText(), /13 traces/);

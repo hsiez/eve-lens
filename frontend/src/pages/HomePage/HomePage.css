@@ -130,7 +130,10 @@ html[data-even-theme="light"]
   min-width: 0;
   background: var(--even-surface-row-subtle-alternate);
 }
-.even-home-results:has(> .even-home-results-pagination) {
+.even-home-results:has(
+  > .even-home-results-pagination,
+  > .even-table-scroll tr[data-row-kind="empty"]
+) {
   padding-block-end: 0;
 }
 .even-home-results-pagination {
@@ -141,6 +144,19 @@ html[data-even-theme="light"]
   border-block-start: var(--even-size-border-control) solid
     var(--even-border-default);
   background: var(--even-surface-secondary);
+}
+.even-home-search-text-action.even-button {
+  min-height: var(--even-size-control-small);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--even-text-primary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.even-home-search-text-action.even-button:hover {
+  color: var(--even-text-link);
 }
 .even-home-results .even-trace-table [data-column-id="startedAt"] {
   padding-inline-start: var(--even-space-inset-default);

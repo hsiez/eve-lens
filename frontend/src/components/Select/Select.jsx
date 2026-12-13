@@ -1,5 +1,6 @@
 import React, { useId } from "react";
 import { Select as BaseSelect } from "@base-ui/react/select";
+import { OverlayPortal } from "../overlayTheme";
 import { classes } from "../presentation";
 import { Tooltip } from "../Tooltip/Tooltip";
 
@@ -42,7 +43,7 @@ export function Select({
             {indicator}
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
-        <BaseSelect.Portal className="even-overlay-portal">
+        <OverlayPortal portal={BaseSelect.Portal}>
           <BaseSelect.Positioner
             className="even-positioner"
             alignItemWithTrigger={alignItemWithTrigger}
@@ -74,7 +75,7 @@ export function Select({
               </BaseSelect.List>
             </BaseSelect.Popup>
           </BaseSelect.Positioner>
-        </BaseSelect.Portal>
+        </OverlayPortal>
       </BaseSelect.Root>
     </div>
   );

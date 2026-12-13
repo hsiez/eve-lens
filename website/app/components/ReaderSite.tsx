@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState, type ReactNode } from "react";
+import { OverlayTheme } from "../../../frontend/src/components/overlayTheme";
 import { DemoExperience } from "./DemoExperience";
 
 export function ReaderSite({
@@ -12,18 +13,19 @@ export function ReaderSite({
 }) {
   const [theme, setTheme] = useState("dark");
 
-  function chooseTheme(nextTheme: string) {
-    document.documentElement.dataset.evenTheme = nextTheme;
-    setTheme(nextTheme);
-  }
-
   return (
     <div className="reader-site">
       {intro}
-      <section className="reader-demo-section" aria-label="Interactive demo with sample data">
-        <Suspense fallback={null}>
-          <DemoExperience theme={theme} onThemeChange={chooseTheme} />
-        </Suspense>
+      <section
+        className="reader-demo-section"
+        aria-label="Interactive demo with sample data"
+        data-even-theme={theme}
+      >
+        <OverlayTheme value={theme}>
+          <Suspense fallback={null}>
+            <DemoExperience theme={theme} onThemeChange={setTheme} />
+          </Suspense>
+        </OverlayTheme>
       </section>
       {children}
     </div>

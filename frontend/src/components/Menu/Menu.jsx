@@ -1,6 +1,7 @@
 import React from "react";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 
+import { OverlayPortal } from "../overlayTheme";
 import { styledPart } from "../presentation";
 import { useMotionInput } from "../motionInput";
 
@@ -9,7 +10,7 @@ const Popup = styledPart(BaseMenu.Popup, "even-popup even-menu-popup");
 function Content({ children, side = "bottom", align = "start", ...props }) {
   useMotionInput();
   return (
-    <BaseMenu.Portal className="even-overlay-portal">
+    <OverlayPortal portal={BaseMenu.Portal}>
       <BaseMenu.Positioner
         className="even-positioner"
         side={side}
@@ -17,7 +18,7 @@ function Content({ children, side = "bottom", align = "start", ...props }) {
       >
         <Popup {...props}>{children}</Popup>
       </BaseMenu.Positioner>
-    </BaseMenu.Portal>
+    </OverlayPortal>
   );
 }
 export const Menu = Object.assign(

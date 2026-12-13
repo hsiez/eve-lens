@@ -3,6 +3,7 @@ import { test, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Menu } from "./Menu";
+import { OverlayTheme } from "../overlayTheme";
 test("supports keyboard selection, disabled items, dismissal and trigger focus", async () => {
   const user = userEvent.setup(),
     action = vi.fn();
@@ -105,5 +106,34 @@ test("radio groups preserve checked state, keyboard selection, cancellation and 
   expect(screen.getByRole("menuitemradio", { name: "Dark" })).toHaveAttribute(
     "aria-checked",
     "true",
+  );
+});
+
+test("a portaled menu tracks the theme of its own host", async () => {
+  function Example({ theme }) {
+    return (
+      <section aria-label="Embedded app" data-even-theme={theme}>
+        <OverlayTheme value={theme}>
+          <Menu defaultOpen>
+            <Menu.Content aria-label="Embedded menu">
+              <Menu.Item>Example action</Menu.Item>
+            </Menu.Content>
+          </Menu>
+        </OverlayTheme>
+      </section>
+    );
+  }
+  const { rerender } = render(<Example theme="light" />);
+  const host = screen.getByRole("region", { name: "Embedded app" });
+  const menu = await screen.findByRole("menu", { name: "Embedded menu" });
+  expect(host).not.toContainElement(menu);
+  expect(menu.closest("[data-even-theme]")).toHaveAttribute(
+    "data-even-theme",
+    "light",
+  );
+  rerender(<Example theme="dark" />);
+  expect(menu.closest("[data-even-theme]")).toHaveAttribute(
+    "data-even-theme",
+    "dark",
   );
 });
