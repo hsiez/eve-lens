@@ -150,3 +150,21 @@ test("shows selected-span duration and usage in the JSON header, preserving miss
     screen.getByRole("group", { name: "Selected span metrics" }),
   ).toHaveTextContent("Unknown duration");
 });
+
+test("span controls show short tips while keeping their specific accessible names", async () => {
+  const user = userEvent.setup();
+  render(<TraceRawPanel span={{ spanId: "sample" }} onClose={vi.fn()} />);
+  for (const [name, hint] of [
+    ["Copy raw span JSON", "Copy span"],
+    ["Close span inspector", "Close panel"],
+  ]) {
+    const control = screen.getByRole("button", { name });
+    await user.tab();
+    expect(control).toHaveFocus();
+    const tip = await screen.findByText(hint);
+    expect(tip).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(tip).not.toBeInTheDocument();
+    expect(control).toHaveAccessibleName(name);
+  }
+});

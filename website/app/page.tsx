@@ -1,8 +1,6 @@
-import { CopyInstallCommand } from "./components/CopyInstallCommand";
+import { InstallActions } from "./components/InstallActions";
 import { ReaderSite } from "./components/ReaderSite";
 import { WorkbenchArchitecture } from "./components/WorkbenchArchitecture";
-
-const repoUrl = "https://github.com/hsiez/even";
 
 export default function Home() {
   return (
@@ -18,21 +16,7 @@ export default function Home() {
           </header>
           <div className="reader-install" id="install">
             <p>Install with npm from your Eve project root, or fork on GitHub.</p>
-            <div className="reader-install-actions">
-              <CopyInstallCommand />
-              <a
-                className="reader-fork-link"
-                href={`${repoUrl}/fork`}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Fork on GitHub"
-                title="Fork on GitHub"
-              >
-                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <use href="/github-mark.svg#mark" />
-                </svg>
-              </a>
-            </div>
+            <InstallActions />
           </div>
         </div>
       }

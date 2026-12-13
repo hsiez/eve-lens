@@ -3,6 +3,8 @@
 Next.js marketing site and interactive UI preview for Eve Reader. The preview
 uses synthetic data and a canned chat response; it does not call an LLM or Eve.
 
+Follow the [shared tooltip guidelines](../frontend/README.md#when-to-use-tooltips) for marketing controls and the interactive preview. Use `even-ui` controls for icon-only actions and hints that reveal additional detail.
+
 ## Local development
 
 From this directory:

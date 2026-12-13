@@ -470,3 +470,26 @@ test("closing the composer cancels preflight and never sends an abandoned file",
   expect(file.arrayBuffer).not.toHaveBeenCalled();
   expect(send).not.toHaveBeenCalled();
 });
+
+test("scrolling pauses the attachment action hint without losing keyboard focus", async () => {
+  const user = userEvent.setup();
+  render(
+    <MessageComposer appearance="chat" allowAttachments onSend={vi.fn()} />,
+  );
+  await user.upload(
+    screen.getByLabelText("Choose attachments"),
+    localFile("report.txt"),
+  );
+  const remove = screen.getByRole("button", { name: "Remove report.txt" });
+  act(() => remove.focus());
+  expect(await screen.findByText("Remove attachment")).toBeVisible();
+  fireEvent.scroll(
+    screen
+      .getByRole("list", { name: "Attachments" })
+      .closest(".even-composer-attachment-shelf"),
+  );
+  expect(remove).toHaveFocus();
+  expect(screen.queryByText("Remove attachment")).toBeNull();
+  await user.keyboard("{Enter}");
+  expect(screen.getByRole("button", { name: "Attach files" })).toHaveFocus();
+});

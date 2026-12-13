@@ -396,3 +396,40 @@ test("the quiet appearance preserves recorded status, metrics, local timestamp d
   await user.keyboard("{Enter}");
   expect(select).toHaveBeenCalledExactlyOnceWith(trace.traceId);
 });
+
+test("partial token counts explain coverage while tiny and partial costs stay fully visible without hints", async () => {
+  const user = userEvent.setup();
+  render(
+    <TraceTable
+      traces={[
+        {
+          ...trace,
+          inputTokens: 3129,
+          outputTokens: 50,
+          stepCount: 3,
+          costUsd: 0.000078,
+          usageCoverage: { outputTokens: 2, costUsd: 1 },
+        },
+        { traceId: "tiny", costUsd: 0.00000078 },
+      ]}
+    />,
+  );
+  for (const label of [
+    "Input tokens: 3,129",
+    "Cost: $0.000078, partial total from 1 of 3 recorded steps",
+    "Cost: $0.00000078",
+    "Recorded steps: 3",
+    "Output tokens not recorded",
+  ]) {
+    const metric = screen.getByLabelText(label);
+    expect(metric).not.toHaveAttribute("title");
+    expect(metric).not.toHaveAttribute("data-base-ui-tooltip-trigger");
+    expect(metric.tabIndex).toBe(-1);
+  }
+  const partial = "Output tokens: 50, partial total from 2 of 3 recorded steps";
+  await user.hover(screen.getByLabelText(partial));
+  expect(await screen.findByText(partial)).toBeVisible();
+  await user.keyboard("{Escape}");
+  expect(screen.getByText("$0.000078+")).toBeVisible();
+  expect(screen.getByText("$0.00000078")).toBeVisible();
+});

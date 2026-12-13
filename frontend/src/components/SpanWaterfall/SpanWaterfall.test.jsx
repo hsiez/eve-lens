@@ -354,3 +354,23 @@ test("brings offscreen operations back into view at the current zoom", async () 
   expect(bar(early)).toBeNull();
   expect(tickSpacing()).toBe(spacing);
 });
+
+test("row hints describe the next action without repeating the span name", async () => {
+  const user = userEvent.setup();
+  render(
+    <SpanWaterfall spans={spans}>
+      <SpanWaterfall.Tree />
+    </SpanWaterfall>,
+  );
+  const toggle = screen.getByRole("button", {
+    name: "Expand Agent activation",
+  });
+  await user.hover(toggle);
+  expect(await screen.findByText("Open row")).toBeVisible();
+  await user.click(toggle);
+  await user.unhover(toggle);
+  await user.hover(
+    screen.getByRole("button", { name: "Collapse Agent activation" }),
+  );
+  expect(await screen.findByText("Close row")).toBeVisible();
+});

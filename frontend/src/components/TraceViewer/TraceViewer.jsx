@@ -345,7 +345,7 @@ function ViewSwitch() {
             key={value}
             value={value}
             render={
-              <IconButton label={label} size="small" tooltip={label}>
+              <IconButton label={label} size="small">
                 <Icon focusable="false" />
               </IconButton>
             }

@@ -1,6 +1,7 @@
 import React from "react";
 import { CopyButton } from "../CopyButton/CopyButton";
 import { Duration } from "../Duration/Duration";
+import { MetricValue } from "../TraceTable/MetricValue";
 import { Timestamp } from "../Timestamp/Timestamp";
 import { TraceStatus } from "../TraceStatus/TraceStatus";
 import { metricValue } from "../TraceTable/metrics";
@@ -31,8 +32,7 @@ function TraceMetric({ trace, label, field, unit, suffix }) {
   return (
     <div>
       <dt className="even-visually-hidden">{label}</dt>
-      <dd title={metric.label} aria-label={metric.label}>
-        {metric.text}
+      <MetricValue as="dd" metric={metric}>
         {unit && ` ${unit}`}
         {suffix && (
           <>
@@ -40,7 +40,7 @@ function TraceMetric({ trace, label, field, unit, suffix }) {
             <span className="even-home-trace-page-metric-label">{suffix}</span>
           </>
         )}
-      </dd>
+      </MetricValue>
     </div>
   );
 }

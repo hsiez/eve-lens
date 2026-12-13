@@ -32,17 +32,18 @@ export function CopyButton({
   if (request.value !== value) setRequest(fresh());
   const { status, pending, hintOpen, token } = request;
   const tooltipFeedback = feedback === "tooltip";
-  const confirmationOpen = tooltipFeedback && status === "Copied." && !pending;
+  const confirmed = status === "Copied." && !pending;
+  const confirmationOpen = tooltipFeedback && confirmed;
   const tooltipOpen = hintOpen || confirmationOpen;
   useEffect(() => {
-    if (!confirmationOpen) return;
+    if (!confirmed) return;
     const timeout = setTimeout(() => {
       setRequest((current) =>
         current === request ? { ...current, status: "" } : current,
       );
     }, COPY_CONFIRMATION_MS);
     return () => clearTimeout(timeout);
-  }, [confirmationOpen, request]);
+  }, [confirmed, request]);
 
   function update(next) {
     setRequest((current) =>
@@ -77,6 +78,7 @@ export function CopyButton({
       size="compact"
       {...props}
       {...(iconOnly ? { label } : {})}
+      tooltip={tooltipFeedback ? false : props.tooltip}
       pending={pending}
       onClick={copy}
     >

@@ -138,7 +138,12 @@ export const ControlsPreview = {
           </>
         }
         actions={
-          <IconButton label="Dictation (preview only)" variant="ghost" disabled>
+          <IconButton
+            label="Dictation (preview only)"
+            tooltip="Dictate"
+            variant="ghost"
+            disabled
+          >
             <DictationIcon />
           </IconButton>
         }

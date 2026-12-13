@@ -9,6 +9,7 @@ export function Button({
   variant = "secondary",
   size = "default",
   tooltip = undefined,
+  tooltipDisabled = false,
   className = "",
   ...props
 }) {
@@ -24,7 +25,7 @@ export function Button({
     />
   );
   return tooltip ? (
-    <Tooltip disabled={disabled || pending}>
+    <Tooltip disabled={tooltipDisabled || disabled || pending}>
       <Tooltip.Trigger render={button} />
       <Tooltip.Content>{tooltip}</Tooltip.Content>
     </Tooltip>

@@ -418,7 +418,6 @@ export const WorkedSummary = {
         executionAction: (
           <IconButton
             label="View trace"
-            title="View trace"
             variant="ghost"
             size="small"
             onClick={() => setTraceVisible(!traceVisible)}

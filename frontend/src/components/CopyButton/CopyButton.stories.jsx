@@ -11,7 +11,12 @@ export const Default = {
 };
 export const IconOnly = {
   render: () => (
-    <CopyButton iconOnly value={trace.traceId} label="Copy trace ID" />
+    <CopyButton
+      iconOnly
+      tooltip="Copy ID"
+      value={trace.traceId}
+      label="Copy trace ID"
+    />
   ),
 };
 export const WithIcon = {

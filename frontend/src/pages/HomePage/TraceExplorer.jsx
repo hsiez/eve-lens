@@ -503,7 +503,7 @@ export function TraceExplorer({
                             render={
                               <IconButton
                                 label="Open in tab"
-                                tooltip="Open in tab"
+                                tooltip="Open tab"
                                 variant="ghost"
                                 size="compact"
                                 pending={detail.loading}
@@ -527,7 +527,7 @@ export function TraceExplorer({
                             render={
                               <IconButton
                                 label="Close trace inspector"
-                                tooltip="Close trace inspector"
+                                tooltip="Close drawer"
                                 variant="ghost"
                                 size="compact"
                               />

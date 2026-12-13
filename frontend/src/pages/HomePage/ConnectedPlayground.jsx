@@ -68,7 +68,6 @@ export default function ConnectedPlayground({
               executionAction: (
                 <IconButton
                   label="View trace"
-                  tooltip="View trace"
                   variant="ghost"
                   size="small"
                   onClick={() =>

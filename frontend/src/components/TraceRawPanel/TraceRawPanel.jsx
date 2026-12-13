@@ -66,11 +66,12 @@ function SpanPayload({ span, usage, contentRef, onClose }) {
             size="small"
             value={serializeValue(span)}
             label="Copy raw span JSON"
+            tooltip="Copy span"
           />
           {onClose && (
             <IconButton
               label="Close span inspector"
-              tooltip="Close span inspector"
+              tooltip="Close panel"
               variant="secondary"
               size="small"
               onClick={onClose}

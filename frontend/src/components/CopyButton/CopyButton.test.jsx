@@ -126,3 +126,35 @@ test("the Copy hint becomes a one-second confirmation after copying", async () =
     vi.useRealTimers();
   }
 });
+
+test.each(["iconOnly", "withIcon"])(
+  "%s restores the original copy icon one second after the latest success",
+  async (mode) => {
+    userEvent.setup();
+    vi.useFakeTimers();
+    try {
+      vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+      render(<CopyButton value="reply" {...{ [mode]: true }} />);
+      const button = screen.getByRole("button", { name: "Copy" });
+      const icon = () => button.querySelector("svg").innerHTML;
+      const original = icon();
+      const click = async () => {
+        await act(async () => {
+          fireEvent.click(button);
+        });
+      };
+      await click();
+      expect(icon()).not.toBe(original);
+      await act(() => vi.advanceTimersByTimeAsync(500));
+      await click();
+      await act(() => vi.advanceTimersByTimeAsync(999));
+      expect(screen.getByRole("status")).toHaveTextContent("Copied.");
+      expect(icon()).not.toBe(original);
+      await act(() => vi.advanceTimersByTimeAsync(1));
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+      expect(icon()).toBe(original);
+    } finally {
+      vi.useRealTimers();
+    }
+  },
+);
