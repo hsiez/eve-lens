@@ -1342,6 +1342,14 @@
     font-size: 1.25rem;
     font-weight: 600;
   }
+  :where(.even-trace-title) {
+    min-width: 0;
+    margin: 0;
+    color: var(--even-text-secondary);
+    font-size: var(--even-font-size-body);
+    font-weight: 300;
+    overflow-wrap: anywhere;
+  }
   :where(.even-workbench > main > p) {
     color: var(--even-text-secondary);
     margin-block: var(--even-space-gap-related) var(--even-space-gap-section);
@@ -2380,7 +2388,7 @@
   }
   :where(.even-playground-header-row) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--even-space-gap-tight);
     min-height: var(--even-size-control-default);
@@ -2411,10 +2419,12 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  :where(.even-playground-header-row > .even-copy-error) {
-    order: 1;
-    grid-column: 1 / -1;
-    text-align: end;
+  :where(.even-playground-header-traces) {
+    gap: var(--even-space-gap-tight);
+    padding-inline: var(--even-space-inset-tight);
+    border: 0;
+    color: var(--even-text-secondary);
+    font-weight: normal;
   }
   :where(.even-playground-header-trace-icon) {
     width: var(--even-size-icon-default);
@@ -3663,6 +3673,7 @@
     font-size: var(--even-font-size-ui);
   }
   :where(.even-trace-execution-header) {
+    padding-block-end: 0;
     padding-inline: var(--even-space-inset-compact);
     border-block-end-color: var(--even-border-default);
   }
@@ -3938,8 +3949,11 @@
   :where(.even-trace-viewer-path .even-trace-path) {
     overflow: visible;
   }
-  :where(.even-trace-execution-header + .even-trace-path) {
-    padding-block-start: 0;
+  :where(
+    .even-trace-execution-header + .even-trace-path,
+    .even-trace-execution-header + .even-span-timeline-body
+  ) {
+    padding-block-start: var(--even-space-inset-compact);
   }
   :where(.even-trace-empty) {
     color: var(--even-text-secondary);

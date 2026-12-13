@@ -255,7 +255,7 @@ export function TraceExplorer({
       {active && (
         <>
           <header className="even-home-header even-home-control-area">
-            <h1>Workspace traces</h1>
+            <h1 className="even-trace-title">Workspace traces</h1>
           </header>
           <div
             className={`even-home-explorer${onOpenTrace ? " even-home-explorer-drawer-layout" : ""}`}

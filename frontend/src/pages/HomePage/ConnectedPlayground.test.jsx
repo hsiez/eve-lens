@@ -10,7 +10,6 @@ vi.mock("eve/react", () => ({ useEveAgent: vi.fn() }));
 
 test("Eve's first message shows the session header and its trace action", async () => {
   const user = userEvent.setup();
-  const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
   const openSessionTraces = vi.fn();
   const native = {
     events: [],
@@ -58,8 +57,9 @@ test("Eve's first message shows the session header and its trace action", async 
   });
   rerender(React.cloneElement(content));
   expect(screen.getByText("Selected agent path")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Copy session ID" }));
-  expect(write).toHaveBeenCalledWith("wrun_first");
+  expect(screen.queryByText("session")).toBeNull();
+  expect(screen.queryByText(/wrun/)).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Copy session ID/ })).toBeNull();
   await user.click(screen.getByRole("button", { name: "Traces", exact: true }));
   expect(openSessionTraces).toHaveBeenCalledWith("wrun_first");
   expect(screen.queryByText("Choose agent")).toBeNull();
@@ -87,7 +87,8 @@ test("an existing session does not show the new-chat welcome state during an emp
     screen.queryByRole("heading", { name: "See your agent in action" }),
   ).toBeNull();
   expect(screen.getByText("Selected agent path")).toBeVisible();
-  expect(screen.getByRole("button", { name: "Copy session ID" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: /^Copy session ID/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Traces" })).toBeNull();
   expect(screen.queryByText("Choose agent")).toBeNull();
   expect(screen.getByRole("textbox", { name: "Message" })).toBeVisible();
 });

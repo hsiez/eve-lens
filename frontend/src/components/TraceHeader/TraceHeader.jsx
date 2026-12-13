@@ -48,7 +48,9 @@ function TraceMetric({ trace, label, field, unit, suffix }) {
 export function TraceHeader({ trace }) {
   return (
     <header className="even-home-trace-page-header">
-      <h1>{trace.label ?? "Recorded execution"}</h1>
+      <h1 className="even-trace-title">
+        {trace.label ?? "Recorded execution"}
+      </h1>
       <TraceStatus errorCount={trace.errorSpanCount} mode="errors" />
       <dl className="even-home-trace-page-metadata" aria-label="Trace stats">
         <div>
