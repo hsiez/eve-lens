@@ -1862,14 +1862,16 @@
     padding: var(--even-space-inset-default) 0;
     color: var(--even-text-secondary);
   }
-  :where(.even-trace-reload-content) {
+  :where(.even-trace-reload-content, .even-trace-empty-message) {
     position: sticky;
     inset-inline-start: 0;
+    max-inline-size: 100cqi;
+    text-align: center;
+  }
+  :where(.even-trace-reload-content) {
     display: flex;
     align-items: center;
-    max-inline-size: 100cqi;
     gap: var(--even-space-gap-group);
-    text-align: center;
   }
   :where(.even-trace-reload-content)::before,
   :where(.even-trace-reload-content)::after {
@@ -1884,10 +1886,30 @@
   :where(.even-trace-reload strong) {
     color: var(--even-text-primary);
   }
-  :where(.even-table tbody tr:not([data-row-kind="reload"]):hover) {
+  :where(.even-trace-table tr[data-row-kind="empty"] > td) {
+    padding: 0;
+    background: var(--trace-stripe-base);
+  }
+  :where(.even-trace-empty-message) {
+    box-sizing: border-box;
+    display: grid;
+    justify-items: center;
+    gap: var(--even-space-gap-tight);
+    padding: var(--even-space-inset-generous) var(--even-space-inset-default);
+    color: var(--even-text-secondary);
+    font-family: var(--even-font-ui);
+  }
+  :where(.even-trace-empty-message strong) {
+    color: var(--even-text-primary);
+  }
+  :where(
+    .even-table
+      tbody
+      tr:not([data-row-kind="reload"], [data-row-kind="empty"]):hover
+  ) {
     background: var(--even-surface-hover);
   }
-  :where(.even-trace-table tbody tr:not([data-row-kind="reload"]):hover) {
+  :where(.even-trace-table tbody tr[data-row-kind="trace"]:hover) {
     background: var(--even-surface-row-hover);
   }
   :where(.even-table tr[data-selected]) {

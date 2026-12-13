@@ -243,7 +243,7 @@ The backend reuses Eve's step-only token/cost totals and adds `stepCount`, optio
 
 `TraceTable` uses the self-hosted Geist Mono variable font through `decision.font.data`, with Agent and Operation columns using the regular system sans-serif through `decision.font.ui`. Their headers use that UI font too; Time and metric headers retain the data font. Font assets ship with the frontend via `@fontsource-variable/geist-mono`; no runtime font CDN is needed. Other UI controls keep their existing appearance through the same UI-font decision.
 
-Pass `aria-label` to give the results scroll region a distinct accessible name when composing multiple tables; the default is “Recorded trace results.”
+Pass `aria-label` to give the results scroll region a distinct accessible name when composing multiple tables; the default is “Recorded trace results.” Pass `emptyMessage` to show a message across the body when the table has no rows. Trace Explorer uses this row while a search is pending and when it returns no matches.
 
 `TraceTable` keeps column widths locally by default. Pass `defaultColumnWidths` for initial overrides, or `columnWidths` with `onColumnWidthsChange` for controlled widths. Keys are `startedAt`, `durationMs`, `agent`, `operation`, `session`, `inputTokens`, `outputTokens`, `costUsd`, and `stepCount`; override values are finite CSS-pixel numbers, clamped to each column’s limits. Passing an empty controlled map restores defaults. Status has no handle and fills the remaining space with a minimum width.
 

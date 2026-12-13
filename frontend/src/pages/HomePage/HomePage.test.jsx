@@ -616,12 +616,19 @@ test("combines agent scope with search filters and can recover from no results",
   );
   expect(search).toHaveValue("");
   expect(screen.getByRole("status")).toHaveTextContent("4 traces · Support");
-  await user.type(
-    screen.getByRole("combobox", { name: "Search traces" }),
-    "not a recorded operation",
-  );
+  const table = screen.getByRole("table", { name: "Recorded traces" });
+  await user.type(search, "not a recorded operation");
   await user.keyboard("{Escape}");
-  expect(screen.getByText("No traces match these filters.")).toBeVisible();
+  expect(screen.getByRole("table", { name: "Recorded traces" })).toBe(table);
+  expect(
+    within(table).getByRole("columnheader", { name: "Time" }),
+  ).toBeVisible();
+  expect(
+    within(table).getByRole("cell", { name: /No matching traces/ }),
+  ).toHaveAttribute(
+    "colspan",
+    String(within(table).getAllByRole("columnheader").length),
+  );
   await user.click(screen.getByRole("button", { name: "Clear search" }));
   expect(screen.getByRole("status")).toHaveTextContent("4 traces · Support");
   expect(screen.getByRole("combobox", { name: "Search traces" })).toHaveValue(

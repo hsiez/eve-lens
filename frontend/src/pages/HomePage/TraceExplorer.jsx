@@ -193,6 +193,16 @@ export function TraceExplorer({
         : normalizedQuery
           ? "no-matches"
           : "empty";
+  const searching =
+    state === "loading" && normalizedQuery && !parsed.error && !filtered.length;
+  const emptyMessage = searching ? (
+    "Searching traces…"
+  ) : state === "no-matches" ? (
+    <>
+      <strong>No matching traces</strong>
+      <span>Try a different search or clear the filters.</span>
+    </>
+  ) : undefined;
   if (preloadOnly) return null;
   return (
     <WorkbenchTabs.Panel value={tabId}>
@@ -289,10 +299,17 @@ export function TraceExplorer({
                 aria-label="Trace explorer"
               >
                 <p className="even-home-results-status" role="status">
-                  {filtered.length} {filtered.length === 1 ? "trace" : "traces"}
-                  {dataSource && ` loaded of ${remote.total}`}
-                  {" · "}
-                  {activeAgent?.name ?? activeAgent?.id ?? "All agents"}
+                  {searching ? (
+                    "Searching traces…"
+                  ) : (
+                    <>
+                      {filtered.length}{" "}
+                      {filtered.length === 1 ? "trace" : "traces"}
+                      {dataSource && ` loaded of ${remote.total}`}
+                      {" · "}
+                      {activeAgent?.name ?? activeAgent?.id ?? "All agents"}
+                    </>
+                  )}
                 </p>
                 {dataSource && remote.coverage?.complete === false && (
                   <Notice>
@@ -305,7 +322,11 @@ export function TraceExplorer({
                   <Notice>{remote.notice}</Notice>
                 )}
                 <ResultsState
-                  state={parsed.error && !error && !loading ? "ready" : state}
+                  state={
+                    emptyMessage || (parsed.error && !error && !loading)
+                      ? "ready"
+                      : state
+                  }
                   error={error}
                   onRetry={onRefresh}
                   retainingResults={filtered.length > 0}
@@ -315,7 +336,7 @@ export function TraceExplorer({
                 )}
                 {!parsed.error &&
                   (!error || dataSource) &&
-                  filtered.length > 0 && (
+                  (filtered.length > 0 || emptyMessage) && (
                     <TraceTable
                       appearance="quiet"
                       density="compact"
@@ -329,7 +350,8 @@ export function TraceExplorer({
                         }
                       }}
                       traces={filtered}
-                      reloads={reloads}
+                      reloads={emptyMessage ? [] : reloads}
+                      emptyMessage={emptyMessage}
                       columnWidths={columnWidths}
                       onColumnWidthsChange={setColumnWidths}
                       selectedTraceId={selected?.traceId}
