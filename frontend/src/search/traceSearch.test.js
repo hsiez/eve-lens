@@ -18,16 +18,16 @@ test("completes summary metadata and retained catalog values without captured sp
     searchSuggestions("agent:Hel", summaries).map((item) => item.query),
   ).toContain("agent:Helper");
   expect(
-    searchSuggestions("tool:", [], [], { tools: ["read_logs"] }).map(
+    searchSuggestions("tool:", [], { tools: ["read_logs"] }).map(
       (item) => item.query,
     ),
   ).toContain("tool:read_logs");
   expect(
-    searchSuggestions("agent:", [], [], { agents: ["support"] }).map(
+    searchSuggestions("agent:", [], { agents: ["support"] }).map(
       (item) => item.query,
     ),
   ).toContain("agent:support");
-  const [suggestion] = searchSuggestions("agent:", [], [], {
+  const [suggestion] = searchSuggestions("agent:", [], {
     agents: ['Support "helper"'],
   });
   expect(parseTraceQuery(suggestion.query)).toMatchObject({
@@ -126,10 +126,6 @@ test("removes just the selected token and suggests values without replacing earl
       (item) => item.query === "agent:release tool:read_logs",
     ),
   ).toBe(true);
-  expect(searchSuggestions("", previewTraces, ["agent:release"])[0]).toEqual({
-    query: "agent:release",
-    description: "Recent search",
-  });
 });
 
 test("colons inside quoted text stay literal and comparison filters compose", () => {

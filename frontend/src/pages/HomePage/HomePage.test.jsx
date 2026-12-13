@@ -417,17 +417,17 @@ test("each tab contains its own title below the tab strip", async () => {
   expect(
     within(
       screen.getByRole("tabpanel", { name: "Traces", exact: true }),
-    ).getByRole("heading", { level: 1, name: "Traces" }),
+    ).getByRole("heading", { level: 1, name: "Workspace traces" }),
   ).toBeVisible();
   await newTab(user, "Open traces dashboard");
   expect(
     within(
       screen.getByRole("tabpanel", { name: "Traces 2", exact: true }),
-    ).getByRole("heading", { level: 1, name: "Traces 2" }),
+    ).getByRole("heading", { level: 1, name: "Workspace traces" }),
   ).toBeVisible();
   expect(
-    screen.queryByRole("heading", { level: 1, name: "Traces", exact: true }),
-  ).toBeNull();
+    screen.getAllByRole("heading", { level: 1, name: "Workspace traces" }),
+  ).toHaveLength(1);
   await newTab(user, "New Chat Support");
   expect(
     within(
@@ -569,7 +569,7 @@ test("starts on all agents’ traces and searches across operations, agents and 
   const user = userEvent.setup();
   render(<HomePage {...props} />);
   expect(
-    screen.getByRole("heading", { level: 1, name: "Traces" }),
+    screen.getByRole("heading", { level: 1, name: "Workspace traces" }),
   ).toBeVisible();
   expect(screen.queryByText("Staging · simulated data")).toBeNull();
   expect(
@@ -787,9 +787,12 @@ test("query errors are recoverable and history search explicitly includes copied
   await user.clear(input);
   await user.click(input);
   expect(
-    screen.getByRole("option", {
-      name: /context:"deploy preview" Recent search/,
-    }),
+    within(screen.getByRole("group", { name: "Recent queries" })).getByRole(
+      "option",
+      {
+        name: 'context:"deploy preview"',
+      },
+    ),
   ).toBeVisible();
 });
 

@@ -5,8 +5,8 @@ import userEvent from "@testing-library/user-event";
 import { TraceSearch } from "./TraceSearch";
 import { parseTraceQuery, removeQueryToken } from "../../search/traceSearch";
 const suggestions = [
-  { query: "tool:read_logs", description: "Read operations" },
-  { query: "tool:publish_release", description: "Publish operations" },
+  { query: "tool:read_logs" },
+  { query: "tool:publish_release" },
 ];
 function Example(props) {
   const [value, setValue] = useState(props.initialValue ?? "");
@@ -32,6 +32,8 @@ test("Base UI navigates suggestions, commits a query, dismisses and clears", asy
   expect(
     screen.getByRole("listbox", { name: "Search suggestions" }),
   ).toBeVisible();
+  expect(screen.getByRole("group", { name: "Suggestions" })).toBeVisible();
+  expect(screen.queryByRole("group", { name: "Recent queries" })).toBeNull();
   await user.keyboard("{ArrowDown}{Enter}");
   expect(input).toHaveValue("tool:read_logs");
   expect(input).toHaveAccessibleName("Search traces");
@@ -43,6 +45,43 @@ test("Base UI navigates suggestions, commits a query, dismisses and clears", asy
   expect(screen.queryByRole("listbox")).toBeNull();
   await user.click(screen.getByRole("button", { name: "Clear search" }));
   expect(input).toHaveValue("");
+});
+test("puts recent queries first, skips duplicate suggestions, and filters history while editing", async () => {
+  const user = userEvent.setup();
+  const commit = vi.fn();
+  render(
+    <Example
+      recentQueries={["agent:support", "tool:read_logs"]}
+      onCommit={commit}
+    />,
+  );
+  const input = screen.getByRole("combobox");
+  await user.click(input);
+  const list = () => within(screen.getByRole("listbox"));
+  expect(list().getAllByRole("group")).toHaveLength(2);
+  const [first, second, third] = list().getAllByRole("option");
+  expect(first).toHaveAccessibleName("agent:support");
+  expect(second).toHaveAccessibleName("tool:read_logs");
+  expect(third).toHaveAccessibleName("tool:publish_release");
+  expect(
+    list().getAllByRole("option", { name: /tool:read_logs/ }),
+  ).toHaveLength(1);
+  await user.keyboard("{ArrowDown}{Enter}");
+  expect(commit).toHaveBeenCalledWith("agent:support");
+  await user.click(input);
+  expect(
+    within(list().getByRole("group", { name: "Recent queries" })).getAllByRole(
+      "option",
+    ),
+  ).toHaveLength(2);
+  await user.clear(input);
+  await user.type(input, "tool:rea");
+  expect(
+    within(list().getByRole("group", { name: "Recent queries" })).getAllByRole(
+      "option",
+    ),
+  ).toHaveLength(1);
+  expect(list().queryByRole("option", { name: "agent:support" })).toBeNull();
 });
 test("free text submits without forcing a suggestion and links validation", async () => {
   const user = userEvent.setup();

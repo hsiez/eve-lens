@@ -58,7 +58,6 @@ export function TraceExplorer({
   active,
   preloadOnly = false,
   tabId,
-  title,
   onOpenTrace,
 }) {
   const [localQuery, setLocalQuery] = useState(initialQuery);
@@ -191,7 +190,7 @@ export function TraceExplorer({
       {active && (
         <>
           <header className="even-home-header even-home-control-area">
-            <h1>{title}</h1>
+            <h1>Workspace traces</h1>
           </header>
           <div
             className={`even-home-explorer${onOpenTrace ? " even-home-explorer-drawer-layout" : ""}`}
@@ -228,23 +227,19 @@ export function TraceExplorer({
                               ].slice(0, 3),
                             );
                         }}
-                        suggestions={searchSuggestions(
-                          query,
-                          traces,
-                          recentQueries,
-                          {
-                            tools: remote.suggestions?.tools,
-                            agents: [
-                              ...(activeAgent
-                                ? [activeAgent.id, activeAgent.name]
-                                : agents.flatMap((agent) => [
-                                    agent.id,
-                                    agent.name,
-                                  ])),
-                              ...(remote.suggestions?.agents ?? []),
-                            ].filter(Boolean),
-                          },
-                        )}
+                        recentQueries={recentQueries}
+                        suggestions={searchSuggestions(query, traces, {
+                          tools: remote.suggestions?.tools,
+                          agents: [
+                            ...(activeAgent
+                              ? [activeAgent.id, activeAgent.name]
+                              : agents.flatMap((agent) => [
+                                  agent.id,
+                                  agent.name,
+                                ])),
+                            ...(remote.suggestions?.agents ?? []),
+                          ].filter(Boolean),
+                        })}
                         error={parsed.error}
                       />
                     }

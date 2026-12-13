@@ -103,10 +103,11 @@ html[data-even-theme="light"]
   padding: var(--even-space-inset-default) var(--even-space-inset-spacious);
   border-bottom: 0;
 }
-.even-home-header h1,
-.even-home-trace-page-title h1 {
-  font-size: 1.75rem;
-  letter-spacing: -0.035em;
+.even-home-header h1 {
+  margin: 0;
+  color: var(--even-text-secondary);
+  font-size: var(--even-font-size-ui);
+  font-weight: 300;
 }
 .even-home-actions {
   display: flex;

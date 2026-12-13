@@ -404,7 +404,6 @@
   :where(
     .even-menu-label,
     .even-trace-search-heading,
-    .even-trace-search-footer,
     .even-trace-search-popup .even-help
   ) {
     cursor: default;
@@ -1377,12 +1376,15 @@
       var(--even-space-inset-compact) + var(--even-size-icon-default) +
         var(--even-space-gap-related)
     );
+    --trace-search-clear-space: calc(
+      var(--even-size-control-small) + 2 * var(--even-space-inset-compact)
+    );
     position: relative;
   }
   :where(.even-trace-search-input > .even-input) {
     border-width: var(--even-size-border-control);
     padding-inline-start: var(--trace-search-text-inset);
-    padding-inline-end: var(--even-size-control-default);
+    padding-inline-end: var(--trace-search-clear-space);
     font-family: var(--even-font-data);
   }
   :where(.even-trace-search-input[data-tokenized] > .even-input:not(:focus)) {
@@ -1394,7 +1396,7 @@
     inset-inline: calc(
         var(--trace-search-text-inset) + var(--even-size-border-control)
       )
-      var(--even-size-control-default);
+      var(--trace-search-clear-space);
     display: flex;
     align-items: center;
     gap: var(--even-space-gap-tight);
@@ -1408,16 +1410,22 @@
     flex: none;
   }
   :where(.even-trace-search-token) {
+    position: relative;
     display: inline-flex;
     align-items: center;
     max-inline-size: 100%;
+    min-block-size: calc(
+      var(--even-size-control-small) + 2 * var(--even-size-border-control)
+    );
+    box-sizing: border-box;
+    border: var(--even-size-border-control) solid var(--even-border-control);
     border-radius: var(--even-size-radius-control);
-    background: var(--even-surface-active);
+    font-family: var(--even-font-ui);
+    font-size: var(--even-font-size-ui);
   }
   :where(.even-trace-search-token > label) {
     overflow: hidden;
-    padding-inline: var(--even-space-inset-compact)
-      var(--even-space-inset-tight);
+    padding-inline: var(--even-space-inset-compact);
     text-overflow: ellipsis;
     cursor: text;
   }
@@ -1434,12 +1442,26 @@
   ) {
     pointer-events: auto;
   }
+  :where(.even-trace-search-token > button) {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    border-radius: calc(
+      var(--even-size-radius-control) - var(--even-size-border-control)
+    );
+    background: var(--even-surface-page);
+  }
+  :where(.even-trace-search-token > button:hover) {
+    background: var(--even-surface-hover);
+  }
   :where(.even-trace-search-token > button):focus-visible {
     outline-offset: calc(-1 * var(--even-size-focus-outline));
   }
   @media (hover: hover) and (pointer: fine) {
     :where(.even-trace-search-token:not(:hover, :focus-within) > button) {
       opacity: 0;
+      pointer-events: none;
     }
   }
   :where(.even-trace-search-icon) {
@@ -1477,40 +1499,31 @@
     fill: none;
     stroke: var(--even-helmet-detail);
   }
-  :where(.even-trace-search-input > .even-button) {
+  :where(.even-trace-search-clear) {
     position: absolute;
-    inset-inline-end: 0;
-    inset-block: 0;
-    padding-inline: var(--even-space-inset-compact);
-    min-width: var(--even-size-control-default);
+    inset-inline-end: var(--even-space-inset-compact);
+    inset-block-start: 50%;
+    translate: 0 -50%;
   }
   :where(.even-trace-search-popup) {
     width: var(--anchor-width);
     padding: var(--even-space-inset-tight);
+    font-family: var(--even-font-ui);
+    font-size: var(--even-font-size-ui);
   }
-  :where(.even-trace-search-heading, .even-trace-search-footer) {
+  :where(.even-trace-search-heading) {
     color: var(--even-text-secondary);
     margin: 0;
     padding: var(--even-space-inset-compact);
-    font-size: 0.75rem;
   }
   :where(.even-trace-search-item) {
-    display: grid;
-    gap: var(--even-space-gap-tight);
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
     padding: var(--even-space-inset-compact);
     min-height: var(--even-size-control-default);
     border-radius: var(--even-size-radius-control);
     overflow-wrap: anywhere;
-  }
-  :where(.even-trace-search-item code) {
-    font-family: var(--even-font-data);
-  }
-  :where(.even-trace-search-item > span) {
-    color: var(--even-text-secondary);
-    font-size: 0.75rem;
-  }
-  :where(.even-trace-search-item[data-highlighted] > span) {
-    color: inherit;
   }
   :where(.even-trace-search-popup .even-help) {
     padding: var(--even-space-inset-compact);

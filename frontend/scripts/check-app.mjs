@@ -93,7 +93,9 @@ try {
   await page
     .getByRole("button", { name: "Open traces dashboard", exact: true })
     .click();
-  await page.getByRole("heading", { name: "Traces", exact: true }).waitFor();
+  await page
+    .getByRole("heading", { name: "Workspace traces", exact: true })
+    .waitFor();
   await page.getByRole("button", { name: "Load more traces" }).waitFor();
   assert.equal(new URL(page.url()).hash, "");
   assert.equal(await page.getByLabel("Launch token").count(), 0);
@@ -122,7 +124,9 @@ try {
   deepLink.searchParams.set("view", "traces");
   deepLink.searchParams.set("q", "tool:lookup");
   await another.goto(deepLink.href);
-  await another.getByRole("heading", { name: "Traces", exact: true }).waitFor();
+  await another
+    .getByRole("heading", { name: "Workspace traces", exact: true })
+    .waitFor();
   assert.equal(
     await another.getByRole("combobox", { name: "Search traces" }).inputValue(),
     "tool:lookup",
@@ -407,7 +411,7 @@ try {
     .getByRole("button", { name: "Open traces dashboard", exact: true })
     .click();
   await reopened
-    .getByRole("heading", { name: "Traces", exact: true })
+    .getByRole("heading", { name: "Workspace traces", exact: true })
     .waitFor();
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await page.getByRole("button", { name: "Load more traces" }).waitFor();

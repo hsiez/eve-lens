@@ -264,7 +264,6 @@ export function HomePage({
                   onQueryChange={(query) =>
                     updateTab(tab, { initialQuery: query })
                   }
-                  title={tab.label}
                   preloadOnly={tab.preloadOnly}
                   active={!tab.preloadOnly && activeTabId === tab.id}
                 />
