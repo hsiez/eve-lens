@@ -207,7 +207,8 @@
 .reader-architecture {
   display: grid;
   align-items: center;
-  gap: var(--even-space-gap-section);
+  row-gap: calc(var(--even-space-gap-major) + var(--even-space-gap-group));
+  column-gap: var(--even-space-gap-section);
 }
 
 .reader-architecture p {
