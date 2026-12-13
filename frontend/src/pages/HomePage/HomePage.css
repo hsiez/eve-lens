@@ -130,7 +130,10 @@ html[data-even-theme="light"]
   min-width: 0;
   background: var(--even-surface-row-subtle-alternate);
 }
-.even-home-results:has(> .even-home-results-pagination) {
+.even-home-results:has(
+  > .even-home-results-pagination,
+  > .even-table-scroll tr[data-row-kind="empty"]
+) {
   padding-block-end: 0;
 }
 .even-home-results-pagination {

@@ -1886,6 +1886,12 @@
   :where(.even-trace-reload strong) {
     color: var(--even-text-primary);
   }
+  :where(
+    .even-trace-table:has(> tbody > tr[data-row-kind="empty"]),
+    .even-trace-table tr[data-row-kind="empty"]
+  ) {
+    block-size: 100%;
+  }
   :where(.even-trace-table tr[data-row-kind="empty"] > td) {
     padding: 0;
     background: var(--trace-stripe-base);
