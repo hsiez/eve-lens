@@ -1,6 +1,7 @@
 import React from "react";
 import { expect, test } from "vitest";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Markdown } from "./Markdown";
 import { markdownExample } from "./fixtures";
 
@@ -87,4 +88,16 @@ test("footnotes stay within their own message when several replies reuse the sam
     return id;
   });
   expect(ids[0]).not.toBe(ids[1]);
+});
+
+test("a Markdown link title appears as a keyboard hint without a native tooltip", async () => {
+  const user = userEvent.setup();
+  render(
+    <Markdown>{'[Docs](https://eve.dev/docs "Read the guide")'}</Markdown>,
+  );
+  const link = screen.getByRole("link", { name: "Docs" });
+  expect(link).not.toHaveAttribute("title");
+  expect(link).toHaveAccessibleDescription("Read the guide");
+  await user.tab();
+  expect(await screen.findByText("Read the guide")).toBeVisible();
 });

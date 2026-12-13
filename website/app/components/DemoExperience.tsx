@@ -424,7 +424,6 @@ export function DemoExperience({
             executionAction: (
               <UiIconButton
                 label="View trace"
-                title="View trace"
                 variant="ghost"
                 size="small"
                 onClick={openChatTrace}
@@ -459,7 +458,6 @@ export function DemoExperience({
         executionAction: (
           <UiIconButton
             label="View trace"
-            title="View trace"
             variant="ghost"
             size="small"
             onClick={openChatTrace}

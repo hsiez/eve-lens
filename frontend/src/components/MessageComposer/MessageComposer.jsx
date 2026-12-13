@@ -164,6 +164,8 @@ export function MessageComposer({
                       </Tooltip>
                       <IconButton
                         label={`Remove ${file.name}`}
+                        tooltip="Remove attachment"
+                        tooltipDisabled={tooltipsPaused}
                         variant="ghost"
                         disabled={disabled || pending || sending}
                         onClick={() => {

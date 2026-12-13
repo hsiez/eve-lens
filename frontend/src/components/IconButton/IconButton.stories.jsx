@@ -18,7 +18,12 @@ export const Default = {
 export const Sizes = {
   render: () =>
     ["small", "medium", "large"].map((size) => (
-      <IconButton key={size} label={`${size} trace button`} size={size}>
+      <IconButton
+        key={size}
+        label={`${size} trace button`}
+        tooltip="View trace"
+        size={size}
+      >
         <TraceIcon />
       </IconButton>
     )),

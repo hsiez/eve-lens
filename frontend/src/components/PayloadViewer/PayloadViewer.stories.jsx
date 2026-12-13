@@ -63,6 +63,7 @@ export const CustomToolbar = {
             <CopyButton
               iconOnly
               label="Copy JSON sample"
+              tooltip="Copy JSON"
               value={JSON.stringify(value, null, 2)}
             />
           </>

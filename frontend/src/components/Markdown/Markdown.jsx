@@ -1,6 +1,7 @@
 import React, { memo, useId } from "react";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Tooltip } from "../Tooltip/Tooltip";
 import { classes } from "../presentation";
 import "../components.css";
 
@@ -12,18 +13,26 @@ function safeUrl(value) {
 }
 
 const components = {
-  a({ href, children, node: _node, ...props }) {
-    return href ? (
+  a({ href, title, children, node: _node, ...props }) {
+    if (!href) return <span>{children}</span>;
+    const link = (
       <a
         {...props}
         href={href}
+        aria-description={title}
         target={href.startsWith("#") ? undefined : "_blank"}
         rel="noopener noreferrer"
       >
         {children}
       </a>
+    );
+    return title ? (
+      <Tooltip>
+        <Tooltip.Trigger render={link} />
+        <Tooltip.Content>{title}</Tooltip.Content>
+      </Tooltip>
     ) : (
-      <span>{children}</span>
+      link
     );
   },
   img({ alt }) {

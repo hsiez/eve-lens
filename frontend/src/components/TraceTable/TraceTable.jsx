@@ -8,6 +8,7 @@ import { Button } from "../Button/Button";
 import { traceTimeline } from "./timeline";
 import { useColumnWidths } from "./useColumnWidths";
 import { ColumnResizeHandle } from "./ColumnResizeHandle";
+import { MetricValue } from "./MetricValue";
 import { CellOverflow } from "./CellOverflow";
 import { metricValue, traceAgentName } from "./metrics";
 export function TraceTable({
@@ -245,14 +246,7 @@ export function TraceTable({
                     return (
                       <td key={field} data-column-id={field}>
                         <CellOverflow>
-                          <Tooltip>
-                            <Tooltip.Trigger
-                              render={<span aria-label={metric.label} />}
-                            >
-                              {metric.text}
-                            </Tooltip.Trigger>
-                            <Tooltip.Content>{metric.label}</Tooltip.Content>
-                          </Tooltip>
+                          <MetricValue metric={metric} />
                         </CellOverflow>
                       </td>
                     );

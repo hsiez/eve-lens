@@ -184,6 +184,7 @@ function List({ children, className, ...props }) {
                   className="even-workbench-tab-close"
                   style={{ gridColumn: index + 1, gridRow: 1 }}
                   label={tab.props.closeLabel ?? `Close ${tab.props.children}`}
+                  tooltip="Close tab"
                   variant="ghost"
                   size="compact"
                   data-tab-column={index + 1}
@@ -218,6 +219,7 @@ function New({ onCreate, finalFocus, className, ...props }) {
   if (!onCreate)
     return (
       <Button
+        tooltip="New tab"
         aria-label="New tab"
         variant="ghost"
         size="compact"
@@ -241,6 +243,7 @@ function New({ onCreate, finalFocus, className, ...props }) {
       }}
     >
       <Menu.Trigger
+        render={<Button variant="ghost" size="compact" tooltip="New tab" />}
         aria-label="New tab"
         data-variant="ghost"
         data-size="compact"

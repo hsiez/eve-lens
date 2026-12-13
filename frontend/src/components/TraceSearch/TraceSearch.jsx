@@ -1,5 +1,6 @@
 import React, { useId, useRef } from "react";
 import { Autocomplete } from "@base-ui/react/autocomplete";
+import { Tooltip } from "../Tooltip/Tooltip";
 import { IconButton } from "../IconButton/IconButton";
 import { OverlayPortal } from "../overlayTheme";
 import { classes } from "../presentation";
@@ -103,11 +104,17 @@ export function TraceSearch({
                   </span>
                 ) : (
                   <span className="even-trace-search-token" key={token.start}>
-                    <label htmlFor={id} title={token.raw} aria-hidden="true">
-                      {token.raw}
-                    </label>
+                    <Tooltip>
+                      <Tooltip.Trigger
+                        render={<label htmlFor={id} aria-hidden="true" />}
+                      >
+                        {token.raw}
+                      </Tooltip.Trigger>
+                      <Tooltip.Content>{token.raw}</Tooltip.Content>
+                    </Tooltip>
                     <IconButton
                       label={`Remove ${token.raw} filter`}
+                      tooltip="Remove filter"
                       variant="ghost"
                       size="small"
                       onClick={(event) => {

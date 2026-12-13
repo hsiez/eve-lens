@@ -100,7 +100,13 @@ try {
       const renderedStory = page.locator(
         "#storybook-root:has(> :not(script, style, template))",
       );
-      await renderedStory.waitFor({ state: "visible" });
+      if (story.id === "primitives-markdown--empty") {
+        await renderedStory
+          .locator(".even-markdown:empty")
+          .waitFor({ state: "attached" });
+      } else {
+        await renderedStory.waitFor({ state: "visible" });
+      }
       assert.equal(
         await page.locator(".sb-errordisplay").isVisible(),
         false,

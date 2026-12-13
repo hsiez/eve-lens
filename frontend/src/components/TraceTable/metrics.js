@@ -2,8 +2,7 @@ const countFormat = new Intl.NumberFormat();
 const costFormat = new Intl.NumberFormat(undefined, {
   style: "currency",
   currency: "USD",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 6,
+  maximumFractionDigits: 100,
 });
 const labels = {
   inputTokens: "Input tokens",
@@ -23,15 +22,13 @@ export function metricValue(trace, field) {
   )
     return { text: "—", label: `${labels[field]} not recorded` };
   const partial = recorded !== undefined && recorded < trace.stepCount;
-  const text =
-    field === "costUsd"
-      ? value > 0 && value < 0.000001
-        ? "<$0.000001"
-        : costFormat.format(value)
-      : countFormat.format(value);
+  const isCost = field === "costUsd";
+  const text = (isCost ? costFormat : countFormat).format(value);
+  const label = `${labels[field]}: ${text}${partial ? `, partial total from ${recorded} of ${trace.stepCount} recorded steps` : ""}`;
   return {
     text: `${text}${partial ? "+" : ""}`,
-    label: `${labels[field]}: ${text}${partial ? `, partial total from ${recorded} of ${trace.stepCount} recorded steps` : ""}`,
+    label,
+    detail: partial && !isCost ? label : undefined,
   };
 }
 

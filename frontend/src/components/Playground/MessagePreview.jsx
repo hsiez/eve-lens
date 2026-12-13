@@ -80,7 +80,7 @@ export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
       aria-describedby={showImage ? undefined : typeId}
       aria-expanded={open}
       aria-controls={open ? panelId : undefined}
-      title={showImage ? undefined : title}
+      tooltip={showImage ? undefined : title}
       onClick={onOpen}
     >
       {showImage ? (

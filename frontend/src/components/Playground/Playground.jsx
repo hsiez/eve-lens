@@ -137,7 +137,7 @@ export function Playground({
                     <CopyButton
                       value={sessionId}
                       label="Copy session ID"
-                      tooltip="Copy session ID"
+                      tooltip="Copy ID"
                       iconOnly
                     />
                   )}
@@ -259,13 +259,7 @@ function MessageActions({ message }) {
     >
       {message.executionAction}
       {reply && (
-        <CopyButton
-          value={reply}
-          label="Copy reply"
-          tooltip="Copy reply"
-          size="small"
-          iconOnly
-        />
+        <CopyButton value={reply} label="Copy reply" size="small" iconOnly />
       )}
     </div>
   );

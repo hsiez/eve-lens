@@ -11,6 +11,7 @@ import React, {
 import { useControllable } from "../state";
 import { formatDuration } from "../Duration/Duration";
 import { Button } from "../Button/Button";
+import { Tooltip } from "../Tooltip/Tooltip";
 import { ResizeHandle } from "../ResizeHandle/ResizeHandle";
 import { previewPaneSize } from "../ResizeHandle/paneSizing";
 import { classes } from "../presentation";
@@ -168,6 +169,7 @@ function Tree({
                 type="button"
                 tabIndex={-1}
                 aria-label={`${isExpanded ? "Collapse" : "Expand"} ${getLabel(span)}`}
+                tooltip={isExpanded ? "Close row" : "Open row"}
                 onClick={(event) => {
                   event.stopPropagation();
                   event.currentTarget.closest('[role="treeitem"]').focus();
@@ -669,7 +671,7 @@ function Timeline({
       aria-label="Span timing"
       aria-description={
         canZoom
-          ? "Use plus and minus to zoom, left and right arrows to pan, and zero to fit the current execution."
+          ? "Scroll on the ruler, pinch or hold Ctrl while scrolling to zoom. Use plus and minus to zoom, left and right arrows to pan, and zero to fit the current execution."
           : undefined
       }
       tabIndex={canZoom ? 0 : undefined}
@@ -714,53 +716,55 @@ function Timeline({
             {operationsHeader}
           </div>
         )}
-        <span
-          className="even-span-timeline-ruler"
-          aria-hidden="true"
-          ref={attachRuler}
-          title={
-            canZoom
-              ? "Scroll here to zoom. Pinch or hold Ctrl while scrolling in the timeline."
-              : undefined
-          }
-        >
-          {showScopeStart && (
-            <span className="even-span-timeline-tick" data-scope-start="">
-              {tickLabel(scopeOffset)}
-            </span>
-          )}
-          {duration === undefined
-            ? "Timing unavailable"
-            : Array.from({ length: labelCount }, (_, index) => {
-                const time = (firstLabelTick + index) * interval;
-                const offset = time - viewport.start;
-                const label = tickLabel(time);
-                if (rulerLayout) {
-                  const { width, fontSize, unitWidth } = rulerLayout;
-                  const center = (offset / viewport.width) * width;
-                  if (
-                    center + (String(label).length * fontSize) / 2 >
-                    width - unitWidth
-                  )
-                    return null;
-                }
-                return (
-                  <span
-                    key={time}
-                    className="even-span-timeline-tick"
-                    style={{ "--timeline-tick-position": percent(offset) }}
-                  >
-                    {label}
-                  </span>
-                );
-              })}
-          <span
-            className="even-span-timeline-unit"
-            hidden={duration === undefined}
+        <Tooltip disabled={!canZoom}>
+          <Tooltip.Trigger
+            render={
+              <span
+                className="even-span-timeline-ruler"
+                aria-hidden="true"
+                ref={attachRuler}
+              />
+            }
           >
-            {duration !== undefined && unit}
-          </span>
-        </span>
+            {showScopeStart && (
+              <span className="even-span-timeline-tick" data-scope-start="">
+                {tickLabel(scopeOffset)}
+              </span>
+            )}
+            {duration === undefined
+              ? "Timing unavailable"
+              : Array.from({ length: labelCount }, (_, index) => {
+                  const time = (firstLabelTick + index) * interval;
+                  const offset = time - viewport.start;
+                  const label = tickLabel(time);
+                  if (rulerLayout) {
+                    const { width, fontSize, unitWidth } = rulerLayout;
+                    const center = (offset / viewport.width) * width;
+                    if (
+                      center + (String(label).length * fontSize) / 2 >
+                      width - unitWidth
+                    )
+                      return null;
+                  }
+                  return (
+                    <span
+                      key={time}
+                      className="even-span-timeline-tick"
+                      style={{ "--timeline-tick-position": percent(offset) }}
+                    >
+                      {label}
+                    </span>
+                  );
+                })}
+            <span
+              className="even-span-timeline-unit"
+              hidden={duration === undefined}
+            >
+              {duration !== undefined && unit}
+            </span>
+          </Tooltip.Trigger>
+          <Tooltip.Content>Zoom timeline</Tooltip.Content>
+        </Tooltip>
       </div>
       <div className="even-span-timeline-body">
         {interval && (
@@ -810,7 +814,7 @@ function Timeline({
                   aria-label={label}
                   aria-description={description}
                   aria-pressed={selected === span.spanId}
-                  title={`${label}. ${description}`}
+                  tooltip={`${label}. ${description}`}
                   onClick={() => {
                     revealTiming(timing);
                     select(span.spanId);

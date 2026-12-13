@@ -32,12 +32,7 @@ export function TraceToolbar({
         </>
       )}
       {(onRefresh || refreshing) && (
-        <IconButton
-          label="Refresh"
-          tooltip="Refresh"
-          pending={refreshing}
-          onClick={onRefresh}
-        >
+        <IconButton label="Refresh" pending={refreshing} onClick={onRefresh}>
           <RefreshIcon
             className="even-refresh-icon"
             data-refreshing={refreshing || undefined}
