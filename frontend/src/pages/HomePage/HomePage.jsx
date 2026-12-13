@@ -44,8 +44,10 @@ const PlaygroundTab = lazy(() =>
   })),
 );
 
+const noAgents = [];
+
 export function HomePage({
-  agents = [],
+  agents = noAgents,
   traces = [],
   sessions = [],
   actions,

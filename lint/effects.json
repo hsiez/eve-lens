@@ -20,11 +20,6 @@
     "system": "Measured SVG rail and DOM marker positions",
     "cleanup": "Disconnect resize and mutation observers."
   },
-  "frontend/src/components/TraceTable/CellOverflow.jsx#CellOverflow.useLayoutEffect": {
-    "count": 1,
-    "system": "Rendered grapheme boundaries and font readiness",
-    "cleanup": "Disconnect ResizeObserver, remove font listener, invalidate pending font callback."
-  },
   "frontend/src/components/TraceTable/useColumnWidths.js#useColumnWidths.useLayoutEffect": {
     "count": 1,
     "system": "Root-font-sensitive column geometry",

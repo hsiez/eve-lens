@@ -798,6 +798,9 @@
   --even-size-tooltip-maximum: var(
     --even-dimension-256
   ); /** Maximum reading width for short floating hints and supplementary values. */
+  --even-size-tooltip-details-maximum: var(
+    --even-dimension-384
+  ); /** Maximum reading width for structured details such as localized timestamps. */
   --even-size-border-strong: var(
     --even-stroke-strong
   ); /** Emphasized separator or indicator stroke; independent of keyboard focus. */
@@ -1684,6 +1687,9 @@
   --even-size-tooltip-maximum: var(
     --even-dimension-256
   ); /** Maximum reading width for short floating hints and supplementary values. */
+  --even-size-tooltip-details-maximum: var(
+    --even-dimension-384
+  ); /** Maximum reading width for structured details such as localized timestamps. */
   --even-size-border-strong: var(
     --even-stroke-strong
   ); /** Emphasized separator or indicator stroke; independent of keyboard focus. */

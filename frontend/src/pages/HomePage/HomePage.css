@@ -101,12 +101,13 @@ html[data-even-theme="light"]
   flex-wrap: wrap;
   gap: var(--even-space-gap-group);
   padding: var(--even-space-inset-default) var(--even-space-inset-spacious);
+  padding-inline-start: var(--even-space-inset-default);
   border-bottom: 0;
 }
 .even-home-header h1 {
   margin: 0;
   color: var(--even-text-secondary);
-  font-size: var(--even-font-size-ui);
+  font-size: var(--even-font-size-body);
   font-weight: 300;
 }
 .even-home-actions {
@@ -117,11 +118,27 @@ html[data-even-theme="light"]
 }
 .even-home-controls {
   padding: var(--even-space-inset-default) var(--even-space-inset-spacious);
+  padding-inline-start: var(--even-space-inset-default);
 }
 .even-home-results {
   padding: var(--even-space-inset-default) 0 var(--even-space-inset-spacious);
   min-width: 0;
   background: var(--even-surface-row-subtle-alternate);
+}
+.even-home-results:has(> .even-home-results-pagination) {
+  padding-block-end: 0;
+}
+.even-home-results-pagination {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: var(--even-space-inset-compact) var(--even-space-inset-default);
+  border-block-start: var(--even-size-border-control) solid
+    var(--even-border-default);
+  background: var(--even-surface-secondary);
+}
+.even-home-results .even-trace-table [data-column-id="startedAt"] {
+  padding-inline-start: var(--even-space-inset-default);
 }
 .even-home .even-trace-table caption {
   position: absolute;

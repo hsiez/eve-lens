@@ -51,13 +51,11 @@ export async function checkTracePage(page, base, theme, axe) {
       contained:
         badge.x >= bounds.x + parseFloat(style.paddingLeft) &&
         badge.right <= bounds.right - parseFloat(style.paddingRight) + 1,
-      marker: !!cell.querySelector(".even-cell-overflow-marker"),
     };
   });
   assert.equal(statusOverflow.truncated, true);
   assert.equal(statusOverflow.ellipsis, "ellipsis");
   assert.equal(statusOverflow.contained, true);
-  assert.equal(statusOverflow.marker, false);
   assert.equal(await status.innerText(), "No recorded errors");
   const search = page.getByRole("combobox", { name: "Search traces" });
   await search.fill("deployment");

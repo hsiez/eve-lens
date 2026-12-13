@@ -43,8 +43,10 @@ function measureDrawer(handle) {
   );
 }
 
+const noAgents = [];
+
 export function TraceExplorer({
-  agents = [],
+  agents = noAgents,
   traces: suppliedTraces = [],
   loading: suppliedLoading = false,
   error: suppliedError,
@@ -98,7 +100,7 @@ export function TraceExplorer({
       node.scrollTop = scroll.current.tableTop;
     }
   }, []);
-  const remote = useTraceData(dataSource, { agentId, query });
+  const remote = useTraceData(dataSource, { agentId, agents, query });
   const traces = dataSource
     ? remote.results.map((result) => result.trace)
     : suppliedTraces;
@@ -128,6 +130,13 @@ export function TraceExplorer({
       if (!Number.isFinite(right)) return -1;
       return right - left;
     });
+  const oldestLoaded = Date.parse(filtered.at(-1)?.startedAt);
+  const reloads =
+    remote.nextCursor && Number.isFinite(oldestLoaded)
+      ? remote.reloads.filter(
+          (reload) => Date.parse(reload.observedAt) >= oldestLoaded,
+        )
+      : remote.reloads;
   const selectedSummary =
     (!error || dataSource) &&
     (filtered.find((trace) => trace.traceId === selection?.traceId) ??
@@ -320,7 +329,7 @@ export function TraceExplorer({
                         }
                       }}
                       traces={filtered}
-                      reloads={dataSource ? remote.reloads : []}
+                      reloads={reloads}
                       columnWidths={columnWidths}
                       onColumnWidthsChange={setColumnWidths}
                       selectedTraceId={selected?.traceId}
@@ -368,11 +377,17 @@ export function TraceExplorer({
                     />
                   )}
                 {dataSource && remote.nextCursor && (
-                  <Button pending={remote.loading} onClick={remote.loadMore}>
-                    {remote.loadingMore
-                      ? "Loading more traces…"
-                      : "Load more traces"}
-                  </Button>
+                  <footer className="even-home-results-pagination">
+                    <Button
+                      size="compact"
+                      pending={remote.loading}
+                      onClick={remote.loadMore}
+                    >
+                      {remote.loadingMore
+                        ? "Loading more traces…"
+                        : "Load more"}
+                    </Button>
+                  </footer>
                 )}
               </section>
             </div>

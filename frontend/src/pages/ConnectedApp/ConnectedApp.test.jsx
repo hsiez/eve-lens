@@ -15,15 +15,40 @@ test("the connected workbench searches all agents and opens details through the 
   };
   const client = {
     inventory: async () => ({
-      agents: [{ id: "support" }, { id: "research" }],
+      agents: [
+        { id: "support", name: "Support" },
+        { id: "research", name: "Research" },
+      ],
     }),
     search: vi.fn(async () => ({
-      results: [{ trace, matches: [] }],
-      total: 1,
+      results: [
+        { trace, matches: [] },
+        {
+          trace: {
+            traceId: "support-trace",
+            agentId: "support",
+            label: "Support execution",
+            startedAt: "2026-11-28T11:50:00Z",
+          },
+          matches: [],
+        },
+      ],
+      total: 2,
       coverage: { complete: true },
     })),
     trace: vi.fn(async () => ({ traceId: trace.traceId, spans: [] })),
-    reloads: vi.fn(),
+    reloads: vi.fn(async ({ agentId }) => ({
+      reloads: [
+        {
+          id: agentId,
+          type: "agent.reloaded",
+          observedAt:
+            agentId === "support"
+              ? "2026-11-28T11:55:00Z"
+              : "2026-11-28T11:52:00Z",
+        },
+      ],
+    })),
   };
   render(<ConnectedApp clientFactory={() => client} />);
   const dashboard = () =>
@@ -34,6 +59,24 @@ test("the connected workbench searches all agents and opens details through the 
     screen.queryByRole("button", { name: "Generate sample trace" }),
   ).toBeNull();
   await user.click(dashboard());
+  const rows = await screen.findAllByRole("row");
+  expect(rows[1]).toHaveTextContent("Research execution");
+  const clock = new Intl.DateTimeFormat(undefined, { timeStyle: "medium" });
+  expect(rows[2]).toHaveTextContent(
+    `Agent Reloaded · ${clock.format(new Date("2026-11-28T11:55:00Z"))}`,
+  );
+  expect(rows[3]).toHaveTextContent(
+    `Agent Reloaded · ${clock.format(new Date("2026-11-28T11:52:00Z"))}`,
+  );
+  expect(rows[2].querySelector("time")).toHaveAttribute(
+    "aria-label",
+    expect.stringContaining("Agent: Support"),
+  );
+  expect(rows[3].querySelector("time")).toHaveAttribute(
+    "aria-label",
+    expect.stringContaining("Agent: Research"),
+  );
+  expect(rows[4]).toHaveTextContent("Support execution");
   await user.click(
     await screen.findByRole("button", {
       name: "Research execution",
@@ -46,7 +89,9 @@ test("the connected workbench searches all agents and opens details through the 
     agentId: "research",
     traceId: "research-trace",
   });
-  expect(client.reloads).not.toHaveBeenCalled();
+  expect(client.reloads.mock.calls.map(([options]) => options.agentId)).toEqual(
+    ["support", "research"],
+  );
   expect(
     screen.queryByRole("navigation", { name: "Workspace navigation" }),
   ).toBeNull();

@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { CellOverflow } from "./CellOverflow";
 import { measureTextRanges, segmentGraphemes } from "../textMeasurement";
 
-test("masking preserves semantic children and exposes the full label once", () => {
+test("end truncation preserves semantic children and the full accessible label", () => {
   const { rerender } = render(
     <button>
       <CellOverflow>
@@ -19,7 +19,7 @@ test("masking preserves semantic children and exposes the full label once", () =
     "datetime",
     "2026-11-14",
   );
-  expect(screen.getByText("…")).toHaveAttribute("aria-hidden", "true");
+  expect(screen.queryByText("…")).toBeNull();
   rerender(
     <button>
       <CellOverflow>Updated é label</CellOverflow>

@@ -500,7 +500,7 @@
     padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
     border-radius: var(--even-size-radius-control);
     max-inline-size: min(
-      var(--even-size-tooltip-maximum),
+      var(--tooltip-max-width, var(--even-size-tooltip-maximum)),
       var(--available-width, 100vw),
       calc(100vw - 2 * var(--even-space-inset-default))
     );
@@ -559,6 +559,9 @@
   }
   :where(.even-timestamp[data-emphasis="time"] .even-timestamp-context) {
     color: var(--even-text-secondary);
+  }
+  :where(.even-timestamp-tooltip) {
+    --tooltip-max-width: var(--even-size-tooltip-details-maximum);
   }
   :where(.even-timestamp-details) {
     display: grid;
@@ -1385,7 +1388,22 @@
     border-width: var(--even-size-border-control);
     padding-inline-start: var(--trace-search-text-inset);
     padding-inline-end: var(--trace-search-clear-space);
+    background: var(--even-surface-page);
     font-family: var(--even-font-data);
+  }
+  :where(.even-trace-search-input > .even-input)::placeholder {
+    font-weight: 300;
+  }
+  :where(
+    .even-trace-search-input > .even-input:not(:focus, [aria-invalid="true"])
+  ) {
+    border-color: var(--even-border-muted);
+  }
+  :where(
+    .even-trace-search-input
+      > .even-input:hover:not(:focus, :disabled, [aria-invalid="true"])
+  ) {
+    border-color: var(--even-border-hover);
   }
   :where(.even-trace-search-input[data-tokenized] > .even-input:not(:focus)) {
     -webkit-text-fill-color: transparent;
@@ -1418,7 +1436,7 @@
       var(--even-size-control-small) + 2 * var(--even-size-border-control)
     );
     box-sizing: border-box;
-    border: var(--even-size-border-control) solid var(--even-border-control);
+    border: var(--even-size-border-control) solid var(--even-border-muted);
     border-radius: var(--even-size-radius-control);
     font-family: var(--even-font-ui);
     font-size: var(--even-font-size-ui);
@@ -1658,37 +1676,15 @@
       var(--even-space-inset-compact) + var(--even-size-control-compact)
     );
   }
-  :where(.even-trace-cell-content, .even-trace-header-content) {
+  :where(.even-trace-header-content) {
+    display: block;
+    overflow: hidden;
+  }
+  :where(.even-trace-cell-content) {
     display: block;
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  :where(.even-cell-overflow) {
-    position: relative;
-    width: 100%;
-    text-overflow: clip;
-  }
-  :where(.even-cell-overflow-text) {
-    display: block;
-    width: max-content;
-  }
-  :where(.even-cell-overflow-marker) {
-    position: absolute;
-    inset-inline-end: 0;
-    inset-block: 0;
-    display: flex;
-    align-items: center;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  :where(.even-cell-overflow[data-overflow] > .even-cell-overflow-marker) {
-    visibility: visible;
-  }
-  :where(.even-cell-overflow[data-native-overflow] > .even-cell-overflow-text) {
-    width: auto;
-    overflow: hidden;
     text-overflow: ellipsis;
   }
   :where(.even-resize-handle) {
@@ -1833,21 +1829,44 @@
     padding-block: var(--even-space-inset-tight);
   }
   :where(.even-trace-table) {
+    --trace-stripe-base: var(--even-surface-row);
+    --trace-stripe-alternate: var(--even-surface-row-alternate);
     background: var(--even-surface-secondary);
   }
+  :where(.even-trace-table[data-appearance="quiet"]) {
+    --trace-stripe-base: var(--even-surface-row-subtle);
+    --trace-stripe-alternate: var(--even-surface-row-subtle-alternate);
+  }
   :where(.even-trace-table tr[data-stripe="base"]) {
-    background: var(--even-surface-row);
+    --trace-stripe: var(--trace-stripe-base);
+    background: var(--trace-stripe);
   }
   :where(.even-trace-table tr[data-stripe="alternate"]) {
-    background: var(--even-surface-row-alternate);
+    --trace-stripe: var(--trace-stripe-alternate);
+    background: var(--trace-stripe);
+  }
+  :where(.even-trace-reload[data-next-stripe="base"]) {
+    --trace-next-stripe: var(--trace-stripe-base);
+  }
+  :where(.even-trace-reload[data-next-stripe="alternate"]) {
+    --trace-next-stripe: var(--trace-stripe-alternate);
+  }
+  :where(.even-trace-reload) {
+    background: linear-gradient(
+      var(--trace-stripe) 50%,
+      var(--trace-next-stripe) 50%
+    );
   }
   :where(.even-trace-reload > td) {
-    padding-block: var(--even-space-inset-default);
+    padding: var(--even-space-inset-default) 0;
     color: var(--even-text-secondary);
   }
   :where(.even-trace-reload-content) {
+    position: sticky;
+    inset-inline-start: 0;
     display: flex;
     align-items: center;
+    max-inline-size: 100cqi;
     gap: var(--even-space-gap-group);
     text-align: center;
   }
@@ -1910,14 +1929,6 @@
     .even-trace-table[data-appearance="quiet"] .even-trace-operation-detail
   ) {
     font-weight: inherit;
-  }
-  :where(.even-trace-table[data-appearance="quiet"] tr[data-stripe="base"]) {
-    background: var(--even-surface-row-subtle);
-  }
-  :where(
-    .even-trace-table[data-appearance="quiet"] tr[data-stripe="alternate"]
-  ) {
-    background: var(--even-surface-row-subtle-alternate);
   }
   :where(
     .even-trace-table[data-appearance="quiet"] [data-column-id="session"]

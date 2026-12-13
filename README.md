@@ -100,7 +100,7 @@ Incomplete quotes, missing values, unknown fields and invalid durations show a v
 
 Search results use the standard trace rows. Select an operation to open the best matching span in the inspector. **Why this trace matched** links to other matching spans. If content was not recorded, metadata can still match, but text search cannot recover absent prompts, outputs or error details.
 
-The live browser uses actual Eve inventory and indexed search, scoped to its selected agent. Search is debounced, traces are always ordered newest first across the full result set before pagination, and **Load more traces** loads another page. The explorer has no sort controls; time-window filtering is planned as a separate control. Selecting a result fetches its full trace and opens the matching span; pruned traces and incomplete search coverage have explicit states.
+The live browser uses actual Eve inventory and indexed search, scoped to its selected agent. Search is debounced, traces are always ordered newest first across the full result set before pagination, and **Load more** loads another page. The explorer has no sort controls; time-window filtering is planned as a separate control. Selecting a result fetches its full trace and opens the matching span; pruned traces and incomplete search coverage have explicit states.
 
 Refresh is manual and keeps the current table, resized columns, focus and inspector while results update. An inspected execution remains open if it moves beyond the refreshed first page; detail failures stay inside the inspector.
 

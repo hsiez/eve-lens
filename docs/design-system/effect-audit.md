@@ -67,7 +67,7 @@ Refresh, retry and load-more are also user commands. They currently share reques
 
 An observer watches an element and calls our code when its size/content changes. Registering it starts that watch; cleanup stops it.
 
-- **`CellOverflow`: keep measurement, improve its lifetime.** Its `children` dependency makes unrelated renders reconnect observers. Previously, row selection added eight registrations while the active count stayed at 14. This is redundant setup, not a demonstrated leak. Share observation or separate persistent setup from content remeasurement. Do not delete dependencies blindly: changed text can need remeasurement even when its overall size stays the same.
+- **`CellOverflow`.** The original measurement reconnected observers when rows rerendered. Native end ellipsis now handles overflow in CSS.
 - **Tab viewport: keep synchronization, consolidate duplicate work.** The previous probe found four authored scroll listeners and four ResizeObserver owners. Share viewport measurements where consumers overlap, while preserving Base UI's selection behavior. A scroll-idle timer serves a real timing requirement and needs cleanup.
 - **Opener lookup: simplify DOM ownership.** `TraceExplorer` queries markup to find its selected Operation button. Capture/register the opener instead, including replacement buttons after a tab is restored. This is browser bookkeeping, not a data transformation.
 - **Transition listeners: prefer React event props.** `StickyIndicator` can replace its manual listener effect with declarative transition handlers. Its purpose is still external event handling; this is an implementation simplification.

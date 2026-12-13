@@ -188,7 +188,7 @@ test("places reloads by observation time and keeps selection on trace rows", asy
   expect(rows).toHaveLength(5);
   expect(rows[0]).toHaveTextContent("Investigate deployment");
   expect(rows[1]).toHaveTextContent("Inspect agent configuration");
-  expect(rows[2]).toHaveTextContent("Agent reloaded");
+  expect(rows[2]).toHaveTextContent("Agent Reloaded");
   expect(rows[2].querySelector("td")).toHaveAttribute("colspan", "10");
   expect(rows[2].querySelector("button")).toBeNull();
   expect(rows[3]).toHaveTextContent("Read deployment status");
@@ -197,6 +197,40 @@ test("places reloads by observation time and keeps selection on trace rows", asy
     screen.getByRole("button", { name: "Read deployment status", exact: true }),
   );
   expect(select).toHaveBeenCalledWith(traceHistory[2].traceId);
+});
+
+test("reload dividers match neighboring stripes without shifting trace stripes", () => {
+  const reloads = [
+    "18:43:00",
+    "18:41:40",
+    "18:41:00",
+    "18:40:45",
+    "18:38:00",
+  ].map((time) => ({
+    id: time,
+    type: "agent.reloaded",
+    observedAt: `2026-11-12T${time}Z`,
+  }));
+
+  render(<TraceTable traces={traceHistory} reloads={reloads} />);
+
+  const rows = screen.getAllByRole("row").slice(1);
+  expect(
+    rows
+      .filter((row) => row.dataset.rowKind === "trace")
+      .map((row) => row.dataset.stripe),
+  ).toEqual(["base", "alternate", "base", "alternate"]);
+  expect(
+    rows
+      .filter((row) => row.dataset.rowKind === "reload")
+      .map((row) => [row.dataset.stripe, row.dataset.nextStripe]),
+  ).toEqual([
+    ["base", "base"],
+    ["base", "alternate"],
+    ["alternate", "base"],
+    ["base", "base"],
+    ["alternate", "alternate"],
+  ]);
 });
 
 test("ascending chronology inserts markers without assigning unknown-time traces a revision", () => {
@@ -215,7 +249,7 @@ test("ascending chronology inserts markers without assigning unknown-time traces
   const rows = screen.getAllByRole("row").slice(1);
   expect(rows[0]).toHaveTextContent("Inspect permissions");
   expect(rows[1]).toHaveTextContent("Read deployment status");
-  expect(rows[2]).toHaveTextContent("Agent reloaded");
+  expect(rows[2]).toHaveTextContent("Agent Reloaded");
   expect(rows.at(-1)).toHaveTextContent("Unknown start");
 });
 
@@ -223,7 +257,7 @@ test("reload-only timelines remain visible and nonchronological sorts omit marke
   const { rerender } = render(
     <TraceTable traces={[]} reloads={observedReloads} />,
   );
-  expect(screen.getByText("Agent reloaded")).toBeVisible();
+  expect(screen.getByText("Agent Reloaded")).toBeVisible();
   rerender(
     <TraceTable
       traces={traceHistory}
@@ -231,7 +265,7 @@ test("reload-only timelines remain visible and nonchronological sorts omit marke
       sort={{ key: "durationMs", direction: "descending" }}
     />,
   );
-  expect(screen.queryByText("Agent reloaded")).toBeNull();
+  expect(screen.queryByText("Agent Reloaded")).toBeNull();
   expect(
     screen.getByText(/Reload markers appear when sorted by Time/),
   ).toBeVisible();
@@ -282,7 +316,7 @@ test("shows recorded metrics in ten columns and opens a trace from row text or i
         {
           ...trace,
           primaryAgentName: "Owner",
-          primarySessionId: "root-session",
+          primarySessionId: "root-session-for-the-deployment-investigation",
           inputTokens: 1200,
           outputTokens: 0,
           costUsd: 0.0012,
@@ -313,6 +347,11 @@ test("shows recorded metrics in ten columns and opens a trace from row text or i
     ),
   ).toHaveTextContent("1,200+");
   expect(screen.getByLabelText("Output tokens: 0")).toHaveTextContent("0");
+  expect(
+    screen.getByLabelText(
+      "Session root-session-for-the-deployment-investigation",
+    ),
+  ).toHaveTextContent(/^root-session-for-the-deployment-investigation$/);
   expect(screen.getByText("Errors recorded")).toBeVisible();
   const row = screen.getByText("Owner").closest("tr");
   expect(row.querySelector('[data-column-id="startedAt"] button')).toBeNull();

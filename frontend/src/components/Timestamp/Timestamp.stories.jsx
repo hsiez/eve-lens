@@ -39,6 +39,16 @@ export const Compact = {
   ),
 };
 
+export const TimeOnly = {
+  args: {
+    value: trace.startedAt,
+    timeZone: "America/Los_Angeles",
+    locale: "en-US",
+    format: "time",
+    tooltipDetail: { label: "Agent", value: "Support" },
+  },
+};
+
 export const ExplicitTimeZone = {
   render: () => (
     <Timestamp

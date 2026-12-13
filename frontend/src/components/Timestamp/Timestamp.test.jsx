@@ -103,6 +103,28 @@ test("shows explicit local and UTC details on hover and keyboard focus with Esca
   expect(time).toHaveFocus();
 });
 
+test("a time-only label keeps the agent and full timestamp in its tooltip", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tooltip.Provider delay={0}>
+      <Timestamp
+        value="2026-11-12T18:42:08Z"
+        timeZone="America/Los_Angeles"
+        locale="en-US"
+        format="time"
+        tooltipDetail={{ label: "Agent", value: "Support" }}
+      />
+    </Tooltip.Provider>,
+  );
+  const time = screen.getByText("10:42:08 AM", { exact: true });
+  expect(screen.queryByText("Support")).toBeNull();
+  await user.tab();
+  expect(time).toHaveFocus();
+  expect(await screen.findByText("Support")).toBeVisible();
+  expect(screen.getByText("Nov 12, 2026, 10:42:08 AM PST")).toBeVisible();
+  expect(screen.getByText("Nov 12, 2026, 6:42:08 PM UTC")).toBeVisible();
+});
+
 test("handles date rollover and missing or invalid dates without an interactive trigger", () => {
   const { rerender } = render(
     <Timestamp

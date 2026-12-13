@@ -9,7 +9,9 @@ const empty = {
   loading: false,
 };
 
-export function useTraceData(source, { agentId, query }) {
+const noAgents = [];
+
+export function useTraceData(source, { agentId, agents = noAgents, query }) {
   const [version, setVersion] = useState(0);
   const [state, setState] = useState(empty);
   const actions = useRef({});
@@ -30,6 +32,9 @@ export function useTraceData(source, { agentId, query }) {
     actions.current = {};
     if (!valid) return;
     const previous = retained();
+    const reloadAgents = agentId
+      ? [agents.find((agent) => agent.id === agentId) ?? { id: agentId }]
+      : agents;
     let alive = true,
       busy = false,
       controller;
@@ -60,16 +65,16 @@ export function useTraceData(source, { agentId, query }) {
           notice,
         });
       try {
-        const [search, reloads] = await Promise.allSettled([
+        const [search, ...reloads] = await Promise.allSettled([
           source.search({
             query,
             agentId,
             cursor,
             signal: controller.signal,
           }),
-          agentId
-            ? source.reloads?.({ agentId, signal: controller.signal })
-            : undefined,
+          ...reloadAgents.map(({ id }) =>
+            source.reloads?.({ agentId: id, signal: controller.signal }),
+          ),
         ]);
         if (!alive) return;
         if (search.status === "rejected") throw search.reason;
@@ -127,10 +132,18 @@ export function useTraceData(source, { agentId, query }) {
                 ).values(),
               ]
             : results,
-          reloads:
-            reloads.status === "fulfilled"
-              ? (reloads.value?.reloads ?? [])
-              : [],
+          reloads: reloads.flatMap((result, index) => {
+            const agent = reloadAgents[index];
+            if (result.status === "rejected")
+              return current.reloads.filter(
+                (reload) => reload.agentId === agent.id,
+              );
+            return (result.value?.reloads ?? []).map((reload) => ({
+              ...reload,
+              agentId: agent.id,
+              agentName: agent.name ?? agent.id,
+            }));
+          }),
           loading: false,
           loadingMore: false,
           error: undefined,
@@ -168,7 +181,7 @@ export function useTraceData(source, { agentId, query }) {
       clearTimeout(timer);
       controller?.abort();
     };
-  }, [source, key, agentId, query, resource, valid, request]);
+  }, [source, key, agentId, agents, query, resource, valid, request]);
   const visible =
     valid && compatible
       ? {

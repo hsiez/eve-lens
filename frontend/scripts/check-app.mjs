@@ -96,7 +96,7 @@ try {
   await page
     .getByRole("heading", { name: "Workspace traces", exact: true })
     .waitFor();
-  await page.getByRole("button", { name: "Load more traces" }).waitFor();
+  await page.getByRole("button", { name: "Load more", exact: true }).waitFor();
   assert.equal(new URL(page.url()).hash, "");
   assert.equal(await page.getByLabel("Launch token").count(), 0);
   const cookies = await page.context().cookies();
@@ -110,7 +110,7 @@ try {
   await page.reload();
   await page.getByRole("tab", { name: "+ New Tab", selected: true }).waitFor();
   await page.getByRole("tab", { name: "Traces", exact: true }).click();
-  await page.getByRole("button", { name: "Load more traces" }).waitFor();
+  await page.getByRole("button", { name: "Load more", exact: true }).waitFor();
   await page
     .getByRole("button", { name: "Close + New Tab", exact: true })
     .click();
@@ -199,7 +199,7 @@ try {
     tablePresentation.timestamp,
     /\b(?:19|20)\d{2}\b|\b(?:AM|PM)\b|,/,
   );
-  await page.getByRole("button", { name: "Load more traces" }).click();
+  await page.getByRole("button", { name: "Load more", exact: true }).click();
   await page.waitForFunction(
     () =>
       document.querySelectorAll(".even-trace-operation-action").length === 52,
@@ -295,7 +295,7 @@ try {
     await page.getByRole("menu").waitFor({ state: "hidden" });
   };
   await addTab("Open traces dashboard");
-  await page.getByRole("button", { name: "Load more traces" }).waitFor();
+  await page.getByRole("button", { name: "Load more", exact: true }).waitFor();
   assert.equal(await search.inputValue(), "");
   assert.equal(await inspector.count(), 0);
   await page.getByRole("tab", { name: "Traces", exact: true }).click();
@@ -414,7 +414,7 @@ try {
     .getByRole("heading", { name: "Workspace traces", exact: true })
     .waitFor();
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
-  await page.getByRole("button", { name: "Load more traces" }).waitFor();
+  await page.getByRole("button", { name: "Load more", exact: true }).waitFor();
   await reopened.close();
   assert.deepEqual(errors, []);
   console.log(

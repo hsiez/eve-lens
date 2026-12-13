@@ -2,6 +2,13 @@ import React from "react";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { relativeTime } from "./relativeTime";
 
+const clockFormat = {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+};
+
 export function Timestamp({
   value,
   timeZone,
@@ -10,6 +17,7 @@ export function Timestamp({
   format = "full",
   now = Date.now(),
   interactive = true,
+  tooltipDetail,
 }) {
   const date = value == null ? null : new Date(value);
   if (!date || !Number.isFinite(date.getTime()))
@@ -26,10 +34,12 @@ export function Timestamp({
     timeStyle: "long",
     timeZone: "UTC",
   }).format(date);
+  const displayOptions = {
+    compact: { month: "short", day: "numeric" },
+    time: { timeStyle: "medium" },
+  };
   const displayFormatter = new Intl.DateTimeFormat(locale, {
-    ...(format === "compact"
-      ? { month: "short", day: "numeric" }
-      : { dateStyle: "medium", timeStyle: "medium" }),
+    ...(displayOptions[format] ?? { dateStyle: "medium", timeStyle: "medium" }),
     timeZone,
   });
   const displayParts =
@@ -40,10 +50,7 @@ export function Timestamp({
           {
             type: "hour",
             value: new Intl.DateTimeFormat(locale, {
-              hour: "2-digit",
-              minute: "2-digit",
-              second: "2-digit",
-              hourCycle: "h23",
+              ...clockFormat,
               timeZone,
             }).format(date),
           },
@@ -57,6 +64,14 @@ export function Timestamp({
       ? displayParts.map(({ value }) => value).join("")
       : displayFormatter.format(date));
   const label = timeZone ? zone : `Local (${zone})`;
+  const accessibleLabel = [
+    tooltipDetail && `${tooltipDetail.label}: ${tooltipDetail.value}`,
+    format === "relative" && display,
+    `${label}: ${local}`,
+    `UTC: ${utc}`,
+  ]
+    .filter(Boolean)
+    .join("; ");
   if (!interactive)
     return (
       <time className="even-timestamp" dateTime={date.toISOString()}>
@@ -73,7 +88,7 @@ export function Timestamp({
             data-emphasis={emphasis}
             dateTime={date.toISOString()}
             tabIndex={0}
-            aria-label={`${format === "relative" ? `${display}; ` : ""}${label}: ${local}; UTC: ${utc}`}
+            aria-label={accessibleLabel}
           />
         )}
       >
@@ -92,8 +107,14 @@ export function Timestamp({
             ))
           : display}
       </Tooltip.Trigger>
-      <Tooltip.Content>
+      <Tooltip.Content className="even-timestamp-tooltip">
         <dl className="even-timestamp-details">
+          {tooltipDetail && (
+            <div>
+              <dt>{tooltipDetail.label}</dt>
+              <dd>{tooltipDetail.value}</dd>
+            </div>
+          )}
           <div>
             <dt>{label}</dt>
             <dd>{local}</dd>

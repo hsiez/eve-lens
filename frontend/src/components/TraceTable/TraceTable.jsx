@@ -9,7 +9,7 @@ import { traceTimeline } from "./timeline";
 import { useColumnWidths } from "./useColumnWidths";
 import { ColumnResizeHandle } from "./ColumnResizeHandle";
 import { CellOverflow } from "./CellOverflow";
-import { metricValue, traceAgentName, traceSessionValue } from "./metrics";
+import { metricValue, traceAgentName } from "./metrics";
 export function TraceTable({
   traces,
   reloads = [],
@@ -104,7 +104,7 @@ export function TraceTable({
                       <CellOverflow>{column.label}</CellOverflow>
                     </Button>
                   ) : (
-                    column.label
+                    <CellOverflow>{column.label}</CellOverflow>
                   )}
                 </span>
                 {index < columns.length - 1 && (
@@ -126,14 +126,23 @@ export function TraceTable({
                   key={`reload-${row.reload.id}`}
                   data-row-kind="reload"
                   data-stripe={row.stripe}
+                  data-next-stripe={row.nextStripe}
                   className="even-trace-reload"
                 >
                   <td colSpan={columns.length}>
                     <div className="even-trace-reload-content">
                       <span>
-                        <strong>Agent reloaded</strong>
+                        <strong>Agent Reloaded</strong>
                         {" · "}
-                        <Timestamp value={row.reload.observedAt} />
+                        <Timestamp
+                          value={row.reload.observedAt}
+                          format="time"
+                          tooltipDetail={
+                            row.reload.agentName
+                              ? { label: "Agent", value: row.reload.agentName }
+                              : undefined
+                          }
+                        />
                       </span>
                     </div>
                   </td>
@@ -210,7 +219,7 @@ export function TraceTable({
                             />
                           }
                         >
-                          {traceSessionValue(trace)}
+                          {trace.primarySessionId}
                         </Tooltip.Trigger>
                         <Tooltip.Content>
                           {trace.primarySessionId}
