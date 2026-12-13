@@ -397,6 +397,7 @@ export function DemoExperience({
   onThemeChange: (theme: string) => void;
 }) {
   const [activeTab, setActiveTab] = useState("traces");
+  const [traceQuery, setTraceQuery] = useState("");
   const [traceView, setTraceView] = useState<{
     trace: DemoTrace;
     spanId?: string;
@@ -544,6 +545,8 @@ export function DemoExperience({
           tabId="traces"
           agents={sampleAgents}
           active={activeTab === "traces"}
+          controlledQuery={traceQuery}
+          onQueryChange={setTraceQuery}
           dataSource={sampleTraceSource}
           onOpenTrace={openTrace}
         />
@@ -585,7 +588,10 @@ export function DemoExperience({
                 />
               }
               sessionId={supportSessionId}
-              onOpenSessionTraces={() => setActiveTab("traces")}
+              onOpenSessionTraces={(sessionId: string) => {
+                setTraceQuery(`session:${JSON.stringify(sessionId)}`);
+                setActiveTab("traces");
+              }}
               onSend={sendMessage}
             />
           </div>

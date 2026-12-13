@@ -92,6 +92,7 @@ export function Playground({
   const loadingHistory =
     sessionStarted && status === "resuming" && !messages.length && !error;
   const turnsById = new Map(turns.map((turn) => [turn.turnId, turn]));
+  const showTraces = sessionId && onOpenSessionTraces;
   const hasConversation =
     sessionStarted || messages.length > 0 || turns.length > 0;
   const welcome = !hasConversation && status === "idle" && !canCancel;
@@ -121,7 +122,7 @@ export function Playground({
       <div className="even-playground-layout">
         <div className="even-playground-chat">
           {hasConversation &&
-            (conversationHeader || sessionId || loadingHistory) && (
+            (conversationHeader || showTraces || loadingHistory) && (
               <header className="even-playground-header">
                 <div className="even-playground-header-row">
                   <div className="even-playground-header-context">
@@ -133,17 +134,10 @@ export function Playground({
                         />
                       ))}
                   </div>
-                  {sessionId && (
-                    <CopyButton
-                      value={sessionId}
-                      label="Copy session ID"
-                      tooltip="Copy ID"
-                      iconOnly
-                    />
-                  )}
-                  {sessionId && onOpenSessionTraces && (
+                  {showTraces && (
                     <Button
-                      variant="secondary"
+                      className="even-playground-header-traces"
+                      variant="ghost"
                       size="compact"
                       onClick={() => onOpenSessionTraces(sessionId)}
                     >

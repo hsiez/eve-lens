@@ -958,6 +958,11 @@ async function checkTimelineRendering(page, base, theme) {
   const treeStep = await page
     .getByRole("treeitem", { name: "Step 0", exact: true })
     .boundingBox();
+  const headerBounds = await treeHeader.boundingBox();
+  assert.ok(
+    treeStep.y > headerBounds.y + headerBounds.height,
+    "The first step selection clears the breadcrumb divider",
+  );
   const treeDivider = await treeHeader.evaluate(
     (node) => getComputedStyle(node).borderBottomColor,
   );
