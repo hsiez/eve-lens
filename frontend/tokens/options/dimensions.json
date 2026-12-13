@@ -114,6 +114,13 @@
         },
         "$description": "128px equivalent at a 16px root; do not fix the user's root font size."
       },
+      "160": {
+        "$value": {
+          "value": 10,
+          "unit": "rem"
+        },
+        "$description": "160px equivalent at a 16px root."
+      },
       "192": {
         "$value": {
           "value": 12,

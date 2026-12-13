@@ -1,6 +1,5 @@
 .reader-site {
   --reader-page-gutter: var(--even-space-inset-spacious);
-  --reader-architecture-proportion: 1;
   --reader-section-spacing: clamp(
     var(--even-space-gap-major),
     6vw,
@@ -71,12 +70,6 @@
 
 .even-reader-demo .even-workbench-tabs {
   margin-inline: 0;
-}
-
-@media (width > 48rem) {
-  .reader-site {
-    --reader-architecture-proportion: 0.88;
-  }
 }
 
 .reader-intro h1 {
@@ -201,13 +194,36 @@
 
 .reader-details {
   display: grid;
-  gap: var(--reader-section-spacing);
-  padding-block: var(--reader-section-spacing);
+  --reader-feature-gap: clamp(
+    var(--even-space-gap-major) + var(--even-space-gap-section) + var(--even-space-gap-group),
+    9vw + var(--even-space-gap-group),
+    var(--even-space-gap-feature-section)
+  );
+  gap: var(--reader-feature-gap);
+  padding-block-start: var(--reader-feature-gap);
+  padding-block-end: var(--reader-section-spacing);
 }
 
 .reader-architecture {
-  justify-self: center;
-  inline-size: calc(100% * var(--reader-architecture-proportion));
+  display: grid;
+  align-items: center;
+  gap: var(--even-space-gap-section);
+}
+
+.reader-architecture p {
+  max-inline-size: var(--even-size-panel-wide);
+  font-weight: var(--even-font-weight-marketing-subtitle);
+  text-wrap: pretty;
+}
+
+.reader-architecture p + p {
+  margin-block-start: var(--even-space-gap-group);
+}
+
+@container reader-site (width >= 60rem) {
+  .reader-architecture {
+    grid-template-columns: 2fr 3fr;
+  }
 }
 
 .reader-details h2,

@@ -26,7 +26,7 @@ Style Dictionary loads and merges JSON, resolves aliases (failing on missing/cir
 - `overlays.json`: Even’s supplementary translucent black scrim option (not part of the Geist grid).
 - `shadows.json`: soft shadow geometry using dimension options, with black ink derived from gray-alpha 4 by the gray-alpha build. The modal scrim has its own color decision.
 - `motion.json`: DTCG durations (0, 75, 100, 120, 150, 200, 250, 300, 350, 500, 2000ms) and cubic Bézier options (`ease`, `out-expo`, `out-quad`, `in-out-cubic`, `linear`). These are ingredients, not permission to animate every state change. The 500ms option supplies repeat-action recognition; visual transitions this long still require a deliberately designed large surface. The 2000ms option is reserved for continuous activity indication, not one-shot transitions.
-- `dimensions.json`: shared dimension scale for spacing and sizing: `0, 2, 4, 8, 12, 14, 16, 18, 20, 24, 32, 40, 48, 64, 96, 128, 192, 256, 384, 512, 640, 768, 1088, 1152, 1440` px-equivalents at a 16px root. The 14px-equivalent addition supplies `size.icon.compact` for icons paired with 14px interface labels at a 1:1 nominal ratio; the global default icon size remains 16px-equivalent, while recent-session rows select the compact 14px decision. Theme helmets use the 18px-equivalent `size.icon.emphasized` decision for their visor and mouth details. **Workbench / TabHome / Icon Ratio Comparison** compares both pairings using the same text, spacing, column positions and interactions.
+- `dimensions.json`: shared dimension scale for spacing and sizing: `0, 2, 4, 8, 12, 14, 16, 18, 20, 24, 32, 40, 48, 64, 96, 128, 160, 192, 256, 384, 512, 640, 768, 1088, 1152, 1440` px-equivalents at a 16px root. The 14px-equivalent addition supplies `size.icon.compact` for icons paired with 14px interface labels at a 1:1 nominal ratio; the global default icon size remains 16px-equivalent, while recent-session rows select the compact 14px decision. Theme helmets use the 18px-equivalent `size.icon.emphasized` decision for their visor and mouth details. **Workbench / TabHome / Icon Ratio Comparison** compares both pairings using the same text, spacing, column positions and interactions.
 
 The marketing demo and Built on Eve share the 1088px width reference. When the page content is narrower than 60rem, the demo and architecture cards extend to the page edges with top and bottom dividers. The demo uses 82% of the viewport height, with bounds of 512px and 640px.
 
@@ -255,5 +255,7 @@ Reduced motion is a behavior contract, not a global zero-duration switch. Skip s
 `space.gap.major` aliases the existing 48px-equivalent option for separation between major content groups. The launcher uses it between its primary action row and recent sessions; ordinary `space.gap.section` remains 24px-equivalent.
 
 `space.gap.showcase` uses the 128px-equivalent option between a page introduction and its featured preview.
+
+`space.gap.feature-section` sets a 160px-equivalent maximum gap between large illustrated feature sections. Reduce the gap on narrow screens.
 
 `space.inset.generous` aliases the existing 48px-equivalent option for broad content insets. The launcher uses it above the primary action boxes.
