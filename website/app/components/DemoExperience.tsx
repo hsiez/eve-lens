@@ -7,7 +7,10 @@ import { IconButton } from "even-ui/components/IconButton";
 import { Menu } from "even-ui/components/Menu";
 import { Playground } from "even-ui/components/Playground";
 import { TraceHeader } from "even-ui/components/TraceHeader";
-import { TraceViewer } from "even-ui/components/TraceViewer";
+import {
+  TraceViewer,
+  useTraceViewState,
+} from "even-ui/components/TraceViewer";
 import { WorkbenchLayout } from "even-ui/components/WorkbenchLayout";
 import { WorkbenchTabs } from "even-ui/components/WorkbenchTabs";
 import {
@@ -58,6 +61,9 @@ const UiIconButton = IconButton as unknown as IconButtonComponent;
 const UiMenu = Menu as unknown as MenuComponent;
 const UiTraceExplorer = TraceExplorer as unknown as ComponentType<SharedProps>;
 
+const supportSessionId = "wrun_fixture_support_session_001";
+const researchSessionId = "wrun_fixture_research_session_002";
+
 const deploymentPrompt = "Can you verify the deployment?";
 const deploymentSummary =
   "The deployment is live. The API health check passed, and the startup logs show the service is ready.";
@@ -66,6 +72,8 @@ const deploymentSpanUpdates: Record<
   string,
   { name?: string; attributes: Record<string, string> }
 > = {
+  support: { attributes: { "agent.run.id": supportSessionId } },
+  research: { attributes: { "agent.run.id": researchSessionId } },
   "model-0": {
     attributes: {
       "gen_ai.input.messages": JSON.stringify([
@@ -117,13 +125,9 @@ const sampleTraces = [
     traceId: "run-deploy-01",
     label: "Verify the deployment",
     startedAt: "2026-11-20T18:40:00Z",
-    durationMs: 4820,
+    durationMs: 4800,
     primaryAgentName: "Support",
-    primarySessionId: "wrun_fixture_support_session_001",
-    inputTokens: 3180,
-    outputTokens: 684,
-    costUsd: 0.00124,
-    stepCount: 13,
+    primarySessionId: supportSessionId,
     tool: undefined,
   },
   {
@@ -132,11 +136,10 @@ const sampleTraces = [
     startedAt: "2026-11-20T18:38:29Z",
     durationMs: 1240,
     primaryAgentName: "Support",
-    primarySessionId: "wrun_fixture_support_session_001",
+    primarySessionId: supportSessionId,
     inputTokens: 1280,
     outputTokens: 214,
     costUsd: 0.00036,
-    stepCount: 3,
     tool: {
       name: "read_config",
       output: "The deployment configuration is valid.",
@@ -148,11 +151,10 @@ const sampleTraces = [
     startedAt: "2026-11-20T18:31:11Z",
     durationMs: 27340,
     primaryAgentName: "Research",
-    primarySessionId: "wrun_fixture_research_session_002",
+    primarySessionId: researchSessionId,
     inputTokens: 4089,
     outputTokens: 848,
     costUsd: 0.00235,
-    stepCount: 7,
     tool: {
       name: "read_logs",
       output: deploymentLogs,
@@ -164,11 +166,10 @@ const sampleTraces = [
     startedAt: "2026-11-20T18:28:10Z",
     durationMs: 890,
     primaryAgentName: "Support",
-    primarySessionId: "wrun_fixture_support_session_001",
+    primarySessionId: supportSessionId,
     inputTokens: 882,
     outputTokens: 121,
     costUsd: 0.00029,
-    stepCount: 2,
     tool: {
       name: "read_config",
       output: "The deployment points to the preview environment.",
@@ -180,11 +181,10 @@ const sampleTraces = [
     startedAt: "2026-11-20T18:22:14Z",
     durationMs: 1570,
     primaryAgentName: "Research",
-    primarySessionId: "wrun_fixture_research_session_002",
+    primarySessionId: researchSessionId,
     inputTokens: 1474,
     outputTokens: 328,
     costUsd: 0.00061,
-    stepCount: 4,
     tool: {
       name: "check_status",
       output: "The service was healthy before the deployment.",
@@ -199,28 +199,32 @@ const sampleTraces = [
       startedAt: new Date(startedAt).toISOString(),
       durationMs,
       primaryAgentName: isSupport ? "Support" : "Research",
-      primarySessionId: isSupport
-        ? "wrun_fixture_support_session_001"
-        : "wrun_fixture_research_session_002",
+      primarySessionId: isSupport ? supportSessionId : researchSessionId,
       inputTokens: 510 + index * 114,
       outputTokens: 110 + index * 31,
       costUsd: (14 + index * 3) / 100_000,
-      stepCount: 2,
       tool: { name: tool, output: `${label}: complete.` },
     };
   }),
-].map(({ tool, ...trace }) => {
-  const { traceId, primaryAgentName, primarySessionId } = trace;
+].map((sample) => {
+  const {
+    traceId,
+    label,
+    startedAt,
+    durationMs,
+    primaryAgentName,
+    primarySessionId,
+  } = sample;
   const nanosPerMillis = BigInt(1_000_000);
-  const start = BigInt(Date.parse(trace.startedAt)) * nanosPerMillis;
+  const start = BigInt(Date.parse(startedAt)) * nanosPerMillis;
   const timing = {
     traceId,
     startTimeNs: start.toString(),
-    endTimeNs: (start + BigInt(trace.durationMs) * nanosPerMillis).toString(),
+    endTimeNs: (start + BigInt(durationMs) * nanosPerMillis).toString(),
     statusCode: 1,
     events: [],
   };
-  const spans = tool
+  const spans = sample.tool
     ? [
         {
           ...timing,
@@ -229,18 +233,32 @@ const sampleTraces = [
           attributes: {
             "gen_ai.operation.name": "invoke_agent",
             "gen_ai.agent.name": primaryAgentName,
+            "agent.name": primaryAgentName,
             "agent.run.id": primarySessionId,
           },
         },
         {
           ...timing,
-          spanId: "tool",
+          spanId: "step",
           parentSpanId: "agent",
-          name: `execute_tool ${tool.name}`,
+          name: "agent.step",
+          attributes: {
+            "gen_ai.operation.name": "workflow",
+            "agent.step.index": 0,
+            "agent.usage.input_tokens": sample.inputTokens,
+            "agent.usage.output_tokens": sample.outputTokens,
+            "gen_ai.usage.gateway_cost": sample.costUsd,
+          },
+        },
+        {
+          ...timing,
+          spanId: "tool",
+          parentSpanId: "step",
+          name: `execute_tool ${sample.tool.name}`,
           attributes: {
             "gen_ai.operation.name": "execute_tool",
-            "gen_ai.tool.name": tool.name,
-            "gen_ai.tool.call.result": tool.output,
+            "gen_ai.tool.name": sample.tool.name,
+            "gen_ai.tool.call.result": sample.tool.output,
           },
         },
       ]
@@ -256,18 +274,38 @@ const sampleTraces = [
           attributes: { ...span.attributes, ...update?.attributes },
         };
       });
+  const attributeValues = (key: string) =>
+    [
+      ...new Set(
+        spans.flatMap(({ attributes }) => {
+          const value = (attributes as Record<string, unknown>)[key];
+          return typeof value === "string" ? [value] : [];
+        }),
+      ),
+    ];
+  const steps = spans.filter((span) => span.name === "agent.step");
+  const stepTotal = (key: string) =>
+    steps.reduce((total, { attributes }) => {
+      const value = (attributes as Record<string, unknown>)[key];
+      return typeof value === "number" ? total + value : total;
+    }, 0);
   return {
-    ...trace,
+    traceId,
+    label,
+    startedAt,
+    durationMs,
+    primaryAgentName,
+    primarySessionId,
     complete: true,
     errorSpanCount: 0,
     agentId: primaryAgentName.toLowerCase(),
-    agentNames: [primaryAgentName],
-    sessionIds: [primarySessionId],
-    toolNames: spans.flatMap((span) => {
-      const attributes: Record<string, unknown> = span.attributes;
-      const name = attributes["gen_ai.tool.name"];
-      return typeof name === "string" ? [name] : [];
-    }),
+    agentNames: attributeValues("gen_ai.agent.name"),
+    sessionIds: attributeValues("agent.run.id"),
+    toolNames: attributeValues("gen_ai.tool.name"),
+    stepCount: steps.length,
+    inputTokens: stepTotal("agent.usage.input_tokens"),
+    outputTokens: stepTotal("agent.usage.output_tokens"),
+    costUsd: stepTotal("gen_ai.usage.gateway_cost"),
     spans,
   };
 });
@@ -348,7 +386,7 @@ const initialMessages = [
 ];
 const initialTraceView = {
   trace: sampleTraces[0],
-  location: { spanId: "logs" },
+  spanId: "logs",
 };
 
 export function DemoExperience({
@@ -361,17 +399,22 @@ export function DemoExperience({
   const [activeTab, setActiveTab] = useState("traces");
   const [traceView, setTraceView] = useState<{
     trace: DemoTrace;
-    location: TraceLocation;
+    spanId?: string;
   }>(initialTraceView);
   const demoTrace = traceView.trace;
+  const viewerState = useTraceViewState(undefined, undefined);
 
   function openTrace(trace: DemoTrace, location: TraceLocation) {
-    setTraceView({ trace, location });
+    viewerState.scrollPositions.current.clear();
+    viewerState.setScope(location.activationId);
+    viewerState.setViews({});
+    viewerState.setInspectorClosed(false);
+    setTraceView({ trace, spanId: location.spanId });
     setActiveTab("trace");
   }
 
   function openChatTrace() {
-    openTrace(initialTraceView.trace, initialTraceView.location);
+    openTrace(initialTraceView.trace, { spanId: initialTraceView.spanId });
   }
   const [messages, setMessages] = useState(() =>
     initialMessages.map((message) =>
@@ -511,13 +554,12 @@ export function DemoExperience({
           <section className="even-home-trace-page" aria-label="Trace details">
             <UiTraceHeader trace={demoTrace} />
             <UiTraceViewer
-              key={demoTrace.traceId}
               className="even-home-trace-page-viewer"
               trace={demoTrace}
               resizable
               withTimeline
-              initialActivationId={traceView.location.activationId}
-              defaultSelectedSpanId={traceView.location.spanId}
+              viewState={viewerState}
+              defaultSelectedSpanId={traceView.spanId}
             >
               <section
                 className="even-home-trace-page-outline"
@@ -544,7 +586,7 @@ export function DemoExperience({
                   readOnly
                 />
               }
-              sessionId="fixture-session-support"
+              sessionId={supportSessionId}
               onOpenSessionTraces={() => setActiveTab("traces")}
               onSend={sendMessage}
             />
