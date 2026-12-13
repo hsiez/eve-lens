@@ -315,6 +315,7 @@
   --even-dimension-64: 4rem; /** 64px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-96: 6rem; /** 96px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-128: 8rem; /** 128px equivalent at a 16px root; do not fix the user's root font size. */
+  --even-dimension-160: 10rem; /** 160px equivalent at a 16px root. */
   --even-dimension-192: 12rem; /** 192px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-256: 16rem; /** 256px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-384: 24rem; /** 384px equivalent at a 16px root; do not fix the user's root font size. */
@@ -829,6 +830,9 @@
   --even-space-gap-showcase: var(
     --even-dimension-128
   ); /** Separation between an introduction and its featured preview. */
+  --even-space-gap-feature-section: var(
+    --even-dimension-160
+  ); /** Maximum separation between large illustrated feature sections. */
   --even-space-inset-tight: var(
     --even-dimension-4
   ); /** Small internal padding; independent of gaps between elements. */
@@ -1214,6 +1218,7 @@
   --even-dimension-64: 4rem; /** 64px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-96: 6rem; /** 96px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-128: 8rem; /** 128px equivalent at a 16px root; do not fix the user's root font size. */
+  --even-dimension-160: 10rem; /** 160px equivalent at a 16px root. */
   --even-dimension-192: 12rem; /** 192px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-256: 16rem; /** 256px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-384: 24rem; /** 384px equivalent at a 16px root; do not fix the user's root font size. */
@@ -1718,6 +1723,9 @@
   --even-space-gap-showcase: var(
     --even-dimension-128
   ); /** Separation between an introduction and its featured preview. */
+  --even-space-gap-feature-section: var(
+    --even-dimension-160
+  ); /** Maximum separation between large illustrated feature sections. */
   --even-space-inset-tight: var(
     --even-dimension-4
   ); /** Small internal padding; independent of gaps between elements. */

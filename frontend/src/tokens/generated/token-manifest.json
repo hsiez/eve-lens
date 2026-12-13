@@ -905,6 +905,13 @@
           "description": "128px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.160": {
+          "value": "10rem",
+          "name": "even-dimension-160",
+          "reference": null,
+          "description": "160px equivalent at a 16px root.",
+          "type": "dimension"
+        },
         "options.dimension.192": {
           "value": "12rem",
           "name": "even-dimension-192",
@@ -2354,6 +2361,13 @@
           "description": "Separation between an introduction and its featured preview.",
           "type": "dimension"
         },
+        "decision.space.gap.feature-section": {
+          "value": "10rem",
+          "name": "even-space-gap-feature-section",
+          "reference": "options.dimension.160",
+          "description": "Maximum separation between large illustrated feature sections.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -3411,6 +3425,13 @@
           "name": "even-dimension-128",
           "reference": null,
           "description": "128px equivalent at a 16px root; do not fix the user's root font size.",
+          "type": "dimension"
+        },
+        "options.dimension.160": {
+          "value": "10rem",
+          "name": "even-dimension-160",
+          "reference": null,
+          "description": "160px equivalent at a 16px root.",
           "type": "dimension"
         },
         "options.dimension.192": {
@@ -4862,6 +4883,13 @@
           "description": "Separation between an introduction and its featured preview.",
           "type": "dimension"
         },
+        "decision.space.gap.feature-section": {
+          "value": "10rem",
+          "name": "even-space-gap-feature-section",
+          "reference": "options.dimension.160",
+          "description": "Maximum separation between large illustrated feature sections.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -5923,6 +5951,13 @@
           "description": "128px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.160": {
+          "value": "10rem",
+          "name": "even-dimension-160",
+          "reference": null,
+          "description": "160px equivalent at a 16px root.",
+          "type": "dimension"
+        },
         "options.dimension.192": {
           "value": "12rem",
           "name": "even-dimension-192",
@@ -7372,6 +7407,13 @@
           "description": "Separation between an introduction and its featured preview.",
           "type": "dimension"
         },
+        "decision.space.gap.feature-section": {
+          "value": "10rem",
+          "name": "even-space-gap-feature-section",
+          "reference": "options.dimension.160",
+          "description": "Maximum separation between large illustrated feature sections.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -8429,6 +8471,13 @@
           "name": "even-dimension-128",
           "reference": null,
           "description": "128px equivalent at a 16px root; do not fix the user's root font size.",
+          "type": "dimension"
+        },
+        "options.dimension.160": {
+          "value": "10rem",
+          "name": "even-dimension-160",
+          "reference": null,
+          "description": "160px equivalent at a 16px root.",
           "type": "dimension"
         },
         "options.dimension.192": {
@@ -9878,6 +9927,13 @@
           "name": "even-space-gap-showcase",
           "reference": "options.dimension.128",
           "description": "Separation between an introduction and its featured preview.",
+          "type": "dimension"
+        },
+        "decision.space.gap.feature-section": {
+          "value": "10rem",
+          "name": "even-space-gap-feature-section",
+          "reference": "options.dimension.160",
+          "description": "Maximum separation between large illustrated feature sections.",
           "type": "dimension"
         },
         "decision.space.inset.tight": {
