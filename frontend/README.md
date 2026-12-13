@@ -209,7 +209,7 @@ If a purpose is missing, add a useful decision in JSON and regenerate. Control b
 </Button>
 ```
 
-Ordinary, unlayered consumer CSS overrides library defaults; inline styles work too. Base UI parts also preserve `className={(state) => ...}`, `render`, refs, and event-details APIs. `TextField.className`/`style` target the input; `Select.className`/`style` target its trigger; overlay `Content` targets the popup. Use semantic tokens in overrides. For a nested theme, portal content still inherits its physical DOM host; apply the theme to the popup explicitly if it differs from the HTML theme.
+Ordinary, unlayered consumer CSS overrides library defaults; inline styles work too. Base UI parts also preserve `className={(state) => ...}`, `render`, refs, and event-details APIs. `TextField.className`/`style` target the input; `Select.className`/`style` target its trigger; overlay `Content` targets the popup. Use semantic tokens in overrides. For a nested theme, set `data-even-theme` on the themed section and pass the same value to `OverlayTheme` around its controls. Shared overlays use that value in their portals.
 
 The responsive workbench puts the inspector below the results when space is limited, stacks navigation on small screens, and contains table overflow in named keyboard-focusable regions. Base UI remains responsible for modal focus and overlay dismissal. Workbench tabs have a short decorative indicator transition; reduced-motion preferences disable it. Duration and easing use the shared `motion` decisions; CSS and WAAPI resolve the same values. Keyboard tab navigation stays immediate. See **Foundations / Motion** and the [motion contract](tokens/README.md#motion-decisions).
 

@@ -1,6 +1,7 @@
 import React from "react";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 
+import { OverlayPortal } from "../overlayTheme";
 import { classes, styledPart } from "../presentation";
 
 const Popup = styledPart(BaseTooltip.Popup, "even-popup even-tooltip-popup");
@@ -17,7 +18,7 @@ function Trigger({ className, render, ...props }) {
 
 function Content({ children, side = "top", align = "center", ...props }) {
   return (
-    <BaseTooltip.Portal className="even-overlay-portal">
+    <OverlayPortal portal={BaseTooltip.Portal}>
       <BaseTooltip.Positioner
         className="even-positioner even-tooltip-positioner"
         side={side}
@@ -26,7 +27,7 @@ function Content({ children, side = "top", align = "center", ...props }) {
         <Popup {...props}>{children}</Popup>
         <BaseTooltip.Arrow className="even-tooltip-arrow" />
       </BaseTooltip.Positioner>
-    </BaseTooltip.Portal>
+    </OverlayPortal>
   );
 }
 export const Tooltip = Object.assign(

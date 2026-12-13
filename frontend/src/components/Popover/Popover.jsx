@@ -1,6 +1,7 @@
 import React from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 
+import { OverlayPortal } from "../overlayTheme";
 import { styledPart } from "../presentation";
 import { useMotionInput } from "../motionInput";
 
@@ -9,7 +10,7 @@ const Popup = styledPart(BasePopover.Popup, "even-popup even-popover-popup");
 function Content({ children, side = "bottom", align = "start", ...props }) {
   useMotionInput();
   return (
-    <BasePopover.Portal className="even-overlay-portal">
+    <OverlayPortal portal={BasePopover.Portal}>
       <BasePopover.Positioner
         className="even-positioner"
         side={side}
@@ -17,7 +18,7 @@ function Content({ children, side = "bottom", align = "start", ...props }) {
       >
         <Popup {...props}>{children}</Popup>
       </BasePopover.Positioner>
-    </BasePopover.Portal>
+    </OverlayPortal>
   );
 }
 export const Popover = Object.assign(

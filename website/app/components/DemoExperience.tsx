@@ -33,6 +33,7 @@ type IconButtonComponent = ComponentType<SharedProps>;
 type TraceViewerComponent = ComponentType<SharedProps> & {
   Breadcrumbs: ComponentType<SharedProps>;
   Path: ComponentType<SharedProps>;
+  ViewSwitch: ComponentType<SharedProps>;
   ResizeHandle: ComponentType<SharedProps>;
   Raw: ComponentType<SharedProps>;
 };
@@ -57,10 +58,64 @@ const UiIconButton = IconButton as unknown as IconButtonComponent;
 const UiMenu = Menu as unknown as MenuComponent;
 const UiTraceExplorer = TraceExplorer as unknown as ComponentType<SharedProps>;
 
+const deploymentPrompt = "Can you verify the deployment?";
+const deploymentSummary =
+  "The deployment is live. The API health check passed, and the startup logs show the service is ready.";
+const deploymentLogs = "API ready. Health check returned 200 OK.";
+const deploymentSpanUpdates: Record<
+  string,
+  { name?: string; attributes: Record<string, string> }
+> = {
+  "model-0": {
+    attributes: {
+      "gen_ai.input.messages": JSON.stringify([
+        { role: "user", content: deploymentPrompt },
+      ]),
+    },
+  },
+  logs: {
+    attributes: { "gen_ai.tool.call.result": deploymentLogs },
+  },
+  "source-tool": {
+    attributes: {
+      "gen_ai.tool.call.result": "Check service health after the deployment.",
+    },
+  },
+  skill: {
+    name: "execute_tool deployment_verification",
+    attributes: {
+      "agent.action.name": "deployment_verification",
+      "gen_ai.tool.call.result": "Check the rollout, startup logs, and service health.",
+    },
+  },
+  "model-1": {
+    attributes: {
+      "gen_ai.output.messages": JSON.stringify([
+        { role: "assistant", content: deploymentSummary },
+      ]),
+    },
+  },
+};
+
+const additionalRuns = [
+  { label: "Summarize the release notes", tool: "read_release", durationMs: 3420 },
+  { label: "Check the API health endpoints", tool: "check_health", durationMs: 820 },
+  { label: "Review the latest build", tool: "read_build", durationMs: 2140 },
+  { label: "Compare the staging configuration", tool: "read_config", durationMs: 1750 },
+  { label: "Find the deployment runbook", tool: "search_docs", durationMs: 2630 },
+  { label: "List the active services", tool: "list_services", durationMs: 650 },
+  { label: "Review startup metrics", tool: "read_metrics", durationMs: 3860 },
+  { label: "Look up the release owner", tool: "search_docs", durationMs: 1040 },
+  { label: "Confirm the rollout schedule", tool: "read_release", durationMs: 1620 },
+  { label: "Inspect the worker configuration", tool: "read_config", durationMs: 1290 },
+  { label: "Read the release checklist", tool: "search_docs", durationMs: 4820 },
+  { label: "List the preview environments", tool: "list_services", durationMs: 780 },
+];
+
 const sampleTraces = [
   {
     traceId: "run-deploy-01",
-    label: "Investigate deployment failure",
+    label: "Verify the deployment",
     startedAt: "2026-11-20T18:40:00Z",
     durationMs: 4820,
     primaryAgentName: "Support",
@@ -69,7 +124,7 @@ const sampleTraces = [
     outputTokens: 684,
     costUsd: 0.00124,
     stepCount: 13,
-    errorSpanCount: 1,
+    tool: undefined,
   },
   {
     traceId: "run-config-02",
@@ -82,7 +137,6 @@ const sampleTraces = [
     outputTokens: 214,
     costUsd: 0.00036,
     stepCount: 3,
-    errorSpanCount: 0,
     tool: {
       name: "read_config",
       output: "The deployment configuration is valid.",
@@ -99,12 +153,62 @@ const sampleTraces = [
     outputTokens: 848,
     costUsd: 0.00235,
     stepCount: 7,
-    errorSpanCount: 0,
     tool: {
       name: "read_logs",
-      output: "Previous deployment logs reported ECONNRESET.",
+      output: deploymentLogs,
     },
   },
+  {
+    traceId: "run-target-04",
+    label: "Verify the deployment target",
+    startedAt: "2026-11-20T18:28:10Z",
+    durationMs: 890,
+    primaryAgentName: "Support",
+    primarySessionId: "wrun_fixture_support_session_001",
+    inputTokens: 882,
+    outputTokens: 121,
+    costUsd: 0.00029,
+    stepCount: 2,
+    tool: {
+      name: "read_config",
+      output: "The deployment points to the preview environment.",
+    },
+  },
+  {
+    traceId: "run-status-05",
+    label: "Check the service status",
+    startedAt: "2026-11-20T18:22:14Z",
+    durationMs: 1570,
+    primaryAgentName: "Research",
+    primarySessionId: "wrun_fixture_research_session_002",
+    inputTokens: 1474,
+    outputTokens: 328,
+    costUsd: 0.00061,
+    stepCount: 4,
+    tool: {
+      name: "check_status",
+      output: "The service was healthy before the deployment.",
+    },
+  },
+  ...additionalRuns.map(({ label, tool, durationMs }, index) => {
+    const isSupport = index % 2 === 0;
+    const startedAt = Date.UTC(2026, 10, 20, 18, 20 - 2 * index);
+    return {
+      traceId: `run-recent-${index + 1}`,
+      label,
+      startedAt: new Date(startedAt).toISOString(),
+      durationMs,
+      primaryAgentName: isSupport ? "Support" : "Research",
+      primarySessionId: isSupport
+        ? "wrun_fixture_support_session_001"
+        : "wrun_fixture_research_session_002",
+      inputTokens: 510 + index * 114,
+      outputTokens: 110 + index * 31,
+      costUsd: (14 + index * 3) / 100_000,
+      stepCount: 2,
+      tool: { name: tool, output: `${label}: complete.` },
+    };
+  }),
 ].map(({ tool, ...trace }) => {
   const { traceId, primaryAgentName, primarySessionId } = trace;
   const nanosPerMillis = BigInt(1_000_000);
@@ -140,10 +244,22 @@ const sampleTraces = [
           },
         },
       ]
-    : viewerTrace.spans.map((span) => ({ ...span, traceId }));
+    : viewerTrace.spans.map((span) => {
+        const update = deploymentSpanUpdates[span.spanId];
+        return {
+          ...span,
+          ...update,
+          traceId,
+          statusCode: 1,
+          statusMessage: undefined,
+          events: [],
+          attributes: { ...span.attributes, ...update?.attributes },
+        };
+      });
   return {
     ...trace,
     complete: true,
+    errorSpanCount: 0,
     agentId: primaryAgentName.toLowerCase(),
     agentNames: [primaryAgentName],
     sessionIds: [primarySessionId],
@@ -159,14 +275,25 @@ const sampleTraces = [
 type DemoTrace = (typeof sampleTraces)[number];
 type TraceLocation = { activationId?: string; spanId?: string };
 
+const sampleAgent = { id: "support", name: "Support" };
+const sampleAgents = [sampleAgent, { id: "research", name: "Research" }];
+const sampleReload = {
+  id: "sample-support-reload",
+  type: "agent.reloaded",
+  observedAt: "2026-11-20T18:35:00Z",
+};
+const samplePageSize = 14;
+
 const sampleTraceSource = {
   async search({
     query,
     agentId,
+    cursor,
     signal,
   }: {
     query: string;
     agentId?: string;
+    cursor?: string;
     signal: AbortSignal;
   }) {
     signal.throwIfAborted();
@@ -182,7 +309,17 @@ const sampleTraceSource = {
         excerpt: text,
       })),
     }));
-    return { results, total: results.length, nextCursor: null };
+    const start = Number(cursor ?? 0);
+    const end = start + samplePageSize;
+    return {
+      results: results.slice(start, end),
+      total: results.length,
+      nextCursor: end < results.length ? String(end) : null,
+    };
+  },
+  async reloads({ agentId, signal }: { agentId: string; signal: AbortSignal }) {
+    signal.throwIfAborted();
+    return { reloads: agentId === sampleAgent.id ? [sampleReload] : [] };
   },
   async trace({ traceId, signal }: { traceId: string; signal: AbortSignal }) {
     signal.throwIfAborted();
@@ -196,7 +333,7 @@ const initialMessages = [
   {
     id: "user-1",
     role: "user",
-    parts: [{ type: "text", text: "Why did the deployment fail?" }],
+    parts: [{ type: "text", text: deploymentPrompt }],
   },
   {
     id: "assistant-1",
@@ -204,12 +341,11 @@ const initialMessages = [
     parts: [
       {
         type: "text",
-        text: "The deployment tool returned a connection error while reading the service logs. Open the trace to inspect the failed step and its output.",
+        text: deploymentSummary,
       },
     ],
   },
 ];
-const sampleAgent = { id: "support", name: "Support" };
 const initialTraceView = {
   trace: sampleTraces[0],
   location: { spanId: "logs" },
@@ -365,7 +501,7 @@ export function DemoExperience({
 
         <UiTraceExplorer
           tabId="traces"
-          title="Workspace traces"
+          agents={sampleAgents}
           active={activeTab === "traces"}
           dataSource={sampleTraceSource}
           onOpenTrace={openTrace}
@@ -379,6 +515,7 @@ export function DemoExperience({
               className="even-home-trace-page-viewer"
               trace={demoTrace}
               resizable
+              withTimeline
               initialActivationId={traceView.location.activationId}
               defaultSelectedSpanId={traceView.location.spanId}
             >
@@ -386,8 +523,8 @@ export function DemoExperience({
                 className="even-home-trace-page-outline"
                 aria-label="Trace outline"
               >
-                <UiTraceViewer.Breadcrumbs />
-                <UiTraceViewer.Path categoryAppearance="label" />
+                <UiTraceViewer.ViewSwitch />
+                <UiTraceViewer.Path breadcrumbs={<UiTraceViewer.Breadcrumbs />} />
               </section>
               <UiTraceViewer.ResizeHandle />
               <UiTraceViewer.Raw />

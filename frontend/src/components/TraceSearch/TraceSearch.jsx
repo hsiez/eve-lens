@@ -1,6 +1,7 @@
 import React, { useId, useRef } from "react";
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { IconButton } from "../IconButton/IconButton";
+import { OverlayPortal } from "../overlayTheme";
 import { classes } from "../presentation";
 import { CloseIcon, SearchIcon } from "../icons";
 
@@ -128,7 +129,7 @@ export function TraceSearch({
             <CloseIcon focusable="false" />
           </Autocomplete.Clear>
         </div>
-        <Autocomplete.Portal className="even-overlay-portal">
+        <OverlayPortal portal={Autocomplete.Portal}>
           <Autocomplete.Positioner
             className="even-positioner"
             sideOffset={4}
@@ -160,7 +161,7 @@ export function TraceSearch({
               </Autocomplete.Empty>
             </Autocomplete.Popup>
           </Autocomplete.Positioner>
-        </Autocomplete.Portal>
+        </OverlayPortal>
       </Autocomplete.Root>
       <button type="submit" hidden>
         Search
