@@ -27,14 +27,16 @@ export function traceTimeline(traces, reloads, sort) {
       : [];
   const rows = [];
   let cursor = 0;
-  let stripe = 0;
-  const nextStripe = () => (stripe++ % 2 === 0 ? "base" : "alternate");
-  function appendMarker() {
+  let stripe = "base";
+  let previousStripe = stripe;
+  function appendMarker(nextStripe) {
     rows.push({
       kind: "reload",
       reload: markers[cursor++],
-      stripe: nextStripe(),
+      stripe: previousStripe,
+      nextStripe,
     });
+    previousStripe = nextStripe;
   }
   for (const trace of traces) {
     const startedAt = timestamp(trace.startedAt);
@@ -43,13 +45,11 @@ export function traceTimeline(traces, reloads, sort) {
       (!Number.isFinite(startedAt) ||
         direction * (timestamp(markers[cursor].observedAt) - startedAt) <= 0)
     )
-      appendMarker();
-    rows.push({
-      kind: "trace",
-      trace,
-      stripe: nextStripe(),
-    });
+      appendMarker(stripe);
+    rows.push({ kind: "trace", trace, stripe });
+    previousStripe = stripe;
+    stripe = stripe === "base" ? "alternate" : "base";
   }
-  while (cursor < markers.length) appendMarker();
+  while (cursor < markers.length) appendMarker(previousStripe);
   return rows;
 }

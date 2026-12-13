@@ -23,11 +23,11 @@ test("creates an isolated playground session and sends text through the composer
 test("the simulated reload adds the newest occurrence to the fixture timeline", async () => {
   const user = userEvent.setup();
   render(<WorkbenchFixture />);
-  expect(screen.getAllByText("Agent reloaded")).toHaveLength(1);
+  expect(screen.getAllByText("Agent Reloaded")).toHaveLength(1);
   await user.click(
     screen.getByRole("button", { name: "Simulate reload (fixture)" }),
   );
-  expect(screen.getAllByText("Agent reloaded")).toHaveLength(2);
+  expect(screen.getAllByText("Agent Reloaded")).toHaveLength(2);
   const rows = screen.getAllByRole("row");
-  expect(rows[1]).toHaveTextContent("Agent reloaded");
+  expect(rows[1]).toHaveTextContent("Agent Reloaded");
 });

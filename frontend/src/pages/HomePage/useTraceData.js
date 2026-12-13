@@ -9,7 +9,9 @@ const empty = {
   loading: false,
 };
 
-export function useTraceData(source, { agentId, query }) {
+const noAgents = [];
+
+export function useTraceData(source, { agentId, agents = noAgents, query }) {
   const [version, setVersion] = useState(0);
   const [state, setState] = useState(empty);
   const actions = useRef({});
@@ -30,9 +32,13 @@ export function useTraceData(source, { agentId, query }) {
     actions.current = {};
     if (!valid) return;
     const previous = retained();
-    let alive = true,
-      busy = false,
-      controller;
+    const reloadAgents = agentId
+      ? [agents.find((agent) => agent.id === agentId) ?? { id: agentId }]
+      : agents;
+    let alive = true;
+    let busy = false;
+    const controller = new AbortController();
+    const { signal } = controller;
 
     let current = {
       ...(previous.compatible ? previous.state : empty),
@@ -50,7 +56,6 @@ export function useTraceData(source, { agentId, query }) {
     async function load(cursor, append = false, notice) {
       if (!alive || busy) return;
       busy = true;
-      controller = new AbortController();
       if (append || notice)
         publish({
           ...current,
@@ -60,20 +65,13 @@ export function useTraceData(source, { agentId, query }) {
           notice,
         });
       try {
-        const [search, reloads] = await Promise.allSettled([
-          source.search({
-            query,
-            agentId,
-            cursor,
-            signal: controller.signal,
-          }),
-          agentId
-            ? source.reloads?.({ agentId, signal: controller.signal })
-            : undefined,
-        ]);
+        const response = await source.search({
+          query,
+          agentId,
+          cursor,
+          signal,
+        });
         if (!alive) return;
-        if (search.status === "rejected") throw search.reason;
-        const response = search.value;
         const results = response.results.map(({ trace, matches, ...rest }) => ({
           ...rest,
           trace: {
@@ -127,10 +125,6 @@ export function useTraceData(source, { agentId, query }) {
                 ).values(),
               ]
             : results,
-          reloads:
-            reloads.status === "fulfilled"
-              ? (reloads.value?.reloads ?? [])
-              : [],
           loading: false,
           loadingMore: false,
           error: undefined,
@@ -157,18 +151,44 @@ export function useTraceData(source, { agentId, query }) {
         busy = false;
       }
     }
+    async function loadReloads() {
+      if (!source.reloads || !reloadAgents.length) return;
+      const results = await Promise.allSettled(
+        reloadAgents.map(async ({ id }) =>
+          source.reloads({ agentId: id, signal }),
+        ),
+      );
+      if (!alive) return;
+      const reloads = results.flatMap((result, index) => {
+        const agent = reloadAgents[index];
+        if (result.status === "rejected")
+          return current.reloads.filter(
+            (reload) => reload.agentId === agent.id,
+          );
+        return (result.value?.reloads ?? []).map((reload) => ({
+          ...reload,
+          agentId: agent.id,
+          agentName: agent.name ?? agent.id,
+        }));
+      });
+      publish({ ...current, reloads });
+    }
+    function loadInitial() {
+      void load();
+      void loadReloads();
+    }
     actions.current.loadMore = () =>
       current.nextCursor && load(current.nextCursor, true);
 
     const timer =
-      query && !previous.compatible ? setTimeout(() => load(), 200) : undefined;
-    if (timer === undefined) void load();
+      query && !previous.compatible ? setTimeout(loadInitial, 200) : undefined;
+    if (timer === undefined) loadInitial();
     return () => {
       alive = false;
       clearTimeout(timer);
-      controller?.abort();
+      controller.abort();
     };
-  }, [source, key, agentId, query, resource, valid, request]);
+  }, [source, key, agentId, agents, query, resource, valid, request]);
   const visible =
     valid && compatible
       ? {

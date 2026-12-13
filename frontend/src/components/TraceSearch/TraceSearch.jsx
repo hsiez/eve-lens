@@ -1,13 +1,17 @@
 import React, { useId, useRef } from "react";
 import { Autocomplete } from "@base-ui/react/autocomplete";
+import { IconButton } from "../IconButton/IconButton";
 import { classes } from "../presentation";
-import { SearchIcon } from "../icons";
+import { CloseIcon, SearchIcon } from "../icons";
 
 export function TraceSearch({
   value = "",
   onValueChange,
   onCommit,
+  tokens = [],
+  onRemoveToken,
   suggestions = [],
+  recentQueries = [],
   error,
   label = "Search traces",
   disabled = false,
@@ -18,6 +22,22 @@ export function TraceSearch({
 }) {
   const id = useId();
   const actions = useRef(null);
+  const showTokens =
+    !error &&
+    !disabled &&
+    !!onRemoveToken &&
+    tokens.some(({ field }) => field !== "text");
+  const draft = value.trim().toLowerCase();
+  const recent = recentQueries.includes(value)
+    ? recentQueries
+    : recentQueries.filter((query) => query.toLowerCase().includes(draft));
+  const groups = [
+    { label: "Recent queries", items: recent.map((query) => ({ query })) },
+    {
+      label: "Suggestions",
+      items: suggestions.filter(({ query }) => !recent.includes(query)),
+    },
+  ].filter(({ items }) => items.length > 0);
   return (
     <form
       className={classes("even-trace-search even-field", className)}
@@ -40,13 +60,16 @@ export function TraceSearch({
             onCommit?.(next);
           }
         }}
-        items={suggestions}
+        items={groups}
         itemToStringValue={(item) => item.query}
         mode="none"
         openOnInputClick
         disabled={disabled}
       >
-        <div className="even-trace-search-input">
+        <div
+          className="even-trace-search-input"
+          data-tokenized={showTokens || undefined}
+        >
           <SearchIcon
             className="even-trace-search-icon"
             aria-hidden="true"
@@ -66,12 +89,43 @@ export function TraceSearch({
             }
             maxLength={2000}
           />
+          {showTokens && (
+            <div className="even-trace-search-tokens">
+              {tokens.map((token) =>
+                token.field === "text" ? (
+                  <span key={token.start} aria-hidden="true">
+                    {token.raw}
+                  </span>
+                ) : (
+                  <span className="even-trace-search-token" key={token.start}>
+                    <label htmlFor={id} title={token.raw} aria-hidden="true">
+                      {token.raw}
+                    </label>
+                    <IconButton
+                      label={`Remove ${token.raw} filter`}
+                      variant="ghost"
+                      size="small"
+                      onClick={(event) => {
+                        if (event.detail === 0)
+                          event.currentTarget.form?.elements
+                            .namedItem(id)
+                            ?.focus();
+                        onRemoveToken(token);
+                      }}
+                    >
+                      <CloseIcon focusable="false" />
+                    </IconButton>
+                  </span>
+                ),
+              )}
+            </div>
+          )}
           <Autocomplete.Clear
-            className="even-button"
-            data-variant="ghost"
-            aria-label="Clear search"
+            className="even-trace-search-clear"
+            render={<IconButton label="Clear search" size="small" />}
+            tabIndex={0}
           >
-            ×
+            <CloseIcon focusable="false" />
           </Autocomplete.Clear>
         </div>
         <Autocomplete.Portal className="even-overlay-portal">
@@ -81,26 +135,29 @@ export function TraceSearch({
             align="start"
           >
             <Autocomplete.Popup className="even-popup even-trace-search-popup">
-              <p className="even-trace-search-heading">
-                {value ? "Suggestions" : "Explore your traces"}
-              </p>
               <Autocomplete.List aria-label="Search suggestions">
-                {(item) => (
-                  <Autocomplete.Item
-                    key={item.query}
-                    value={item}
-                    className="even-trace-search-item"
-                  >
-                    <code>{item.query}</code> <span>{item.description}</span>
-                  </Autocomplete.Item>
-                )}
+                {groups.map(({ label, items }) => (
+                  <Autocomplete.Group key={label} items={items}>
+                    <Autocomplete.GroupLabel className="even-trace-search-heading">
+                      {label}
+                    </Autocomplete.GroupLabel>
+                    <Autocomplete.Collection>
+                      {(item) => (
+                        <Autocomplete.Item
+                          key={item.query}
+                          value={item}
+                          className="even-trace-search-item"
+                        >
+                          {item.query}
+                        </Autocomplete.Item>
+                      )}
+                    </Autocomplete.Collection>
+                  </Autocomplete.Group>
+                ))}
               </Autocomplete.List>
               <Autocomplete.Empty className="even-help">
                 Keep typing, or press Enter to search.
               </Autocomplete.Empty>
-              <p className="even-trace-search-footer">
-                Combine filters with spaces · quote phrases
-              </p>
             </Autocomplete.Popup>
           </Autocomplete.Positioner>
         </Autocomplete.Portal>

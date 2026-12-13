@@ -3,7 +3,6 @@ import { TraceTable } from "./TraceTable";
 import { trace } from "../../test/fixtures";
 import { traceHistory, observedReloads } from "../../test/fixtures";
 import { Button } from "../Button/Button";
-import "./InlineEllipsisExperiment.css";
 
 export default { title: "Workbench/TraceTable", component: TraceTable };
 
@@ -296,7 +295,10 @@ export const ReloadTimeline = {
     return (
       <TraceTable
         traces={ordered}
-        reloads={observedReloads}
+        reloads={observedReloads.map((reload) => ({
+          ...reload,
+          agentName: "Support",
+        }))}
         selectedTraceId={selected}
         onSelectTrace={setSelected}
         sort={sort}
@@ -368,7 +370,7 @@ export const CharacterEllipsis = {
     docs: {
       description: {
         story:
-          "Resize Operation to sweep a fixed, right-aligned ellipsis over the label. Complete graphemes disappear as space runs out; full labels remain accessible.",
+          "Resize Operation to see the ellipsis follow the last visible character. The full label stays available to assistive technology.",
       },
     },
   },
@@ -388,8 +390,8 @@ export const CharacterEllipsis = {
     return (
       <>
         <p>
-          Drag the right edge of Operation. Hidden values use a fixed right-edge
-          ellipsis; complete characters return as space becomes available.
+          Drag Operation’s right divider to see the label shorten or expand. The
+          ellipsis follows the last visible character.
         </p>
         <div
           style={{
@@ -410,67 +412,6 @@ export const CharacterEllipsis = {
           selectedTraceId={selected}
           onSelectTrace={setSelected}
         />
-      </>
-    );
-  },
-};
-
-export const InlineEllipsisExperiment = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Storybook-only native ellipsis experiment. The marker follows the last visible character, leaving spare space between the text plus ellipsis and the column boundary. Toggle it to compare with the current fixed-marker table. No font or default component behavior changes.",
-      },
-    },
-  },
-  render: function Example() {
-    const [inline, setInline] = useState(true);
-    const [widths, setWidths] = useState({ operation: 200 });
-    const [selected, setSelected] = useState();
-    const labels = [
-      "Investigate deployment failure across production",
-      "Inspect configuration for the support agent",
-      "Read deployment logs 👩🏽‍💻 and retry",
-      "Verify permissions and await approval",
-    ];
-    return (
-      <>
-        <p>
-          Experiment: drag Operation’s right divider slowly. The text and
-          ellipsis retreat together; spare space opens after the ellipsis.
-        </p>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "var(--even-space-gap-related)",
-            marginBlockEnd: "var(--even-space-gap-group)",
-          }}
-        >
-          <Button
-            aria-pressed={inline}
-            onClick={() => setInline((value) => !value)}
-          >
-            Inline ellipsis
-          </Button>
-          <Button onClick={() => setWidths({ operation: 200 })}>
-            Reset column width
-          </Button>
-        </div>
-        <div className={inline ? "even-inline-ellipsis-experiment" : undefined}>
-          <TraceTable
-            traces={traceHistory.map((trace, index) => ({
-              ...trace,
-              label: labels[index],
-            }))}
-            reloads={observedReloads}
-            columnWidths={widths}
-            onColumnWidthsChange={setWidths}
-            selectedTraceId={selected}
-            onSelectTrace={setSelected}
-          />
-        </div>
       </>
     );
   },

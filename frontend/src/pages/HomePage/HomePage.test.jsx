@@ -417,17 +417,17 @@ test("each tab contains its own title below the tab strip", async () => {
   expect(
     within(
       screen.getByRole("tabpanel", { name: "Traces", exact: true }),
-    ).getByRole("heading", { level: 1, name: "Traces" }),
+    ).getByRole("heading", { level: 1, name: "Workspace traces" }),
   ).toBeVisible();
   await newTab(user, "Open traces dashboard");
   expect(
     within(
       screen.getByRole("tabpanel", { name: "Traces 2", exact: true }),
-    ).getByRole("heading", { level: 1, name: "Traces 2" }),
+    ).getByRole("heading", { level: 1, name: "Workspace traces" }),
   ).toBeVisible();
   expect(
-    screen.queryByRole("heading", { level: 1, name: "Traces", exact: true }),
-  ).toBeNull();
+    screen.getAllByRole("heading", { level: 1, name: "Workspace traces" }),
+  ).toHaveLength(1);
   await newTab(user, "New Chat Support");
   expect(
     within(
@@ -569,7 +569,7 @@ test("starts on all agents’ traces and searches across operations, agents and 
   const user = userEvent.setup();
   render(<HomePage {...props} />);
   expect(
-    screen.getByRole("heading", { level: 1, name: "Traces" }),
+    screen.getByRole("heading", { level: 1, name: "Workspace traces" }),
   ).toBeVisible();
   expect(screen.queryByText("Staging · simulated data")).toBeNull();
   expect(
@@ -622,7 +622,7 @@ test("combines agent scope with search filters and can recover from no results",
   );
   await user.keyboard("{Escape}");
   expect(screen.getByText("No traces match these filters.")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Reset view" }));
+  await user.click(screen.getByRole("button", { name: "Clear search" }));
   expect(screen.getByRole("status")).toHaveTextContent("4 traces · Support");
   expect(screen.getByRole("combobox", { name: "Search traces" })).toHaveValue(
     "",
@@ -742,14 +742,14 @@ test("always orders newest first and distinguishes empty/loading/error states", 
   expect(retry).toHaveBeenCalledOnce();
 });
 
-test("structured search explains a match, opens its span and removes query filters", async () => {
+test("structured results use the standard operation title and open the matching span", async () => {
   const user = userEvent.setup();
   render(<HomePage {...props} initialQuery={'output:"ECONNRESET"'} />);
   expect(screen.getByRole("status")).toHaveTextContent("2 traces");
   const operation = screen.getByRole("button", {
-    name: /Check production deployment health/,
+    name: "Check production deployment health",
+    exact: true,
   });
-  expect(operation).toHaveAccessibleName(expect.stringContaining("output"));
   await user.click(operation);
   const inspector = screen.getByRole("complementary");
   expect(
@@ -787,9 +787,12 @@ test("query errors are recoverable and history search explicitly includes copied
   await user.clear(input);
   await user.click(input);
   expect(
-    screen.getByRole("option", {
-      name: /context:"deploy preview" Recent search/,
-    }),
+    within(screen.getByRole("group", { name: "Recent queries" })).getByRole(
+      "option",
+      {
+        name: 'context:"deploy preview"',
+      },
+    ),
   ).toBeVisible();
 });
 

@@ -43,8 +43,3 @@ export function traceAgentName(trace) {
     "Unknown agent"
   );
 }
-
-export function traceSessionValue(trace) {
-  const id = trace.primarySessionId;
-  return id && id.length > 20 ? `${id.slice(0, 8)}…${id.slice(-8)}` : id || "—";
-}

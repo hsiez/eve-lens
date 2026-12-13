@@ -137,6 +137,70 @@ test("ignores late responses after agent and query changes and cancels old reque
   expect(result.current.results[0].trace.traceId).toBe("new");
 });
 
+test("search and pagination complete while a reload lookup is pending", async () => {
+  const pendingReload = deferred();
+  const source = {
+    search: vi
+      .fn()
+      .mockResolvedValueOnce(page("first", "next"))
+      .mockResolvedValueOnce(page("second")),
+    reloads: vi.fn().mockReturnValue(pendingReload.promise),
+  };
+  const agents = [{ id: "support", name: "Support" }];
+  const { result } = renderHook(() =>
+    useTraceData(source, { agents, query: "" }),
+  );
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  expect(result.current.results[0].trace.traceId).toBe("first");
+  expect(result.current.reloads).toEqual([]);
+
+  await act(async () => result.current.loadMore());
+  expect(result.current.results.map(({ trace }) => trace.traceId)).toEqual([
+    "first",
+    "second",
+  ]);
+  expect(source.reloads).toHaveBeenCalledTimes(1);
+
+  const marker = {
+    id: "reload",
+    type: "agent.reloaded",
+    observedAt: "2026-11-28T11:55:00Z",
+  };
+  await act(async () => pendingReload.resolve({ reloads: [marker] }));
+  expect(result.current.reloads).toEqual([
+    { ...marker, agentId: "support", agentName: "Support" },
+  ]);
+  expect(result.current.results).toHaveLength(2);
+  expect(result.current.loading).toBe(false);
+});
+
+test("a replaced trace view aborts its reload lookup and ignores late markers", async () => {
+  const pendingReload = deferred();
+  const source = {
+    search: vi.fn(async ({ agentId }) => page(agentId)),
+    reloads: vi
+      .fn()
+      .mockReturnValueOnce(pendingReload.promise)
+      .mockResolvedValue({ reloads: [] }),
+  };
+  const { result, rerender } = renderHook(
+    (agentId) => useTraceData(source, { agentId, query: "" }),
+    { initialProps: "support" },
+  );
+  await waitFor(() =>
+    expect(result.current.results[0]?.trace.traceId).toBe("support"),
+  );
+  const signal = source.reloads.mock.calls[0][0].signal;
+
+  rerender("research");
+  expect(signal.aborted).toBe(true);
+  await waitFor(() =>
+    expect(result.current.results[0]?.trace.traceId).toBe("research"),
+  );
+  await act(async () => pendingReload.resolve({ reloads: [{ id: "stale" }] }));
+  expect(result.current.reloads).toEqual([]);
+});
+
 test("restarts stale pagination without appending obsolete rows", async () => {
   const source = {
     search: vi

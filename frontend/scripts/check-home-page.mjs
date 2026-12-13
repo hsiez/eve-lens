@@ -7,7 +7,9 @@ export async function checkHomePage(page, base, theme, axe) {
   await page.goto(
     `${base}/iframe.html?id=pages-homepage--staging&viewMode=story&globals=theme:${theme}`,
   );
-  await page.getByRole("heading", { name: "Traces", exact: true }).waitFor();
+  await page
+    .getByRole("heading", { name: "Workspace traces", exact: true })
+    .waitFor();
   const resultCount = page.locator(".even-home-results-status");
   assert.match(await resultCount.innerText(), /12 traces/);
   await page.getByRole("button", { name: "Generate sample trace" }).click();
@@ -136,7 +138,7 @@ export async function checkHomePage(page, base, theme, axe) {
   await page
     .getByText("No traces match these filters.", { exact: true })
     .waitFor();
-  await page.getByRole("button", { name: "Reset view" }).click();
+  await page.getByRole("button", { name: "Clear search" }).click();
   assert.match(await resultCount.innerText(), /13 traces/);
 
   assert.equal(
@@ -459,7 +461,8 @@ async function checkSearchPrototype(page, base, theme, axe) {
   await search.press("Enter");
   assert.match(await count.innerText(), /2 traces/);
   const operation = page.getByRole("button", {
-    name: /Check production deployment health/,
+    name: "Check production deployment health",
+    exact: true,
   });
   await operation.click();
   const inspector = page.getByRole("complementary", {
@@ -553,7 +556,7 @@ async function checkSearchPrototype(page, base, theme, axe) {
       if (cycle) await search.click();
       await search.press("Tab");
       await page.getByRole("listbox").waitFor({ state: "hidden" });
-      const nextControl = page.getByRole("button", { name: "Reset view" });
+      const nextControl = page.getByRole("button", { name: "Clear search" });
       assert.equal(
         await nextControl.evaluate(
           (node) =>
@@ -565,4 +568,35 @@ async function checkSearchPrototype(page, base, theme, axe) {
       );
     }
   }
+
+  const longQuery = `tool:read_logs tool.status:error output:"${"deployment-check-".repeat(40)}complete" agent:support`;
+  await search.fill(longQuery);
+  await search.press("Escape");
+  await search.press("End");
+  assert.ok(
+    await search.evaluate(
+      (input) =>
+        input.selectionStart === input.value.length && input.scrollLeft > 0,
+    ),
+    `${theme}: the caret can reach the end of a long query`,
+  );
+  await search.press("Enter");
+  await page.getByRole("heading", { name: "Workspace traces" }).click();
+  const tokens = page.locator(".even-trace-search-tokens");
+  const clear = page.getByRole("button", { name: "Clear search" });
+  assert.equal(await search.inputValue(), longQuery);
+  assert.ok(
+    await tokens.evaluate((strip) => strip.scrollWidth > strip.clientWidth),
+  );
+  const tokenBounds = await tokens.boundingBox();
+  const clearBounds = await clear.boundingBox();
+  assert.ok(tokenBounds.x + tokenBounds.width <= clearBounds.x);
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    `${theme}: long filters stay inside the search field at 390px`,
+  );
+  await clear.click();
+  assert.equal(await search.inputValue(), "");
 }

@@ -30,6 +30,17 @@ export function ConnectedApp({
     connection.attempt === attempt &&
     connection.initialize === initialize;
   const { authenticated, inventory, error } = current ? connection : {};
+  const agents = useMemo(
+    () =>
+      inventory?.agents.map((agent) => ({
+        ...agent,
+        name:
+          agent.id === "root" && (!agent.name || agent.name === "root")
+            ? "Root agent"
+            : (agent.name ?? agent.id),
+      })),
+    [inventory],
+  );
   const trace = useTraceDetail(
     (authenticated || inventory) && linkedTrace ? client : undefined,
     linkedTrace?.agent,
@@ -124,13 +135,7 @@ export function ConnectedApp({
           ? `${inventory.workspaceId}:project-bar`
           : undefined
       }
-      agents={inventory?.agents.map((agent) => ({
-        ...agent,
-        name:
-          agent.id === "root" && (!agent.name || agent.name === "root")
-            ? "Root agent"
-            : (agent.name ?? agent.id),
-      }))}
+      agents={agents}
       tracePresentation="tab"
       dataSource={inventory ? client : undefined}
       theme={theme}

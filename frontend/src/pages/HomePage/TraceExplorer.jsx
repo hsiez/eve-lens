@@ -43,8 +43,10 @@ function measureDrawer(handle) {
   );
 }
 
+const noAgents = [];
+
 export function TraceExplorer({
-  agents = [],
+  agents = noAgents,
   traces: suppliedTraces = [],
   loading: suppliedLoading = false,
   error: suppliedError,
@@ -58,7 +60,6 @@ export function TraceExplorer({
   active,
   preloadOnly = false,
   tabId,
-  title,
   onOpenTrace,
 }) {
   const [localQuery, setLocalQuery] = useState(initialQuery);
@@ -99,7 +100,7 @@ export function TraceExplorer({
       node.scrollTop = scroll.current.tableTop;
     }
   }, []);
-  const remote = useTraceData(dataSource, { agentId, query });
+  const remote = useTraceData(dataSource, { agentId, agents, query });
   const traces = dataSource
     ? remote.results.map((result) => result.trace)
     : suppliedTraces;
@@ -129,6 +130,13 @@ export function TraceExplorer({
       if (!Number.isFinite(right)) return -1;
       return right - left;
     });
+  const oldestLoaded = Date.parse(filtered.at(-1)?.startedAt);
+  const reloads =
+    remote.nextCursor && Number.isFinite(oldestLoaded)
+      ? remote.reloads.filter(
+          (reload) => Date.parse(reload.observedAt) >= oldestLoaded,
+        )
+      : remote.reloads;
   const selectedSummary =
     (!error || dataSource) &&
     (filtered.find((trace) => trace.traceId === selection?.traceId) ??
@@ -170,22 +178,12 @@ export function TraceExplorer({
     setSpanId(undefined);
     setExpandedSpanIds(undefined);
   }
-  function changeFilter(update) {
+  function changeQuery(nextQuery) {
     setPreviewLocation(undefined);
     setSelection(undefined);
     setSpanId(undefined);
-    update();
+    setQuery(nextQuery);
   }
-  function clearFilters() {
-    changeFilter(() => {
-      setQuery("");
-    });
-  }
-  const filters = [
-    ...parsed.tokens
-      .filter((token) => token.field !== "text")
-      .map((token) => ({ id: `query:${token.start}`, label: token.raw })),
-  ];
   const state = error
     ? "error"
     : loading
@@ -201,7 +199,7 @@ export function TraceExplorer({
       {active && (
         <>
           <header className="even-home-header even-home-control-area">
-            <h1>{title}</h1>
+            <h1>Workspace traces</h1>
           </header>
           <div
             className={`even-home-explorer${onOpenTrace ? " even-home-explorer-drawer-layout" : ""}`}
@@ -224,9 +222,11 @@ export function TraceExplorer({
                     searchControl={
                       <TraceSearch
                         value={query}
-                        onValueChange={(value) =>
-                          changeFilter(() => setQuery(value))
+                        tokens={parsed.tokens}
+                        onRemoveToken={(token) =>
+                          changeQuery(removeQueryToken(query, token))
                         }
+                        onValueChange={changeQuery}
                         onCommit={(value) => {
                           if (value.trim() && !parseTraceQuery(value).error)
                             setRecentQueries((previous) =>
@@ -236,29 +236,21 @@ export function TraceExplorer({
                               ].slice(0, 3),
                             );
                         }}
-                        suggestions={searchSuggestions(
-                          query,
-                          traces,
-                          recentQueries,
-                          {
-                            tools: remote.suggestions?.tools,
-                            agents: [
-                              ...(activeAgent
-                                ? [activeAgent.id, activeAgent.name]
-                                : agents.flatMap((agent) => [
-                                    agent.id,
-                                    agent.name,
-                                  ])),
-                              ...(remote.suggestions?.agents ?? []),
-                            ].filter(Boolean),
-                          },
-                        )}
+                        recentQueries={recentQueries}
+                        suggestions={searchSuggestions(query, traces, {
+                          tools: remote.suggestions?.tools,
+                          agents: [
+                            ...(activeAgent
+                              ? [activeAgent.id, activeAgent.name]
+                              : agents.flatMap((agent) => [
+                                  agent.id,
+                                  agent.name,
+                                ])),
+                            ...(remote.suggestions?.agents ?? []),
+                          ].filter(Boolean),
+                        })}
                         error={parsed.error}
                       />
-                    }
-                    query={query}
-                    onQueryChange={(value) =>
-                      changeFilter(() => setQuery(value))
                     }
                     onRefresh={onRefresh}
                     refreshing={
@@ -268,34 +260,7 @@ export function TraceExplorer({
                         !remote.loadingMore &&
                         filtered.length > 0)
                     }
-                    filters={filters}
-                    onRemoveFilter={(id) =>
-                      changeFilter(() =>
-                        id.startsWith("query:")
-                          ? setQuery(
-                              removeQueryToken(
-                                query,
-                                parsed.tokens.find(
-                                  (token) => `query:${token.start}` === id,
-                                ),
-                              ),
-                            )
-                          : undefined,
-                      )
-                    }
-                    onClearFilters={clearFilters}
                   />
-                  {(normalizedQuery || filters.length > 0) && (
-                    <div className="even-home-control-actions">
-                      <Button
-                        variant="ghost"
-                        size="compact"
-                        onClick={clearFilters}
-                      >
-                        Reset view
-                      </Button>
-                    </div>
-                  )}
                   {normalizedQuery &&
                     scope.some((trace) => trace.contentCaptured === false) && (
                       <p className="even-home-capture-note">
@@ -364,33 +329,11 @@ export function TraceExplorer({
                         }
                       }}
                       traces={filtered}
-                      reloads={dataSource ? remote.reloads : []}
+                      reloads={reloads}
                       columnWidths={columnWidths}
                       onColumnWidthsChange={setColumnWidths}
                       selectedTraceId={selected?.traceId}
                       selectedOperationRef={operationRef}
-                      renderOperationDetail={
-                        normalizedQuery
-                          ? (trace) => {
-                              const matches =
-                                matchesByTrace.get(trace.traceId) ?? [];
-                              return matches[0] ? (
-                                <>
-                                  <span>
-                                    {matches[0].field} ·{" "}
-                                    {matches[0].operation ?? "Trace metadata"}
-                                    {matches.length > 1
-                                      ? ` · +${matches.length - 1} matches`
-                                      : ""}
-                                  </span>
-                                  <span>
-                                    <SearchExcerpt match={matches[0]} />
-                                  </span>
-                                </>
-                              ) : null;
-                            }
-                          : undefined
-                      }
                       onSelectTrace={(id) => {
                         setFocusInspector(true);
                         if (onOpenTrace) {
@@ -434,11 +377,17 @@ export function TraceExplorer({
                     />
                   )}
                 {dataSource && remote.nextCursor && (
-                  <Button pending={remote.loading} onClick={remote.loadMore}>
-                    {remote.loadingMore
-                      ? "Loading more traces…"
-                      : "Load more traces"}
-                  </Button>
+                  <footer className="even-home-results-pagination">
+                    <Button
+                      size="compact"
+                      pending={remote.loading}
+                      onClick={remote.loadMore}
+                    >
+                      {remote.loadingMore
+                        ? "Loading more traces…"
+                        : "Load more"}
+                    </Button>
+                  </footer>
                 )}
               </section>
             </div>

@@ -2263,6 +2263,13 @@
           "description": "Maximum reading width for short floating hints and supplementary values.",
           "type": "dimension"
         },
+        "decision.size.tooltip.details-maximum": {
+          "value": "24rem",
+          "name": "even-size-tooltip-details-maximum",
+          "reference": "options.dimension.384",
+          "description": "Maximum reading width for structured details such as localized timestamps.",
+          "type": "dimension"
+        },
         "decision.size.border.strong": {
           "value": "2px",
           "name": "even-size-border-strong",
@@ -4762,6 +4769,13 @@
           "name": "even-size-tooltip-maximum",
           "reference": "options.dimension.256",
           "description": "Maximum reading width for short floating hints and supplementary values.",
+          "type": "dimension"
+        },
+        "decision.size.tooltip.details-maximum": {
+          "value": "24rem",
+          "name": "even-size-tooltip-details-maximum",
+          "reference": "options.dimension.384",
+          "description": "Maximum reading width for structured details such as localized timestamps.",
           "type": "dimension"
         },
         "decision.size.border.strong": {
@@ -7267,6 +7281,13 @@
           "description": "Maximum reading width for short floating hints and supplementary values.",
           "type": "dimension"
         },
+        "decision.size.tooltip.details-maximum": {
+          "value": "24rem",
+          "name": "even-size-tooltip-details-maximum",
+          "reference": "options.dimension.384",
+          "description": "Maximum reading width for structured details such as localized timestamps.",
+          "type": "dimension"
+        },
         "decision.size.border.strong": {
           "value": "2px",
           "name": "even-size-border-strong",
@@ -9766,6 +9787,13 @@
           "name": "even-size-tooltip-maximum",
           "reference": "options.dimension.256",
           "description": "Maximum reading width for short floating hints and supplementary values.",
+          "type": "dimension"
+        },
+        "decision.size.tooltip.details-maximum": {
+          "value": "24rem",
+          "name": "even-size-tooltip-details-maximum",
+          "reference": "options.dimension.384",
+          "description": "Maximum reading width for structured details such as localized timestamps.",
           "type": "dimension"
         },
         "decision.size.border.strong": {

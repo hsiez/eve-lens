@@ -1,3 +1,8 @@
+@property --trace-workspace-inline-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 .even-home {
   display: flex;
   flex-wrap: nowrap;
@@ -101,12 +106,14 @@ html[data-even-theme="light"]
   flex-wrap: wrap;
   gap: var(--even-space-gap-group);
   padding: var(--even-space-inset-default) var(--even-space-inset-spacious);
+  padding-inline-start: var(--even-space-inset-default);
   border-bottom: 0;
 }
-.even-home-header h1,
-.even-home-trace-page-title h1 {
-  font-size: 1.75rem;
-  letter-spacing: -0.035em;
+.even-home-header h1 {
+  margin: 0;
+  color: var(--even-text-secondary);
+  font-size: var(--even-font-size-body);
+  font-weight: 300;
 }
 .even-home-actions {
   display: flex;
@@ -116,11 +123,27 @@ html[data-even-theme="light"]
 }
 .even-home-controls {
   padding: var(--even-space-inset-default) var(--even-space-inset-spacious);
+  padding-inline-start: var(--even-space-inset-default);
 }
 .even-home-results {
   padding: var(--even-space-inset-default) 0 var(--even-space-inset-spacious);
   min-width: 0;
   background: var(--even-surface-row-subtle-alternate);
+}
+.even-home-results:has(> .even-home-results-pagination) {
+  padding-block-end: 0;
+}
+.even-home-results-pagination {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: var(--even-space-inset-compact) var(--even-space-inset-default);
+  border-block-start: var(--even-size-border-control) solid
+    var(--even-border-default);
+  background: var(--even-surface-secondary);
+}
+.even-home-results .even-trace-table [data-column-id="startedAt"] {
+  padding-inline-start: var(--even-space-inset-default);
 }
 .even-home .even-trace-table caption {
   position: absolute;
@@ -140,13 +163,6 @@ html[data-even-theme="light"]
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-.even-home-control-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--even-space-gap-related);
-  min-height: var(--even-size-control-default);
 }
 .even-home-inspector-title {
   margin: 0 0 var(--even-space-gap-group);
@@ -259,12 +275,6 @@ html[data-even-theme="light"]
 .even-home-controls .even-trace-toolbar > .even-button {
   align-self: center;
 }
-.even-home .even-trace-operation-detail > span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .even-home mark {
   color: var(--even-selection-foreground);
   background: var(--even-selection-background);
@@ -351,11 +361,12 @@ html[data-even-theme="light"]
   min-width: var(--even-size-panel-minimum);
 }
 .even-home-explorer-drawer-layout .even-table-scroll {
+  --trace-workspace-inline-size: 100cqi;
   flex: 1;
   min-height: 0;
 }
 .even-home-explorer-drawer-layout .even-trace-table {
-  min-width: 100cqw;
+  min-width: var(--trace-workspace-inline-size);
 }
 .even-home-explorer-drawer-layout .even-trace-table th {
   box-sizing: border-box;

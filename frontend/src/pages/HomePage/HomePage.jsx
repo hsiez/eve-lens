@@ -44,8 +44,10 @@ const PlaygroundTab = lazy(() =>
   })),
 );
 
+const noAgents = [];
+
 export function HomePage({
-  agents = [],
+  agents = noAgents,
   traces = [],
   sessions = [],
   actions,
@@ -264,7 +266,6 @@ export function HomePage({
                   onQueryChange={(query) =>
                     updateTab(tab, { initialQuery: query })
                   }
-                  title={tab.label}
                   preloadOnly={tab.preloadOnly}
                   active={!tab.preloadOnly && activeTabId === tab.id}
                 />

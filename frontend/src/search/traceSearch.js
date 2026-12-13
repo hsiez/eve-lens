@@ -205,40 +205,16 @@ export function searchTraces(traces, parsed) {
   });
 }
 
-export function searchSuggestions(query, traces, recent = [], catalog = {}) {
+export function searchSuggestions(query, traces, catalog = {}) {
   const examples = [
-    {
-      query: "tool:read_logs tool.status:error",
-      description: "Find a failed read_logs call",
-    },
-    {
-      query: "tool:read_logs has:error",
-      description: "Reads in traces with any recorded error",
-    },
-    {
-      query: 'output:"ECONNRESET"',
-      description: "Find text in original tool results",
-    },
-    {
-      query: 'input:"deploy preview"',
-      description: "Find an incoming message",
-    },
-    {
-      query: "agent:research duration:>3s",
-      description: "Find slow Research traces",
-    },
-    {
-      query: 'context:"deploy preview"',
-      description: "Include copied conversation history",
-    },
+    { query: "tool:read_logs tool.status:error" },
+    { query: "tool:read_logs has:error" },
+    { query: 'output:"ECONNRESET"' },
+    { query: 'input:"deploy preview"' },
+    { query: "agent:research duration:>3s" },
+    { query: 'context:"deploy preview"' },
   ];
-  if (!query.trim())
-    return [
-      ...recent
-        .slice(0, 3)
-        .map((value) => ({ query: value, description: "Recent search" })),
-      ...examples.filter((item) => !recent.includes(item.query)),
-    ];
+  if (!query.trim()) return examples;
   const last = /(?:^|\s)([\w.]+):([^\s"]*)$/u.exec(query);
   if (last) {
     const field = last[1],
@@ -274,10 +250,6 @@ export function searchSuggestions(query, traces, recent = [], catalog = {}) {
             query.slice(0, last.index) +
             (last.index ? " " : "") +
             `${field}:${/[\s"\\]/u.test(value) ? JSON.stringify(value) : value}`,
-          description:
-            field === "tool.status"
-              ? "Error on the selected tool operation"
-              : `Filter by ${field}`,
         }));
   }
   return examples.filter((item) =>

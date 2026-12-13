@@ -1,15 +1,10 @@
 import React, { useState } from "react";
 import { TraceSearch } from "./TraceSearch";
+import { parseTraceQuery, removeQueryToken } from "../../search/traceSearch";
 const suggestions = [
-  {
-    query: "tool:read_logs tool.status:error",
-    description: "Find a failed read_logs call",
-  },
-  {
-    query: "tool:read_logs has:error",
-    description: "Find reads in traces containing any error",
-  },
-  { query: 'output:"ECONNRESET"', description: "Search original tool results" },
+  { query: "tool:read_logs tool.status:error" },
+  { query: "tool:read_logs has:error" },
+  { query: 'output:"ECONNRESET"' },
 ];
 export default { title: "Workbench/TraceSearch", component: TraceSearch };
 function Example(props) {
@@ -19,12 +14,29 @@ function Example(props) {
       {...props}
       value={value}
       onValueChange={setValue}
+      tokens={parseTraceQuery(value).tokens}
+      onRemoveToken={(token) => setValue(removeQueryToken(value, token))}
       suggestions={suggestions}
     />
   );
 }
 export const Default = { render: () => <Example /> };
 export const SuggestionsOpen = { render: () => <Example defaultOpen /> };
+export const RecentQueries = {
+  render: () => (
+    <Example
+      defaultOpen
+      recentQueries={['output:"ECONNRESET"', "tool:read_logs"]}
+    />
+  ),
+};
+export const Filters = {
+  render: () => (
+    <Example
+      initialValue={'tool:read_logs tool.status:error "deploy preview"'}
+    />
+  ),
+};
 export const InvalidQuery = {
   render: () => (
     <Example

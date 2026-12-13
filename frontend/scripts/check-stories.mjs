@@ -460,7 +460,7 @@ try {
     await page.goto(
       `${base}/iframe.html?id=workbench-tracetable--reload-timeline&viewMode=story&globals=theme:${theme}`,
     );
-    await page.getByText("Agent reloaded", { exact: true }).waitFor();
+    await page.getByText("Agent Reloaded", { exact: true }).waitFor();
     await page.waitForFunction(
       (value) => document.documentElement.dataset.evenTheme === value,
       theme,
@@ -550,12 +550,10 @@ try {
       "solid",
       "Table header actions retain keyboard focus indicators",
     );
-    const backgrounds = await page
-      .locator(".even-trace-table tbody tr")
-      .evaluateAll((rows) =>
-        rows.map((row) => getComputedStyle(row).backgroundColor),
-      );
-    assert.equal(backgrounds.length, 5);
+    const backgrounds = await traceRows.evaluateAll((rows) =>
+      rows.map((row) => getComputedStyle(row).backgroundColor),
+    );
+    assert.equal(backgrounds.length, 4);
     for (const [index, background] of backgrounds.entries()) {
       const expected = resolveColor(
         theme,
@@ -563,9 +561,21 @@ try {
       );
       assert.ok(
         new Color(background).deltaE(new Color(expected), "OK") < 0.01,
-        "Reload markers participate in the continuous zebra pattern",
+        "The trace stripes alternate across the reload divider",
       );
     }
+    const divider = await page
+      .locator(".even-trace-reload")
+      .evaluate((row) => ({
+        fill: getComputedStyle(row).backgroundImage,
+        above: getComputedStyle(row.previousElementSibling).backgroundColor,
+        below: getComputedStyle(row.nextElementSibling).backgroundColor,
+      }));
+    const split = `${divider.above} 50%, ${divider.below} 50%`;
+    assert.ok(
+      divider.fill.includes(split),
+      "The divider splits at the two neighboring stripe colors",
+    );
     assert.equal(
       await page.locator(".even-trace-reload td").getAttribute("colspan"),
       "10",
@@ -919,114 +929,25 @@ try {
       ),
       true,
     );
-    await operationText.locator(".even-cell-overflow-marker").waitFor();
-    const markers = await page
-      .locator(".even-trace-operation-action .even-cell-overflow")
-      .evaluateAll((nodes) =>
-        nodes.map((node) => ({
-          right: node.getBoundingClientRect().right,
-          markerRight: node
-            .querySelector(".even-cell-overflow-marker")
-            .getBoundingClientRect().right,
-          overflow: node.hasAttribute("data-overflow"),
-        })),
-      );
-    assert.ok(
-      markers.every(
-        (item) =>
-          item.overflow && Math.abs(item.right - item.markerRight) < 0.1,
-      ),
-      "Ellipses sit at the same right inset, regardless of the last visible glyph",
-    );
-    assert.ok(
-      markers.every(
-        (item) => Math.abs(item.markerRight - markers[0].markerRight) < 0.1,
-      ),
-    );
-    const native = await operationText.evaluate((root) => {
-      const text = root.querySelector(".even-cell-overflow-text");
-      const origin = text.getBoundingClientRect().left;
-      const range = document.createRange();
-      const glyphs = [
-        ...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(
-          text.textContent,
-        ),
-      ].map(({ index, segment }) => {
-        range.setStart(text.firstChild, index);
-        range.setEnd(text.firstChild, index + segment.length);
-        const rect = range.getBoundingClientRect();
-        return { left: rect.left - origin, right: rect.right - origin };
-      });
-      return {
-        glyphs,
-        origin,
-        marker: root
-          .querySelector(".even-cell-overflow-marker")
-          .getBoundingClientRect().width,
-        inset:
-          root.closest("td").getBoundingClientRect().width -
-          root.getBoundingClientRect().width,
-      };
-    });
-    async function resizeEllipsis(width) {
-      const current = await page
-        .locator('th[data-column-id="operation"]')
-        .evaluate((node) => node.getBoundingClientRect().width);
-      const grip = await ellipsisHandle.boundingBox();
-      const x = grip.x + grip.width - 2,
-        y = grip.y + grip.height / 2;
-      await page.mouse.move(x, y);
-      await page.mouse.down();
-      await page.mouse.move(x + width - current, y, { steps: 4 });
-      await page.mouse.up();
-    }
-    const textPlane = operationText.locator(".even-cell-overflow-text");
-
-    for (const fraction of [0.25, 0.75]) {
-      await resizeEllipsis(
-        native.inset +
-          native.marker +
-          native.glyphs[24].left +
-          (native.glyphs[24].right - native.glyphs[24].left) * fraction,
-      );
-      await page.waitForFunction(
-        ({ node, expected }) => {
-          const text = node.querySelector(".even-cell-overflow-text");
-          const hidden = parseFloat(text.style.clipPath.split(" ")[1]);
-          return (
-            Math.abs(text.getBoundingClientRect().width - hidden - expected) <
-            0.1
-          );
-        },
-        {
-          node: await operationText.elementHandle(),
-          expected: native.glyphs[23].right,
-        },
-      );
-    }
-    await resizeEllipsis(
-      native.inset + native.marker + native.glyphs[24].right + 0.5,
-    );
-    await page.waitForFunction(
-      ({ node, expected }) => {
-        const text = node.querySelector(".even-cell-overflow-text");
-        const hidden = parseFloat(text.style.clipPath.split(" ")[1]);
-        return (
-          Math.abs(text.getBoundingClientRect().width - hidden - expected) < 0.1
-        );
-      },
+    assert.deepEqual(
+      await operationText.evaluate((node) => {
+        const style = getComputedStyle(node);
+        return {
+          overflow: style.overflowX,
+          ellipsis: style.textOverflow,
+          whiteSpace: style.whiteSpace,
+          label: node.textContent,
+          cellEllipsis: getComputedStyle(node.closest("td")).textOverflow,
+        };
+      }),
       {
-        node: await operationText.elementHandle(),
-        expected: native.glyphs[24].right,
+        overflow: "hidden",
+        ellipsis: "ellipsis",
+        whiteSpace: "nowrap",
+        label: "Investigate deployment failure across production",
+        cellEllipsis: "clip",
       },
-    );
-    assert.ok(
-      Math.abs(
-        (await textPlane.evaluate(
-          (node) => node.getBoundingClientRect().left,
-        )) - native.origin,
-      ) < 0.1,
-      "The text stays anchored while the right-edge mask moves",
+      "The value itself renders one native ellipsis and retains its full text",
     );
     await ellipsisHandle.focus();
     await page.keyboard.press("End");
@@ -1037,9 +958,6 @@ try {
       false,
       "Widening restores the complete label",
     );
-    await operationText
-      .locator(".even-cell-overflow-marker")
-      .waitFor({ state: "hidden" });
     await page
       .getByRole("button", { name: "Reset column width", exact: true })
       .click();
@@ -1065,58 +983,6 @@ try {
         })
         .count(),
       1,
-    );
-
-    await page.goto(
-      `${base}/iframe.html?id=workbench-tracetable--inline-ellipsis-experiment&viewMode=story&globals=theme:${theme}`,
-    );
-    const inlineToggle = page.getByRole("button", {
-      name: "Inline ellipsis",
-      exact: true,
-    });
-    const inlineHandle = page.getByRole("separator", {
-      name: "Resize Operation column",
-      exact: true,
-    });
-    const inlineOperation = page.getByRole("button", {
-      name: "Investigate deployment failure across production",
-      exact: true,
-    });
-    const inlineText = inlineOperation.locator(".even-cell-overflow-text");
-    await inlineToggle.waitFor();
-    assert.equal(await inlineToggle.getAttribute("aria-pressed"), "true");
-    assert.equal(
-      await inlineText.evaluate((node) => node.scrollWidth > node.clientWidth),
-      true,
-    );
-    await inlineHandle.focus();
-    await page.keyboard.press("End");
-    assert.equal(
-      await inlineText.evaluate((node) => node.scrollWidth > node.clientWidth),
-      false,
-      "Widening restores the full inline label",
-    );
-    await page
-      .getByRole("button", { name: "Reset column width", exact: true })
-      .click();
-    assert.equal(
-      await inlineText.evaluate((node) => node.scrollWidth > node.clientWidth),
-      true,
-    );
-    await inlineToggle.click();
-    await inlineOperation
-      .locator(".even-cell-overflow-marker")
-      .waitFor({ state: "visible" });
-    assert.equal(await inlineToggle.getAttribute("aria-pressed"), "false");
-    await inlineToggle.click();
-    await inlineOperation
-      .locator(".even-cell-overflow-marker")
-      .waitFor({ state: "hidden" });
-    await inlineOperation.click();
-    assert.equal(
-      await inlineOperation.getAttribute("aria-pressed"),
-      "true",
-      "Inline overflow preserves full-cell activation and complete accessible names",
     );
 
     await page.setViewportSize({ width: 1440, height: 900 });
