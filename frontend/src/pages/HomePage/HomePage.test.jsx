@@ -629,7 +629,23 @@ test("combines agent scope with search filters and can recover from no results",
     "colspan",
     String(within(table).getAllByRole("columnheader").length),
   );
-  await user.click(screen.getByRole("button", { name: "Clear search" }));
+  const trySearch = within(table).getByRole("button", {
+    name: "Try a different search",
+  });
+  trySearch.focus();
+  await user.keyboard("{Enter}");
+  expect(search).toHaveFocus();
+  expect(search).toHaveValue("not a recorded operation");
+  const suggestions = screen.getByRole("listbox", {
+    name: "Search suggestions",
+  });
+  expect(within(suggestions).getAllByRole("option").length).toBeGreaterThan(0);
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("listbox")).toBeNull();
+  await user.click(
+    within(table).getByRole("button", { name: "Clear filters" }),
+  );
+  expect(search).toHaveFocus();
   expect(screen.getByRole("status")).toHaveTextContent("4 traces · Support");
   expect(screen.getByRole("combobox", { name: "Search traces" })).toHaveValue(
     "",

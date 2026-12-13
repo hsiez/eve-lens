@@ -67,6 +67,8 @@ export function TraceExplorer({
   const setQuery =
     controlledQuery === undefined ? setLocalQuery : onQueryChange;
   const [recentQueries, setRecentQueries] = useState([]);
+  const [searchPopup, setSearchPopup] = useState("closed");
+  const searchInput = useRef(null);
   const [detailTab, setDetailTab] = useState("spans");
   const [columnWidths, setColumnWidths] = useState({});
   const [selection, setSelection] = useState();
@@ -91,6 +93,7 @@ export function TraceExplorer({
   const focusOnClose = useRef(null);
   const scroll = useRef({ top: 0, left: 0, tableTop: 0 });
   if (!active && focusInspector) setFocusInspector(false);
+  if (!active && searchPopup !== "closed") setSearchPopup("closed");
   const attachView = useCallback((node) => {
     if (node) node.scrollTop = scroll.current.top;
   }, []);
@@ -179,6 +182,7 @@ export function TraceExplorer({
     setExpandedSpanIds(undefined);
   }
   function changeQuery(nextQuery) {
+    if (searchPopup === "browse") setSearchPopup("open");
     setPreviewLocation(undefined);
     setSelection(undefined);
     setSpanId(undefined);
@@ -200,10 +204,52 @@ export function TraceExplorer({
   ) : state === "no-matches" ? (
     <>
       <strong>No matching traces</strong>
-      <span>Try a different search or clear the filters.</span>
+      <span>
+        <Button
+          variant="ghost"
+          className="even-home-search-text-action"
+          aria-label="Try a different search"
+          onClick={() => {
+            searchInput.current?.focus();
+            setSearchPopup("browse");
+          }}
+        >
+          Try
+        </Button>{" "}
+        a different search or{" "}
+        <Button
+          variant="ghost"
+          className="even-home-search-text-action"
+          aria-label="Clear filters"
+          onClick={() => {
+            searchInput.current?.focus();
+            changeQuery("");
+            setSearchPopup("closed");
+          }}
+        >
+          clear
+        </Button>{" "}
+        the filters.
+      </span>
     </>
   ) : undefined;
   if (preloadOnly) return null;
+  const searchCatalog = {
+    tools: remote.suggestions?.tools,
+    agents: [
+      ...(activeAgent
+        ? [activeAgent.id, activeAgent.name]
+        : agents.flatMap((agent) => [agent.id, agent.name])),
+      ...(remote.suggestions?.agents ?? []),
+    ].filter(Boolean),
+  };
+  const browsingSuggestions = searchPopup === "browse";
+  const suggestions = browsingSuggestions
+    ? [
+        ...searchSuggestions("tool:", traces, searchCatalog),
+        ...searchSuggestions("agent:", traces, searchCatalog),
+      ].slice(0, 8)
+    : searchSuggestions(query, traces, searchCatalog);
   return (
     <WorkbenchTabs.Panel value={tabId}>
       {active && (
@@ -246,19 +292,21 @@ export function TraceExplorer({
                               ].slice(0, 3),
                             );
                         }}
-                        recentQueries={recentQueries}
-                        suggestions={searchSuggestions(query, traces, {
-                          tools: remote.suggestions?.tools,
-                          agents: [
-                            ...(activeAgent
-                              ? [activeAgent.id, activeAgent.name]
-                              : agents.flatMap((agent) => [
-                                  agent.id,
-                                  agent.name,
-                                ])),
-                            ...(remote.suggestions?.agents ?? []),
-                          ].filter(Boolean),
-                        })}
+                        recentQueries={
+                          browsingSuggestions
+                            ? recentQueries.filter((recent) => recent !== query)
+                            : recentQueries
+                        }
+                        suggestions={
+                          browsingSuggestions && !suggestions.length
+                            ? searchSuggestions("", traces, searchCatalog)
+                            : suggestions
+                        }
+                        open={searchPopup !== "closed"}
+                        onOpenChange={(open) =>
+                          setSearchPopup(open ? "open" : "closed")
+                        }
+                        inputProps={{ ref: searchInput }}
                         error={parsed.error}
                       />
                     }

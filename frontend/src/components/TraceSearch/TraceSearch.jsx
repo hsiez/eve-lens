@@ -17,6 +17,8 @@ export function TraceSearch({
   label = "Search traces",
   disabled = false,
   defaultOpen = false,
+  open,
+  onOpenChange,
   className,
   style,
   inputProps = {},
@@ -53,6 +55,8 @@ export function TraceSearch({
     >
       <Autocomplete.Root
         defaultOpen={defaultOpen}
+        open={open}
+        onOpenChange={onOpenChange}
         actionsRef={actions}
         value={value}
         onValueChange={(next, details) => {
