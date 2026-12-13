@@ -59,7 +59,10 @@ test("the connected workbench searches all agents and opens details through the 
     screen.queryByRole("button", { name: "Generate sample trace" }),
   ).toBeNull();
   await user.click(dashboard());
-  const rows = await screen.findAllByRole("row");
+  await waitFor(() =>
+    expect(screen.getAllByText("Agent Reloaded")).toHaveLength(2),
+  );
+  const rows = screen.getAllByRole("row");
   expect(rows[1]).toHaveTextContent("Research execution");
   const clock = new Intl.DateTimeFormat(undefined, { timeStyle: "medium" });
   expect(rows[2]).toHaveTextContent(

@@ -66,7 +66,7 @@ Even serves the production app and API from one local origin. Build with `npm ru
 
 A direct trace link can render its inspector before inventory arrives. After browser authentication, the workspace starts the direct detail request independently of inventory. The startup and connected inspector share the result for that tab, including a span selected before inventory finishes. Closing the linked tab releases the startup request and result.
 
-`pages/ConnectedApp` loads the workspace inventory and passes an API client to HomePage through `dataSource`. `useTraceData` owns trace search, pagination, reload observations, and cancellation. The workspace table fetches reload markers for each agent as it loads traces. It shows each observed runtime change as a labeled divider at its observation time. `useTraceDetail` fetches full spans on demand and keeps detail failures inside the inspector.
+`pages/ConnectedApp` loads the workspace inventory and passes an API client to HomePage through `dataSource`. `useTraceData` owns trace search, pagination, reload observations, and cancellation. The workspace fetches reload markers for each agent independently of trace search. Rows appear as soon as search returns. It shows each observed runtime change as a labeled divider at its observation time. `useTraceDetail` fetches full spans on demand and keeps detail failures inside the inspector.
 
 Same-query refresh retains loaded rows during loading or failure, preserving the mounted table and focus. Each tab’s trace controller owns column widths and the selected summary so refreshing the first page does not discard an older inspected execution. A changed query or source clears selection and pagination while preserving column widths.
 

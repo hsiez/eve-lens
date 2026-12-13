@@ -1613,6 +1613,7 @@
     text-underline-offset: 0.2em;
   }
   :where(.even-table-scroll) {
+    container-type: inline-size;
     overflow: auto;
     max-width: 100%;
   }

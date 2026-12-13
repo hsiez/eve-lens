@@ -1,3 +1,8 @@
+@property --trace-workspace-inline-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 .even-home {
   display: flex;
   flex-wrap: nowrap;
@@ -356,11 +361,12 @@ html[data-even-theme="light"]
   min-width: var(--even-size-panel-minimum);
 }
 .even-home-explorer-drawer-layout .even-table-scroll {
+  --trace-workspace-inline-size: 100cqi;
   flex: 1;
   min-height: 0;
 }
 .even-home-explorer-drawer-layout .even-trace-table {
-  min-width: 100cqw;
+  min-width: var(--trace-workspace-inline-size);
 }
 .even-home-explorer-drawer-layout .even-trace-table th {
   box-sizing: border-box;
