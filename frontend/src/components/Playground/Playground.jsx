@@ -68,7 +68,21 @@ export function Playground({
     message.role === "user" && message.metadata?.status === "failed";
   const failedMessage = messages.findLast(failedDelivery);
   const [responseError, setResponseError] = useState(null);
-  if (responseError && (status === "resuming" || error)) setResponseError(null);
+  const openResponse =
+    responseError &&
+    status !== "resuming" &&
+    !error &&
+    messages.some((message) =>
+      message.parts?.some((part) => {
+        const request = part.type === "tool" ? part.interaction : part;
+        return (
+          request?.interactionId === responseError.id &&
+          request.status === "open" &&
+          !request.answer
+        );
+      }),
+    );
+  if (responseError && !openResponse) setResponseError(null);
   const [command, setCommand] = useState(null);
   const [commandError, setCommandError] = useState(null);
   if (commandError && !(commandError.name === "cancel" ? canCancel : error))
@@ -206,7 +220,14 @@ export function Playground({
             </div>
             <MessageComposer
               failedMessage={failedMessage}
-              responseError={responseError}
+              deliveryIds={messages
+                .filter(
+                  (message) =>
+                    message.role === "user" &&
+                    (message.metadata?.optimistic || failedDelivery(message)),
+                )
+                .map((message) => message.id)}
+              responseError={responseError?.message}
               connectionError={
                 error && (
                   <span id={connectionErrorId}>
@@ -348,23 +369,25 @@ function MessageParts({
           case "reasoning":
             return null;
           case "tool":
-            return part.interaction ? (
+          case "interaction": {
+            const interaction = part.type === "tool" ? part.interaction : part;
+            return interaction ? (
               <InteractionRequest
                 key={key}
-                interaction={part.interaction}
+                interaction={interaction}
                 onRespond={onRespond}
-                onResponseError={onResponseError}
+                onResponseError={(message) =>
+                  onResponseError((previous) =>
+                    message
+                      ? { id: interaction.interactionId, message }
+                      : previous?.id === interaction.interactionId
+                        ? null
+                        : previous,
+                  )
+                }
               />
             ) : null;
-          case "interaction":
-            return (
-              <InteractionRequest
-                key={key}
-                interaction={part}
-                onRespond={onRespond}
-                onResponseError={onResponseError}
-              />
-            );
+          }
           case "file":
             return message.role === "user" ? (
               <AttachmentCard

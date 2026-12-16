@@ -518,7 +518,7 @@ test.each([
 
 test("a failed file delivery restores the original file rather than sending its summary as text", async () => {
   const user = userEvent.setup();
-  const send = vi.fn().mockResolvedValue({});
+  const send = vi.fn().mockResolvedValue({ deliveryId: "unsent" });
   const view = (failedMessage) => (
     <MessageComposer
       allowAttachments
@@ -545,4 +545,123 @@ test("a failed file delivery restores the original file rather than sending its 
   ).toBeEnabled();
   await user.click(screen.getByRole("button", { name: "Send message" }));
   expect(send.mock.calls[1]).toEqual(send.mock.calls[0]);
+});
+
+test("delayed failed delivery with identical filename", async () => {
+  const u = userEvent.setup(),
+    send = vi
+      .fn()
+      .mockResolvedValueOnce({ deliveryId: "first" })
+      .mockResolvedValueOnce({ deliveryId: "second" });
+  const view = (failedMessage) => (
+    <MessageComposer
+      allowAttachments
+      onSend={send}
+      failedMessage={failedMessage}
+    />
+  );
+  const { rerender } = render(view());
+  for (const contents of ["FIRST", "SECOND"]) {
+    await u.upload(
+      screen.getByLabelText("Choose attachments"),
+      localFile("report.txt", contents),
+    );
+    await u.click(screen.getByRole("button", { name: "Send message" }));
+  }
+  rerender(
+    view({
+      id: "first",
+      metadata: { status: "failed", optimistic: true },
+      parts: [{ type: "text", text: "[file: report.txt]" }],
+    }),
+  );
+  await u.click(screen.getByRole("button", { name: "Send message" }));
+  expect(new TextDecoder().decode(send.mock.calls[2][0][0].data)).toEqual(
+    "FIRST",
+  );
+});
+
+test("a delayed optimistic failure restores the original upload even with a different server delivery ID", async () => {
+  const user = userEvent.setup();
+  const send = vi.fn();
+  const view = (deliveryIds, failedMessage) => (
+    <MessageComposer
+      allowAttachments
+      onSend={send}
+      deliveryIds={deliveryIds}
+      failedMessage={failedMessage}
+    />
+  );
+  const { rerender } = render(view([]));
+  const ids = [];
+  for (const contents of ["first", "second"]) {
+    const submission = Promise.withResolvers();
+    send.mockReturnValueOnce(submission.promise);
+    await user.upload(
+      screen.getByLabelText("Choose attachments"),
+      localFile("report.txt", contents),
+    );
+    await user.click(screen.getByRole("button", { name: "Send message" }));
+    ids.push("optimistic:" + contents + ":user");
+    rerender(view([...ids]));
+    await act(async () =>
+      submission.resolve({ deliveryId: "server-" + contents }),
+    );
+  }
+  rerender(
+    view(ids, {
+      id: ids[0],
+      parts: [{ type: "text", text: "[file: report.txt]" }],
+    }),
+  );
+  await user.click(screen.getByRole("button", { name: "Send message" }));
+  expect(send.mock.calls[2]).toEqual(send.mock.calls[0]);
+  expect(new TextDecoder().decode(send.mock.calls[2][0][0].data)).toEqual(
+    "first",
+  );
+});
+
+test("a missing upload ID asks for reattachment without sending a file summary", () => {
+  render(
+    <MessageComposer
+      allowAttachments
+      onSend={vi.fn()}
+      failedMessage={{
+        id: "missing",
+        parts: [{ type: "text", text: "Inspect\n[file: report.txt]" }],
+      }}
+    />,
+  );
+  expect(screen.getByRole("textbox")).toHaveValue("Inspect");
+  expect(screen.getByRole("alert")).toHaveTextContent("Reattach");
+  expect(
+    screen.queryByRole("button", { name: "Remove report.txt" }),
+  ).toBeNull();
+});
+
+test("simultaneous optimistic IDs cannot claim an ambiguous upload", async () => {
+  const user = userEvent.setup();
+  const submission = Promise.withResolvers();
+  const view = (deliveryIds, failedMessage) => (
+    <MessageComposer
+      allowAttachments
+      onSend={() => submission.promise}
+      deliveryIds={deliveryIds}
+      failedMessage={failedMessage}
+    />
+  );
+  const { rerender } = render(view([]));
+  await user.upload(
+    screen.getByLabelText("Choose attachments"),
+    localFile("report.txt", "private"),
+  );
+  await user.click(screen.getByRole("button", { name: "Send message" }));
+  const ids = ["other", "mine"];
+  rerender(view(ids));
+  await act(async () => submission.resolve({ deliveryId: "server" }));
+  rerender(view(ids, { id: "other", content: "[file: report.txt]" }));
+  expect(screen.getByRole("alert")).toHaveTextContent("Reattach");
+  expect(
+    screen.queryByRole("button", { name: "Remove report.txt" }),
+  ).toBeNull();
 });

@@ -1,6 +1,8 @@
 import { classes } from "../presentation";
 import React from "react";
-import { InfoIcon, IssueIcon, WarningIcon } from "../icons";
+import { Collapsible } from "@base-ui/react/collapsible";
+import { IconButton } from "../IconButton/IconButton";
+import { CloseIcon, InfoIcon, IssueIcon, WarningIcon } from "../icons";
 
 const icons = {
   neutral: InfoIcon,
@@ -41,3 +43,32 @@ export function Notice({
     </Element>
   );
 }
+
+function Banner({ action, ...props }) {
+  return (
+    <Collapsible.Root defaultOpen className="even-banner">
+      <Collapsible.Panel className="even-banner-panel">
+        <Notice
+          {...props}
+          action={
+            <>
+              {action}
+              <Collapsible.Trigger
+                render={
+                  <IconButton
+                    label="Close banner"
+                    size="compact"
+                    variant="ghost"
+                  >
+                    <CloseIcon />
+                  </IconButton>
+                }
+              />
+            </>
+          }
+        />
+      </Collapsible.Panel>
+    </Collapsible.Root>
+  );
+}
+Notice.Banner = Banner;

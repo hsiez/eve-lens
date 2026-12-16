@@ -1054,3 +1054,24 @@ test("a result without input exposes only the recorded output and copies it inde
   );
   expect(write).toHaveBeenCalledWith("result");
 });
+
+test("resolved externally after failed approval", async () => {
+  const u = userEvent.setup(),
+    respond = vi.fn().mockRejectedValue(new Error("Offline"));
+  const view = (messages) => (
+    <Playground messages={messages} onRespond={respond} onSend={vi.fn()} />
+  );
+  const { rerender } = render(view(fixtureMessages));
+  await u.click(screen.getByRole("button", { name: "Allow" }));
+  await screen.findByRole("alert");
+  rerender(
+    view([
+      {
+        id: "settled",
+        role: "assistant",
+        parts: [{ type: "text", text: "All done" }],
+      },
+    ]),
+  );
+  expect(screen.queryByRole("alert")).toBeNull();
+});

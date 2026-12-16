@@ -357,7 +357,9 @@ The custom Tabs and Disclosure state/context/keyboard implementations have been 
 
 Our `Tabs.Trigger` maps to Base UI `Tabs.Tab`; `Disclosure` maps to `Collapsible`. Tab/disclosure panels default to `keepMounted` for local child-state preservation. Root callbacks pass through Base UI event details. For primitive-specific props, consult the corresponding Base UI API rather than adding new behavior engines.
 
-Notice, time/duration formatting, payload rendering and layout wrappers remain ordinary semantic React compositions because there is no equivalent Base UI primitive to replace. `InspectorPanel` remains a nonmodal inline product layout (not a modal Dialog). `SpanWaterfall` remains an Even-specific inspection widget; Base UI does not provide a trace tree/waterfall. Its custom context and navigation are intentionally confined to that product feature.
+`Notice.Banner` uses Base UI Collapsible for full-width, dismissible messages. Key it by the condition or query so dismissal lasts for that occurrence.
+
+Inline notices, time/duration formatting, payload rendering and layout wrappers remain ordinary semantic React compositions because there is no equivalent Base UI primitive to replace. `InspectorPanel` remains a nonmodal inline product layout (not a modal Dialog). `SpanWaterfall` remains an Even-specific inspection widget; Base UI does not provide a trace tree/waterfall. Its custom context and navigation are intentionally confined to that product feature.
 
 No shadcn source, theme, or CSS framework was added. Shared decorative motion uses the documented duration/easing decisions and honors keyboard input and reduced-motion preferences. Base UI’s intrinsic positioning/focus/visibility styles are behavioral. When building the actual app host, follow Base UI’s portal/root-isolation setup guidance: https://base-ui.com/react/overview/quick-start.
 
@@ -414,7 +416,7 @@ The activity composition follows the current [shadcn/ui Base UI Trace](https://u
 
 ## Composer controls row
 
-Failed user deliveries stay out of the transcript. Restore the unsent text once per delivery for manual retry. Offer insertion when another draft is in progress.
+Failed user deliveries stay out of the transcript. Restore the unsent text once per delivery for manual retry. Offer insertion when another draft is in progress. Restore files only when a unique delivery ID identifies the submitted draft. If the mapping is missing or ambiguous, ask for reattachment. Filenames alone cannot identify the original bytes.
 
 The chat composer follows shadcn/ui's [Prompt Input](https://ui.shadcn.com/docs/ai-elements/base/prompt-input) composition: a full-width textarea above a separate row of controls inside the same focused surface. `MessageComposer` accepts presentation-only `tools` and `actions` slots in chat. Tools sit on the left; additional actions sit beside Send/Stop on the right. Use existing Base UI-backed buttons, menus or selects in these slots. Ordinary tool buttons remain `type="button"`; they must not submit or discard the draft. Reading order is textarea, tools, extra actions, then Send/Stop. Icon controls retain the shared 24px/12px control/icon decisions. There is no extra control state machine or new effect.
 

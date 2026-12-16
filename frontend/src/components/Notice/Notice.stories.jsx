@@ -51,3 +51,11 @@ export const SeverityScale = {
     </div>
   ),
 };
+
+export const Banner = {
+  render: () => (
+    <Notice.Banner variant="warning">
+      Some traces have no captured content.
+    </Notice.Banner>
+  ),
+};

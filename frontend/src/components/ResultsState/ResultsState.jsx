@@ -24,17 +24,20 @@ export function ResultsState({
         {children}
       </div>
     );
-  if (state === "error")
+  if (state === "error") {
+    const Feedback = retainingResults ? Notice.Banner : Notice;
     return (
-      <Notice
+      <Feedback
+        key={error}
         urgent={!retainingResults}
         variant={retainingResults ? "warning" : "blocked"}
         action={onRetry && <Button onClick={onRetry}>Retry</Button>}
       >
         {error || "Could not load results."}
         {retainingResults && " Showing previously loaded traces."}
-      </Notice>
+      </Feedback>
     );
+  }
   if (state === "empty")
     return (
       <TraceEmptyState

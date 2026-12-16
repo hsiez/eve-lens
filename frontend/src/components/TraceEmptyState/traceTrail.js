@@ -122,7 +122,8 @@ export function createTrail(
           from.links.delete(to);
           to.links.delete(from);
         }
-        join(a, b);
+        if (parent.has(b) || queue.length < searchBudget || !b.links.size)
+          join(a, b);
       }
       b.at = Math.min(b.at, at);
       b.seen = at;

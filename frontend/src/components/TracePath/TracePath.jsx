@@ -1,3 +1,4 @@
+import { spanFailed } from "../../traces/spanStatus";
 import React, { useRef } from "react";
 import { SpanWaterfall } from "../SpanWaterfall/SpanWaterfall";
 import { TraceObject } from "../TraceObject/TraceObject";
@@ -96,7 +97,7 @@ export function TracePath({
 function marker(span) {
   return (
     <span className="even-trace-path-node" aria-hidden="true">
-      {span.statusCode === 2 ? (
+      {spanFailed(span) ? (
         <FailureIcon />
       ) : (
         <span className="even-trace-path-marker" />

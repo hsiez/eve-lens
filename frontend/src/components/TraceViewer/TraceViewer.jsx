@@ -293,21 +293,18 @@ function Controller({
         }}
       >
         {!error && header}
-        {error && unavailable ? (
-          <TraceEmptyState urgent action={errorAction}>
-            {error}
-          </TraceEmptyState>
-        ) : error ? (
-          <Notice
-            variant="blocked"
-            urgent
+        {error ? (
+          <Failure
+            unavailable={unavailable}
             action={
               errorAction ??
-              (onRetry && <Button onClick={onRetry}>Retry</Button>)
+              (!unavailable && onRetry && (
+                <Button onClick={onRetry}>Retry</Button>
+              ))
             }
           >
             {error}
-          </Notice>
+          </Failure>
         ) : !loading && trace?.spans?.length === 0 ? (
           <TraceEmptyState action={emptyAction}>
             No spans recorded
@@ -600,7 +597,19 @@ function Raw(props) {
     </div>
   );
 }
+function Failure({ unavailable, action, children }) {
+  return unavailable ? (
+    <TraceEmptyState urgent action={action}>
+      {children}
+    </TraceEmptyState>
+  ) : (
+    <Notice variant="blocked" urgent action={action}>
+      {children}
+    </Notice>
+  );
+}
 export const TraceViewer = Object.assign(Root, {
+  Failure,
   Breadcrumbs,
   ViewSwitch,
   Path,

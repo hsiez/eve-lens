@@ -960,11 +960,14 @@ export async function checkRapidRemovals(page, base, theme) {
         : null;
     });
   const closeImmediately = async () => {
-    const box = await page
-      .locator(".even-workbench-tab-close[data-active-tab]")
-      .boundingBox();
-
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const point = await page.evaluate(async () => {
+      await new Promise(requestAnimationFrame);
+      const box = document
+        .querySelector(".even-workbench-tab-close[data-active-tab]")
+        .getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    });
+    await page.mouse.click(point.x, point.y);
   };
   for (let i = 0; i < 7; i++) {
     await closeImmediately();

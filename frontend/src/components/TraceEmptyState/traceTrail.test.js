@@ -131,3 +131,19 @@ test("a long crossing keeps the whole route through its fade with reduced branch
   expect(positions(650)).toEqual(route);
   expect(positions(1200).size).toBe(0);
 });
+
+test("closing a loop beyond the connection search budget does not create a cycle", () => {
+  const trail = grid();
+  for (const [i, [x, y]] of [
+    [1, 1],
+    [78, 1],
+    [78, 10],
+    [1, 10],
+    [1, 1],
+  ].entries())
+    trail.point(x * 12, y * 12, i * 20, 0);
+  const cells = trail.advance(180);
+  const edges = cells.reduce((count, n) => count + n.links.size, 0) / 2;
+  expect(cells.length).toBeGreaterThan(128);
+  expect(edges).toBe(cells.length - 1);
+});

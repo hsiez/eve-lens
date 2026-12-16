@@ -1,3 +1,4 @@
+import { canStartChat } from "../../components/agentSetup";
 import React, {
   lazy,
   Suspense,
@@ -259,7 +260,7 @@ export function HomePage({
                   }
                   tabId={tab.id}
                   onOpenChat={
-                    agents.length && !workspaceLoading
+                    canStartChat(agents, workspaceLoading)
                       ? () => openTab("playground")
                       : undefined
                   }

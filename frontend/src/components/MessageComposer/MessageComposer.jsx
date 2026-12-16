@@ -23,6 +23,7 @@ export function MessageComposer({
   disabled = false,
   pending = false,
   failedMessage,
+  deliveryIds,
   responseError,
   connectionError,
   connectionAction,
@@ -47,7 +48,26 @@ export function MessageComposer({
   const id = useId();
   const attachments = allowAttachments ? files : [];
   const [handledFailure, setHandledFailure] = useState();
-  const [lastUpload, setLastUpload] = useState(null);
+  const [pendingUpload, setPendingUpload] = useState(null);
+  const [uploads, setUploads] = useState(() => new Map());
+  if (deliveryIds) {
+    const added = pendingUpload
+      ? deliveryIds.filter((id) => !pendingUpload.before.includes(id))
+      : [];
+    if (
+      added.length ||
+      [...uploads.keys()].some((id) => !deliveryIds.includes(id))
+    ) {
+      const remaining = new Map(
+        [...uploads].filter(([id]) => deliveryIds.includes(id)),
+      );
+      if (added.length) {
+        if (added.length === 1) remaining.set(added[0], pendingUpload.draft);
+        setPendingUpload(null);
+      }
+      setUploads(remaining);
+    }
+  }
   const [unsent, setUnsent] = useState(null);
   if (failedMessage && failedMessage.id !== handledFailure && !sending) {
     setHandledFailure(failedMessage.id);
@@ -58,15 +78,33 @@ export function MessageComposer({
         .join("\n") ||
       failedMessage.content ||
       "";
-    const original =
-      lastUpload?.summary === text ? lastUpload : { text, files: [] };
+    const upload = uploads.get(failedMessage.id);
+    if (upload) {
+      setUploads((current) => {
+        const remaining = new Map(current);
+        remaining.delete(failedMessage.id);
+        return remaining;
+      });
+    }
+    const missingFile = !upload && /(?:^|\n)\[file(?:: .*?)?\]$/.test(text);
+    const original = upload ?? {
+      text: missingFile
+        ? text.replace(/(?:^|\n)\[file(?:: .*?)?\](?=\n|$)/g, "")
+        : text,
+      files: [],
+    };
     if (!draft && !files.length) {
       setDraft(original.text);
       setFiles(original.files);
     } else if (!error && (draft !== original.text || original.files.length)) {
       setUnsent(original);
     }
-    if (!error) setError("Message not sent. Check your connection and retry.");
+    if (!error)
+      setError(
+        missingFile
+          ? "Message not sent. Reattach the files and retry."
+          : "Message not sent. Check your connection and retry.",
+      );
   }
   function interrupt(event) {
     event.preventDefault();
@@ -132,21 +170,18 @@ export function MessageComposer({
         }
       }
       const message = submittedFiles.length ? parts : submitted;
-      await onSend(message);
+      const upload = submittedFiles.length
+        ? { text: submitted, files: submittedFiles }
+        : null;
+      if (upload && deliveryIds)
+        setPendingUpload({ before: deliveryIds, draft: upload });
+      const delivery = await onSend(message);
       if (signal.aborted) return;
-      setLastUpload(
-        submittedFiles.length
-          ? {
-              text: submitted,
-              files: submittedFiles,
-              summary: parts
-                .map((part) =>
-                  part.type === "file" ? `[file: ${part.filename}]` : part.text,
-                )
-                .join("\n"),
-            }
-          : null,
-      );
+      if (upload && !deliveryIds && delivery?.deliveryId) {
+        setUploads((current) =>
+          new Map(current).set(delivery.deliveryId, upload),
+        );
+      }
       setDraft((current) => (current === submitted ? "" : current));
       setFiles((current) =>
         current.filter(
@@ -163,7 +198,10 @@ export function MessageComposer({
       else setError(actionError(error, "Message not sent. Try again."));
     } finally {
       busy.current = false;
-      if (!signal.aborted) setSending(false);
+      if (!signal.aborted) {
+        setPendingUpload(null);
+        setSending(false);
+      }
     }
   }
   return (

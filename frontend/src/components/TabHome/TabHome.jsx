@@ -1,6 +1,6 @@
 import React, { useId } from "react";
 import { TraceEmptyState } from "../TraceEmptyState/TraceEmptyState";
-import { agentSetupUrl } from "../agentSetup";
+import { agentSetupUrl, canStartChat } from "../agentSetup";
 import { Notice } from "../Notice/Notice";
 import { Button } from "../Button/Button";
 import { LoadingState } from "../LoadingState/LoadingState";
@@ -25,7 +25,7 @@ export function TabHome({
   const id = useId();
   const labelledBy = (part) => `${label ? `${id}-context ` : ""}${id}-${part}`;
   const unavailable = !agents.length && !workspaceLoading;
-  const chatDisabled = !onChoose || !agents.length || workspaceLoading;
+  const chatDisabled = !onChoose || !canStartChat(agents, workspaceLoading);
   function openChat() {
     if (agents.length === 1) onChoose("playground", { agentId: agents[0].id });
     else onChoose("playground");
@@ -59,7 +59,7 @@ export function TabHome({
               <TraceIcon aria-hidden="true" />
               <strong>Open traces dashboard</strong>
             </Button>
-            <div className={unavailable ? "even-chat-unavailable" : undefined}>
+            <div>
               <Button
                 className="even-tab-home-choice"
                 aria-describedby={unavailable ? id + "-reason" : undefined}

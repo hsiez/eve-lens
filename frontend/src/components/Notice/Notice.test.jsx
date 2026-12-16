@@ -1,7 +1,7 @@
 import React from "react";
 import { test, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import "@testing-library/user-event";
+import userEvent from "@testing-library/user-event";
 import { Notice } from "./Notice";
 
 test("announces urgent failures separately from ordinary status", () => {
@@ -27,3 +27,20 @@ test.each([
     );
   },
 );
+
+test("closing one banner by keyboard leaves the other message available", async () => {
+  const user = userEvent.setup();
+  render(
+    <>
+      <Notice.Banner variant="warning">Incomplete results</Notice.Banner>
+      <Notice.Banner>Refreshed results</Notice.Banner>
+    </>,
+  );
+  await user.tab();
+  expect(
+    screen.getAllByRole("button", { name: "Close banner" })[0],
+  ).toHaveFocus();
+  await user.keyboard("{Enter}");
+  expect(screen.getAllByRole("status")).toHaveLength(1);
+  expect(screen.getByRole("status")).toHaveTextContent("Refreshed results");
+});

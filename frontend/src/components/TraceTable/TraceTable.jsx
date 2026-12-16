@@ -206,15 +206,17 @@ export function TraceTable({
                     aria-pressed={selectedTraceId === trace.traceId}
                     onClick={() => onSelectTrace?.(trace.traceId)}
                   >
-                    <CellOverflow>
+                    <span className="even-trace-operation-label">
+                      <CellOverflow>
+                        {trace.label ?? trace.traceId}
+                      </CellOverflow>
                       {hasErrors && (
                         <FailureIcon
                           className="even-failure-icon"
                           aria-hidden="true"
                         />
                       )}
-                      {trace.label ?? trace.traceId}
-                    </CellOverflow>
+                    </span>
                     {renderOperationDetail && (
                       <span
                         className="even-trace-operation-detail"

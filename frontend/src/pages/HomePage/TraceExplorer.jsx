@@ -4,7 +4,6 @@ import { Button } from "../../components/Button/Button";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { InspectorPanel } from "../../components/InspectorPanel/InspectorPanel";
 import { LoadingState } from "../../components/LoadingState/LoadingState";
-import { TraceEmptyState } from "../../components/TraceEmptyState/TraceEmptyState";
 import { Notice } from "../../components/Notice/Notice";
 import { ResizeHandle } from "../../components/ResizeHandle/ResizeHandle";
 import { ResultsState } from "../../components/ResultsState/ResultsState";
@@ -355,21 +354,34 @@ export function TraceExplorer({
                   </p>
                 )}
                 {state === "ready" && uncaptured > 0 && (
-                  <Notice role="note" variant="warning">
+                  <Notice.Banner
+                    key={JSON.stringify([query, uncaptured])}
+                    role="note"
+                    variant="warning"
+                  >
                     {uncaptured}{" "}
                     {uncaptured === 1 ? "trace has" : "traces have"} no captured
                     content. Metadata is still searchable.
-                  </Notice>
+                  </Notice.Banner>
                 )}
                 {dataSource && remote.coverage?.complete === false && (
-                  <Notice variant="warning">
+                  <Notice.Banner
+                    key={JSON.stringify([
+                      query,
+                      remote.coverage.skippedTraces,
+                      remote.coverage.unreadableSegments,
+                    ])}
+                    variant="warning"
+                  >
                     Search results may be incomplete. Skipped traces:{" "}
                     {remote.coverage.skippedTraces}. Unreadable segments:{" "}
                     {remote.coverage.unreadableSegments}.
-                  </Notice>
+                  </Notice.Banner>
                 )}
                 {dataSource && remote.notice && (
-                  <Notice>{remote.notice}</Notice>
+                  <Notice.Banner key={remote.notice}>
+                    {remote.notice}
+                  </Notice.Banner>
                 )}
                 <ResultsState
                   state={
@@ -605,24 +617,22 @@ export function TraceExplorer({
                             appearance="rows"
                           />
                         )}
-                        {detail.error &&
-                          (detail.unavailable ? (
-                            <TraceEmptyState urgent action={refreshAction}>
-                              {detail.error}
-                            </TraceEmptyState>
-                          ) : (
-                            <Notice
-                              variant="blocked"
-                              urgent
-                              action={
+                        {detail.error && (
+                          <TraceViewer.Failure
+                            unavailable={detail.unavailable}
+                            action={
+                              detail.unavailable ? (
+                                refreshAction
+                              ) : (
                                 <Button onClick={detail.refresh}>
                                   Retry trace details
                                 </Button>
-                              }
-                            >
-                              {detail.error}
-                            </Notice>
-                          ))}
+                              )
+                            }
+                          >
+                            {detail.error}
+                          </TraceViewer.Failure>
+                        )}
                         {!detail.error && (
                           <SpanWaterfall
                             key={selected.traceId}
