@@ -2,6 +2,26 @@ import assert from "node:assert/strict";
 import { checkNewTabFlow } from "./check-new-tab-flow.mjs";
 
 export async function checkHomePage(page, base, theme, axe) {
+  await page.goto(
+    `${base}/iframe.html?id=pages-homepage--empty&viewMode=story&globals=theme:${theme}`,
+  );
+  await page.getByText("No traces yet.", { exact: true }).waitFor();
+  for (const width of [390, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    const panel = await page.getByRole("tabpanel").boundingBox();
+    const controls = await page.locator(".even-home-controls").boundingBox();
+    const grid = await page
+      .locator(".even-trace-empty-state canvas")
+      .boundingBox();
+    assert.ok(
+      Math.abs(grid.y - controls.y - controls.height) <= 2,
+      "Empty grid starts below search controls",
+    );
+    assert.ok(
+      Math.abs(grid.y + grid.height - panel.y - panel.height) <= 2,
+      "Empty grid reaches the bottom of the tab",
+    );
+  }
   await checkNewTabFlow(page, base, theme, axe);
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto(

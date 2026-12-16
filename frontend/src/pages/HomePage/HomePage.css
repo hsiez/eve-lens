@@ -131,8 +131,21 @@ html[data-even-theme="light"]
   flex-shrink: 0;
   margin-block-end: var(--even-space-gap-related);
 }
+.even-home-explorer:not(.even-home-explorer-drawer-layout)
+  > .even-home-explorer-content:has(
+    > .even-home-results > .even-trace-empty-state
+  ) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.even-home-results:has(> .even-trace-empty-state) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-block: 0;
+}
 .even-home-results:has(
-  > .even-trace-empty-state,
   > .even-home-results-pagination,
   > .even-table-scroll tr[data-row-kind="empty"]
 ) {
