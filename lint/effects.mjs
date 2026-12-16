@@ -1,4 +1,7 @@
 import { relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
 
 export function variable(context, node, name = node.name) {
   let scope = context.sourceCode.getScope(node);
@@ -42,5 +45,5 @@ export function effectSite(context, node) {
       break;
     }
   }
-  return `${relative(context.cwd, context.filename).replaceAll("\\", "/")}#${owner}.${hook}`;
+  return `${relative(root, context.filename).replaceAll("\\", "/")}#${owner}.${hook}`;
 }
