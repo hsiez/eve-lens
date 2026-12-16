@@ -100,3 +100,15 @@ test("small movements along a grid boundary do not switch rows repeatedly", () =
       .every((cell) => cell.y === 0),
   ).toBe(true);
 });
+
+test("retracing a fading cell draws just one shape at that grid position", () => {
+  const trail = grid();
+  trail.point(12, 12, 0);
+  trail.advance(350);
+  trail.point(12, 12, 400);
+  const atOrigin = (t) =>
+    trail.advance(t).filter((n) => n.x === 1 && n.y === 1);
+  expect(atOrigin(480)).toHaveLength(1);
+  expect(atOrigin(575)[0].level).toBe(1);
+  expect(atOrigin(1400)).toHaveLength(0);
+});

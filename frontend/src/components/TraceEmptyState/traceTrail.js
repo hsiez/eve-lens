@@ -177,7 +177,7 @@ export function createTrail(
   };
 
   function growthAt(n, t) {
-    return smooth((t - n.at) / (n.main ? 72 : 120));
+    return smooth((t - n.at) / (n.main ? 175 : 195));
   }
   function retire(t) {
     const expired = [];
@@ -325,7 +325,7 @@ export function createTrail(
 
   function advance(t) {
     retire(t);
-    const visible = [];
+    const visible = new Map();
     for (const n of fading) {
       const progress = (t - n.seen) / life;
       if (progress >= 1) {
@@ -333,15 +333,15 @@ export function createTrail(
         continue;
       }
       n.level = n.peak * (1 - smooth((progress - 0.28) / 0.72));
-      visible.push(n);
+      visible.set(key(n.x, n.y), n);
     }
     for (const n of cells.values()) {
       n.isNode = node(n);
       n.level = growthAt(n, t);
-      visible.push(n);
+      visible.set(key(n.x, n.y), n);
     }
 
-    return visible;
+    return [...visible.values()];
   }
   function point(x, y, t) {
     if (
