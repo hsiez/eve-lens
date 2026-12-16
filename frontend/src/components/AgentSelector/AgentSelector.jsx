@@ -62,20 +62,15 @@ export function AgentSelector({
       className="even-agent-path-trigger"
       indicator={<AgentSelectionIcon />}
       alignItemWithTrigger={false}
-      value={known ? value : ""}
+      value={known ? value : null}
+      placeholder={agents.length ? "Select an agent" : "No agents available"}
+      groupLabel="Select an agent"
       onValueChange={onValueChange}
       disabled={disabled || !agents.length}
-      options={[
-        {
-          value: "",
-          label: agents.length ? "Select an agent" : "No agents available",
-          disabled: true,
-        },
-        ...agents.map((agent) => ({
-          value: agent.id,
-          label: path && agents.length === 1 ? "agent" : agent.id,
-        })),
-      ]}
+      options={agents.map((agent) => ({
+        value: agent.id,
+        label: path && agents.length === 1 ? "agent" : agent.id,
+      }))}
     />
   );
   return (

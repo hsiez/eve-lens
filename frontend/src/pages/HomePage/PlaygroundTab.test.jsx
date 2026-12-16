@@ -48,7 +48,13 @@ test("project-wide playground requires an agent and locks its destination after 
       baseUrlForAgent={baseUrlForAgent}
     />,
   );
-  expect(screen.getByRole("status")).toHaveTextContent("Select an agent");
+  expect(screen.getByText("eve-workspace /")).toBeVisible();
+  expect(screen.getByText("agents /")).toBeVisible();
+  expect(screen.getByRole("combobox", { name: "Agent" })).toHaveTextContent(
+    "Select an agent",
+  );
+  expect(screen.getByRole("textbox")).toBeVisible();
+  expect(screen.getByRole("textbox")).toBeDisabled();
   expect(screen.queryByRole("button", { name: "Start fixture" })).toBeNull();
   screen.getByRole("combobox", { name: "Agent" }).focus();
   await user.keyboard("{ArrowDown}");

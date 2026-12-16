@@ -112,11 +112,11 @@ test("an empty dashboard opens a fresh chat and keeps the dashboard available", 
     screen.getByRole("tab", { name: "Playground 1", exact: true }),
   ).toHaveFocus();
   await user.click(screen.getByRole("tab", { name: "Traces", exact: true }));
-  expect(await screen.findByText("No recorded traces yet.")).toBeVisible();
+  expect(await screen.findByText("No traces yet.")).toBeVisible();
 });
 
 test("an empty dashboard without agents omits the chat action", () => {
   render(<HomePage agents={[]} traces={[]} />);
-  expect(screen.getByText("No recorded traces yet.")).toBeVisible();
+  expect(screen.getByText("No traces yet.")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Open chat" })).toBeNull();
 });

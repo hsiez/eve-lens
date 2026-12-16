@@ -411,9 +411,7 @@
   }
   :where(.even-select-option-label) {
     min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
   :where(.even-menu-item) {
     display: flex;
@@ -2265,7 +2263,7 @@
     display: none;
   }
   :where(.even-trace-empty-state .even-notice-actions) {
-    font-weight: 500;
+    font-weight: 600;
   }
   :where(.even-trace-viewer > .even-trace-empty-state) {
     min-block-size: 0;

@@ -42,6 +42,15 @@ export function PlaygroundTab({
         <MessageComposer disabled />
       </section>
     );
+  const agentSelector = (
+    <AgentSelector
+      appearance="path"
+      agents={agents}
+      value={agentId}
+      onValueChange={chooseAgent}
+      disabled={started}
+    />
+  );
   const agentPath = (
     <AgentSelector appearance="path" agents={agents} value={agentId} readOnly />
   );
@@ -51,17 +60,7 @@ export function PlaygroundTab({
         <ConnectedPlayground
           key={agentId}
           baseUrl={baseUrlForAgent(agentId)}
-          agentSelector={
-            agents.length ? (
-              <AgentSelector
-                appearance="path"
-                agents={agents}
-                value={agentId}
-                onValueChange={chooseAgent}
-                disabled={started}
-              />
-            ) : undefined
-          }
+          agentSelector={agents.length ? agentSelector : undefined}
           agentPath={agentPath}
           initialSession={
             resumeId ? { sessionId: resumeId, streamIndex: 0 } : undefined
@@ -90,15 +89,7 @@ export function PlaygroundTab({
           }
         />
       ) : (
-        <>
-          <AgentSelector
-            appearance="compact"
-            agents={agents}
-            value={agentId}
-            onValueChange={chooseAgent}
-          />
-          <Notice>Select an agent to start a conversation.</Notice>
-        </>
+        <Playground welcomeContext={agentSelector} disabled />
       )}
     </div>
   );

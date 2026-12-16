@@ -12,7 +12,11 @@ test("replaces an unknown selection with the selected routing ID", async () => {
     <AgentSelector agents={agents} value="missing" onValueChange={change} />,
   );
   await user.click(screen.getByRole("combobox"));
-  await user.click(await screen.findByRole("option", { name: "research" }));
+  expect(
+    await screen.findByRole("group", { name: "Select an agent" }),
+  ).toBeVisible();
+  expect(screen.getAllByRole("option")).toHaveLength(agents.length);
+  await user.click(screen.getByRole("option", { name: "research" }));
   expect(change).toHaveBeenCalledWith("research");
 });
 

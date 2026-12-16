@@ -8,7 +8,7 @@ test("distinguishes empty, no matches, stale loading and retryable errors", asyn
   const retry = vi.fn(),
     user = userEvent.setup();
   const { rerender } = render(<ResultsState state="empty" />);
-  expect(screen.getByRole("status")).toHaveTextContent("No recorded traces");
+  expect(screen.getByRole("status")).toHaveTextContent("No traces");
   rerender(<ResultsState state="no-matches" />);
   expect(screen.getByRole("status")).toHaveTextContent("No traces match");
   expect(screen.getByRole("status")).not.toHaveAttribute("data-severity");

@@ -736,10 +736,10 @@ test("always orders newest first and distinguishes empty/loading/error states", 
   expect(rows()[0]).toHaveTextContent(newest.label);
   expect(rows().at(-1)).toHaveTextContent("Missing timing");
   rerender(<HomePage {...props} traces={[]} />);
-  expect(screen.getByText("No recorded traces yet.")).toBeVisible();
+  expect(screen.getByText("No traces yet.")).toBeVisible();
   rerender(<HomePage {...props} traces={[]} loading />);
   expect(screen.getByText("Loading results…")).toBeVisible();
-  expect(screen.queryByText("No recorded traces yet.")).toBeNull();
+  expect(screen.queryByText("No traces yet.")).toBeNull();
   const retry = vi.fn();
   rerender(
     <HomePage

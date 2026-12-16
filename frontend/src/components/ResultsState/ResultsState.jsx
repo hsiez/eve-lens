@@ -40,13 +40,7 @@ export function ResultsState({
       <TraceEmptyState
         action={onOpenChat && <Button onClick={onOpenChat}>Open chat</Button>}
       >
-        <span>No recorded traces yet.</span>
-        {onOpenChat && (
-          <>
-            <br />
-            Send a message to run your agent and record a trace.
-          </>
-        )}
+        No traces yet.
       </TraceEmptyState>
     );
   if (state === "no-matches")
