@@ -29,6 +29,14 @@ the reusable components and design-system stylesheet. Add components to that
 package boundary when the website needs them. Marketing styles live in
 `app/demo.css`, and their decisions live in `../frontend/tokens/decisions`.
 
+The demo keeps the three sample tabs pinned. The plus button uses the shared
+`TabHome` launcher and workspace reducer. Fresh chats let visitors choose an
+agent and use canned replies. Only the recorded sample reply links to its trace.
+
+With the website running, check both desktop and mobile navigation from the
+repository root using `node frontend/scripts/check-marketing-demo.mjs`. The
+script accepts an optional local URL when the site runs on a different port.
+
 ## Vercel
 
 Create a Vercel project for this repository and set **Root Directory** to
