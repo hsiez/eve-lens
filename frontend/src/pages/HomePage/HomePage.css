@@ -232,7 +232,7 @@ html[data-even-theme="light"]
   border: 0;
 }
 .even-home-trace-page-viewer[data-pane-layout="stacked"] {
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: fit-content(55%) minmax(0, 1fr);
 }
 .even-home-trace-page-viewer[data-pane-layout="stacked"]
   > .even-trace-viewer-raw {
@@ -251,6 +251,7 @@ html[data-even-theme="light"]
 }
 .even-home-trace-page-viewer[data-view-mode="timeline"] {
   grid-template: var(--trace-timeline-rows) / minmax(0, 1fr);
+  overflow-y: auto;
 }
 .even-home-trace-page-viewer[data-view-mode="timeline"]
   > .even-home-trace-page-outline {

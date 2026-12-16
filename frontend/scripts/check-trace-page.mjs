@@ -370,6 +370,7 @@ export async function checkTracePage(page, base, theme, axe) {
   for (const viewport of [
     { width: 1280, height: 900 },
     { width: 390, height: 900 },
+    { width: 320, height: 568 },
   ]) {
     await page.setViewportSize(viewport);
     await page.waitForFunction(
@@ -383,8 +384,10 @@ export async function checkTracePage(page, base, theme, axe) {
     );
     const code = await raw.boundingBox();
     assert.ok(
-      code.height > 0 && code.width > 0,
-      "Both layouts retain a usable JSON region",
+      code.height > 0 &&
+        code.width > 0 &&
+        code.y + code.height <= viewer.y + viewer.height + 1,
+      "The JSON region stays inside the viewer when the trace stats wrap",
     );
     await page.addScriptTag({ content: axe });
     const violations = await page.evaluate(async () =>
@@ -425,6 +428,26 @@ export async function checkTracePage(page, base, theme, axe) {
         .textContent(),
     ).spanId,
     "logs",
+  );
+  await page.setViewportSize({ width: 667, height: 375 });
+  await page.getByRole("button", { name: "Timeline", exact: true }).click();
+  const timeline = page.locator(
+    '.even-home-trace-page-viewer[data-view-mode="timeline"]',
+  );
+  await timeline.waitFor();
+  assert.ok(
+    await timeline.evaluate(
+      (node) =>
+        node.scrollHeight <= node.clientHeight ||
+        ["auto", "scroll"].includes(getComputedStyle(node).overflowY),
+    ),
+    "Short landscape screens allow scrolling to the lower timeline pane",
+  );
+  await raw.scrollIntoViewIfNeeded();
+  const visibleCode = await raw.boundingBox();
+  assert.ok(
+    visibleCode.y >= 0 &&
+      visibleCode.y + visibleCode.height <= page.viewportSize().height + 1,
   );
   console.log(
     `Verified ${theme} table-height trace drawer, full-width controls, table overflow, responsive pane layout, promotion with retained scope and span, focus return and design decisions.`,

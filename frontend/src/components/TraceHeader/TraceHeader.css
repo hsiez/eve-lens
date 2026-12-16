@@ -12,20 +12,41 @@
 }
 .even-home-trace-page-metadata {
   grid-column: 1 / -1;
+  font-size: var(--even-font-size-caption);
+  column-gap: var(--even-space-gap-section);
+}
+.even-home-trace-page-metadata,
+.even-home-trace-page-metadata dl {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--even-space-gap-tight) var(--even-space-gap-related);
+  row-gap: var(--even-space-gap-related);
   min-width: 0;
+}
+.even-home-trace-page-metric-group {
+  min-width: 0;
+}
+.even-home-trace-page-metric-group > span {
+  display: block;
+  color: var(--even-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+.even-home-trace-page-metadata dl {
+  min-height: var(--even-size-control-small);
+  align-content: center;
   margin: 0;
-  font-size: 0.75rem;
+  column-gap: var(--even-space-gap-related);
 }
 @container trace-header (min-width: 60rem) {
   .even-home-trace-page-metadata {
-    column-gap: var(--even-space-gap-section);
+    column-gap: var(--even-space-gap-major);
+  }
+  .even-home-trace-page-metadata dl {
+    column-gap: var(--even-space-gap-group);
   }
 }
-.even-home-trace-page-metadata > div {
+.even-home-trace-page-metadata dl > div {
   min-width: 0;
   max-width: 100%;
 }

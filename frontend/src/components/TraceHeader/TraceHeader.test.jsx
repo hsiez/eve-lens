@@ -13,28 +13,36 @@ test("keeps the status beside the title and abbreviated IDs with the metrics", (
   expect(screen.getByText("Errors recorded")).toBeVisible();
   const stats = within(screen.getByLabelText("Trace stats"));
   expect(stats.queryByText("Errors recorded")).toBeNull();
-  expect(stats.getByText("4.80 s")).toBeVisible();
-  expect(stats.getByLabelText(/^Recorded steps:/)).toHaveTextContent(
+  for (const caption of ["Timing", "Steps", "Usage", "IDs"]) {
+    expect(stats.getByText(caption, { selector: "span" })).toBeVisible();
+  }
+  const timing = within(stats.getByLabelText("Timing"));
+  const steps = within(stats.getByLabelText("Steps"));
+  const usage = within(stats.getByLabelText("Usage"));
+  const ids = within(stats.getByLabelText("IDs"));
+  expect(timing.getByText("Time")).toBeInTheDocument();
+  expect(timing.getByText("s").parentElement).toHaveTextContent(/^4\.80 s$/);
+  expect(steps.getByLabelText(/^Recorded steps:/)).toHaveTextContent(
     /[0-9] steps?$/,
   );
-  expect(stats.getByLabelText(/^Input tokens:/)).toHaveTextContent(
+  expect(usage.getByLabelText(/^Input tokens:/)).toHaveTextContent(
     /^[\d,]+ tok in$/,
   );
-  expect(stats.getByLabelText(/^Output tokens:/)).toHaveTextContent(
+  expect(usage.getByLabelText(/^Output tokens:/)).toHaveTextContent(
     /^[\d,]+ tok out$/,
   );
-  expect(stats.getByLabelText(/^Cost:/)).toHaveTextContent(/^\$/);
-  expect(stats.getByText("session").parentElement).toHaveTextContent(
+  expect(usage.getByLabelText(/^Cost:/)).toHaveTextContent(/^\$/);
+  expect(ids.getByText("session").parentElement).toHaveTextContent(
     /^session fixt…port/,
   );
-  expect(stats.getByText("trace").parentElement).toHaveTextContent(
+  expect(ids.getByText("trace").parentElement).toHaveTextContent(
     /^trace 1111…1111/,
   );
   expect(
-    stats.getByRole("button", { name: "Copy session ID fixt…port" }),
+    ids.getByRole("button", { name: "Copy session ID fixt…port" }),
   ).not.toHaveAttribute("title");
   expect(
-    stats.getByRole("button", { name: "Copy trace ID 1111…1111" }),
+    ids.getByRole("button", { name: "Copy trace ID 1111…1111" }),
   ).not.toHaveAttribute("title");
 });
 

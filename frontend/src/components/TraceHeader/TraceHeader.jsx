@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { CopyButton } from "../CopyButton/CopyButton";
 import { Duration } from "../Duration/Duration";
 import { MetricValue } from "../TraceTable/MetricValue";
@@ -6,6 +6,16 @@ import { Timestamp } from "../Timestamp/Timestamp";
 import { TraceStatus } from "../TraceStatus/TraceStatus";
 import { metricValue } from "../TraceTable/metrics";
 import "./TraceHeader.css";
+
+function MetricGroup({ label, children }) {
+  const id = useId();
+  return (
+    <div className="even-home-trace-page-metric-group">
+      <span id={id}>{label}</span>
+      <dl aria-labelledby={id}>{children}</dl>
+    </div>
+  );
+}
 
 function TraceIdentifierMetric({ label, value }) {
   const shortId =
@@ -52,52 +62,67 @@ export function TraceHeader({ trace }) {
         {trace.label ?? "Recorded execution"}
       </h1>
       <TraceStatus errorCount={trace.errorSpanCount} mode="errors" />
-      <dl className="even-home-trace-page-metadata" aria-label="Trace stats">
-        <div>
-          <dt className="even-visually-hidden">Time</dt>
-          <dd>
-            <Timestamp
-              value={trace.startedAt}
-              format="compact"
-              emphasis="time"
-            />
-          </dd>
-        </div>
-        <div>
-          <dt className="even-visually-hidden">Duration</dt>
-          <dd>
-            <Duration milliseconds={trace.durationMs} />
-          </dd>
-        </div>
-        <TraceMetric
-          trace={trace}
-          label="Steps"
-          field="stepCount"
-          suffix={trace.stepCount === 1 ? "step" : "steps"}
-        />
-        <TraceMetric
-          trace={trace}
-          label="Input tokens"
-          field="inputTokens"
-          unit="tok"
-          suffix="in"
-        />
-        <TraceMetric
-          trace={trace}
-          label="Output tokens"
-          field="outputTokens"
-          unit="tok"
-          suffix="out"
-        />
-        <TraceMetric trace={trace} label="Cost" field="costUsd" />
-        {trace.primarySessionId && (
-          <TraceIdentifierMetric
-            label="session"
-            value={trace.primarySessionId}
+      <div
+        className="even-home-trace-page-metadata"
+        role="group"
+        aria-label="Trace stats"
+      >
+        <MetricGroup label="Timing">
+          <div>
+            <dt className="even-visually-hidden">Time</dt>
+            <dd>
+              <Timestamp
+                value={trace.startedAt}
+                format="compact"
+                emphasis="time"
+              />
+            </dd>
+          </div>
+          <div>
+            <dt className="even-visually-hidden">Duration</dt>
+            <dd>
+              <Duration
+                milliseconds={trace.durationMs}
+                unitClassName="even-home-trace-page-metric-label"
+              />
+            </dd>
+          </div>
+        </MetricGroup>
+        <MetricGroup label="Steps">
+          <TraceMetric
+            trace={trace}
+            label="Steps"
+            field="stepCount"
+            suffix={trace.stepCount === 1 ? "step" : "steps"}
           />
-        )}
-        <TraceIdentifierMetric label="trace" value={trace.traceId} />
-      </dl>
+        </MetricGroup>
+        <MetricGroup label="Usage">
+          <TraceMetric
+            trace={trace}
+            label="Input tokens"
+            field="inputTokens"
+            unit="tok"
+            suffix="in"
+          />
+          <TraceMetric
+            trace={trace}
+            label="Output tokens"
+            field="outputTokens"
+            unit="tok"
+            suffix="out"
+          />
+          <TraceMetric trace={trace} label="Cost" field="costUsd" />
+        </MetricGroup>
+        <MetricGroup label="IDs">
+          {trace.primarySessionId && (
+            <TraceIdentifierMetric
+              label="session"
+              value={trace.primarySessionId}
+            />
+          )}
+          <TraceIdentifierMetric label="trace" value={trace.traceId} />
+        </MetricGroup>
+      </div>
     </header>
   );
 }
