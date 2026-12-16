@@ -62,3 +62,41 @@ test("fading a diagonal does not convert straight segments into nodes", () => {
   for (const { x, y } of lines)
     expect(fading.find((n) => n.x === x && n.y === y).isNode).toBe(false);
 });
+
+test("a sparse swipe stays within one cell of the sampled line and turns immediately", () => {
+  const trail = grid();
+  trail.point(0, 0, 0);
+  trail.point(48 * 12, 12 * 12, 40);
+  const path = trail.advance(40).filter((cell) => cell.main);
+  expect(path).toHaveLength(61);
+  for (const { x, y } of path)
+    expect(Math.abs(x - 4 * y)).toBeLessThanOrEqual(Math.hypot(1, 4));
+  trail.point(48 * 12, 13 * 12, 50);
+  expect(trail.advance(50)).toContainEqual(
+    expect.objectContaining({ main: true, x: 48, y: 13 }),
+  );
+});
+
+test("a diagonal mixes lines and spaced nodes without a random initial branch", () => {
+  const trail = grid();
+  trail.point(0, 0, 0);
+  expect(trail.advance(10)).toHaveLength(1);
+  for (let i = 1; i <= 20; i++) trail.point(i * 12, i * 12, i * 6);
+  const path = trail.advance(220).filter((cell) => cell.main);
+  const boxes = path.filter((cell) => cell.isNode);
+  expect(boxes.length).toBeGreaterThan(2);
+  expect(boxes.length).toBeLessThan(path.length / 3);
+  expect(trail.advance(1121)).toHaveLength(0);
+});
+
+test("small movements along a grid boundary do not switch rows repeatedly", () => {
+  const trail = grid();
+  trail.point(0, 0, 0);
+  for (let i = 1; i <= 12; i++) trail.point(i * 12, i % 2 ? 5 : 7, i * 10);
+  expect(
+    trail
+      .advance(200)
+      .filter((cell) => cell.main)
+      .every((cell) => cell.y === 0),
+  ).toBe(true);
+});

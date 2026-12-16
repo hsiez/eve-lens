@@ -20,9 +20,10 @@ export function createTrail(
 ) {
   let head,
     cursor,
+    heading,
     run = 0,
     axis = -1,
-    turn = 0,
+    untilNode = 0,
     branch = 0,
     crossing = null,
     speed = 0;
@@ -126,10 +127,10 @@ export function createTrail(
     }
     return b;
   }
-  function sprout(root, dir, at, radius, depth) {
+  function sprout(root, dir, at, limit, forward) {
     const [dx, dy] = dirs[dir],
       room = [];
-    for (let i = 1; i <= radius; i++) {
+    for (let i = 1; i <= limit; i++) {
       const x = root.x + i * dx,
         y = root.y + i * dy;
       if (!inside(x, y) || blocked(x, y) || cells.has(key(x, y))) break;
@@ -150,39 +151,33 @@ export function createTrail(
     root.node = true;
     for (let i = 0; i < length; i++) {
       const [x, y] = room[i],
-        next = add(x, y, at + 22 * (i + 1));
+        next = add(x, y, at + 12 * (i + 1));
       join(prev, next);
       prev = next;
     }
     prev.node = true;
-    if (depth && radius - length >= 2 && random() < 0.7) {
-      const side = random() < 0.5 ? 1 : 3;
-      sprout(prev, (dir + side) % 4, prev.at, radius - length, 0);
-      if (random() < breadth * 0.4)
-        sprout(prev, (dir + 4 - side) % 4, prev.at, radius - length, 0);
-    }
+    if (forward !== undefined && random() < 0.7)
+      sprout(
+        prev,
+        forward,
+        prev.at,
+        Math.min(4, Math.floor(radius / pitch) - length),
+      );
   }
 
   const degree = (n) => n.links.size + (n.stubs?.size || 0);
   const junction = (n) => n.wasJunction ?? (n === head || degree(n) !== 2);
-  const corner = (n) => {
-    if (n.wasCorner !== undefined) return n.wasCorner;
-    if (degree(n) !== 2) return false;
-    const [a, b] = geometry(n);
-    return a.x !== b.x && a.y !== b.y;
-  };
   const node = (n) => {
     if (junction(n)) return true;
-    if (!n.node && !corner(n)) return false;
+    if (!n.node) return false;
     for (const other of geometry(n)) {
-      if (junction(other)) return false;
-      if ((other.node || corner(other)) && other.at < n.at) return false;
+      if (junction(other) || (other.node && other.at < n.at)) return false;
     }
     return true;
   };
 
   function growthAt(n, t) {
-    return smooth((t - n.at) / (n.main ? 140 : 160));
+    return smooth((t - n.at) / (n.main ? 72 : 120));
   }
   function retire(t) {
     const expired = [];
@@ -195,7 +190,6 @@ export function createTrail(
         at: n.at,
         seen: n.seen,
         wasJunction: junction(n),
-        wasCorner: corner(n),
         node: n.node,
         isNode: node(n),
         peak: growthAt(n, t),
@@ -217,15 +211,11 @@ export function createTrail(
       if (t - snapshot.seen < life) fading.add(snapshot);
     }
   }
-  let pendingTurn = null;
-  function move(px, py, t, finish = false, entry = null) {
-    pendingTurn = null;
-    const x = Math.max(
-        0,
-        Math.min(columns - 1, Math.round((px - left) / pitch)),
-      ),
-      y = Math.max(0, Math.min(rows - 1, Math.round((py - top) / pitch)));
-    const reach = radius / pitch;
+  function snap(value, current, count) {
+    if (Math.abs(value - current) < 0.62) return current;
+    return Math.max(0, Math.min(count - 1, Math.round(value)));
+  }
+  function move(px, py, t, entry) {
     retire(t);
     if (entry && !head) {
       head = cells.get(key(entry.x, entry.y)) || add(entry.x, entry.y, t, true);
@@ -234,71 +224,65 @@ export function createTrail(
       head.node = true;
       axis = -1;
       run = 0;
-      turn = pick(4, 6);
+      untilNode = pick(3, 6);
       branch = pick(3, 5);
     }
-    if (cursor && t > cursor.time) {
-      const dt = t - cursor.time;
-      const velocity = Math.min(
-        3,
-        Math.hypot(px - cursor.x, py - cursor.y) / dt,
-      );
-      speed =
-        dt > 140
-          ? velocity
-          : speed + (velocity - speed) * (1 - Math.exp(-dt / 45));
-    } else if (!cursor) speed = 0;
+    const x = snap((px - left) / pitch, head?.x, columns);
+    const y = snap((py - top) / pitch, head?.y, rows);
+    if (blocked(x, y)) return;
+    const dt = cursor ? t - cursor.time : Infinity;
+    if (dt > 140 || entry) {
+      speed = 0;
+      heading = null;
+    }
+    let steady = false;
+    if (cursor && head && !entry) {
+      const dx = px - cursor.x,
+        dy = py - cursor.y;
+      const distance = Math.hypot(dx, dy);
+      if (!distance) return;
+      const velocity = Math.min(3, distance / Math.max(1, dt));
+      speed += (velocity - speed) * (1 - Math.exp(-dt / 45));
+      const direction = { x: dx / distance, y: dy / distance };
+      steady =
+        !heading ||
+        direction.x * heading.x + direction.y * heading.y >= Math.SQRT1_2;
+      heading = direction;
+    }
     const slow = 1 - smooth((speed - 0.12) / 1.2);
     const density = 1.35 - 0.96 * slow;
     cursor = { x: px, y: py, time: t };
 
-    const targetX = left + x * pitch,
-      targetY = top + y * pitch;
-    for (const n of cells.values()) {
-      if (
-        Math.hypot(left + n.x * pitch - targetX, top + n.y * pitch - targetY) <=
-        reach * pitch
-      )
-        n.seen = t;
-    }
     if (!head || !cells.has(key(head.x, head.y))) {
       head = cells.get(key(x, y)) || add(x, y, t, true);
       head.node = true;
       head.main = true;
       head.seen = t;
       axis = -1;
-      turn = pick(4, 6);
+      untilNode = pick(3, 6);
       branch = pick(3, 5);
       run = 0;
-      if (head.links.size === 0) {
-        const dir = pick(0, 3);
-        sprout(head, dir, t, Math.floor(reach), 1);
-      }
       wake();
       return;
     }
-    let total = Math.abs(x - head.x) + Math.abs(y - head.y),
+    const startX = head.x,
+      startY = head.y;
+    const width = Math.abs(x - startX),
+      height = Math.abs(y - startY);
+    const length = Math.hypot(width, height);
+    let total = width + height,
       route = null;
-    if (!total) {
-      wake();
-      return;
-    }
     for (let i = 0; i < total; i++) {
       const dx = x - head.x,
         dy = y - head.y;
-      if (!dx && !dy) break;
-      let horizontal = !dy || (!!dx && Math.abs(dx) > Math.abs(dy));
-      if (axis >= 0 && dx && dy && run < turn) horizontal = axis % 2 === 0;
-      if (
-        !route &&
-        !finish &&
-        axis >= 0 &&
-        horizontal !== (axis % 2 === 0) &&
-        Math.abs(dx) + Math.abs(dy) <= 3
-      ) {
-        pendingTurn = { px, py, t };
-        break;
-      }
+      const offset =
+        Math.abs(head.x - startX) * height - Math.abs(head.y - startY) * width;
+      const errorX = Math.abs(offset + height);
+      const errorY = Math.abs(offset - width);
+      const keepAxis =
+        axis >= 0 && (axis % 2 === 0 ? errorX : errorY) <= length;
+      const horizontal =
+        !dy || (!!dx && (keepAxis ? axis % 2 === 0 : errorX < errorY));
       let dir = horizontal ? (dx > 0 ? 0 : 2) : dy > 0 ? 1 : 3;
       if (!route && blocked(head.x + dirs[dir][0], head.y + dirs[dir][1])) {
         route = bypass(x, y, horizontal).reverse();
@@ -306,24 +290,30 @@ export function createTrail(
       }
       if (route) dir = route.pop();
       const [stepX, stepY] = dirs[dir];
-      if (dir !== axis || run >= turn) {
-        if (dir !== axis && run < 2 && axis >= 0) head.node = false;
-        if (dir === axis && branch > 1) head.node = true;
-        run = 0;
-        turn = pick(4, 7);
+      if (dir !== axis) run = 0;
+      untilNode--;
+      if (!untilNode) {
+        head.node = true;
+        untilNode = pick(3, 6);
       }
       axis = dir;
-      const at = t + (Math.min(56, total * 4) * i) / total;
+      const at = t - Math.min(36, dt) * (1 - (i + 1) / total);
       head.seen = at;
       head = connect(head, head.x + stepX, head.y + stepY, at, true);
       run++;
       branch--;
-      if (branch <= 0 && run >= 2) {
-        const side = random() < 0.5 ? 1 : 3;
-        if (random() < (0.36 + 0.64 * breadth) * density)
-          sprout(head, (dir + side) % 4, at, Math.floor(reach), 1);
-        if (random() < breadth * 0.48 * density)
-          sprout(head, (dir + 4 - side) % 4, at, Math.floor(reach), 1);
+      if (branch <= 0 && run >= 2 && !route && steady) {
+        const side = (dir + (random() < 0.5 ? 1 : 3)) % 4;
+        const [sideX, sideY] = dirs[side];
+        const ahead = stepX * heading.x + stepY * heading.y;
+        const lateral = sideX * heading.x + sideY * heading.y;
+        const reach = Math.min(radius / pitch, 2 + Math.floor(speed));
+        if (
+          ahead >= Math.SQRT1_2 &&
+          lateral >= -0.5 &&
+          random() < (0.36 + 0.64 * breadth) * density
+        )
+          sprout(head, side, at, reach, dir);
         branch = pick(
           3,
           Math.max(3, Math.round((12 - 9 * breadth) * (0.86 + 0.52 * slow))),
@@ -333,7 +323,7 @@ export function createTrail(
     wake();
   }
 
-  function sample(t) {
+  function advance(t) {
     retire(t);
     const visible = [];
     for (const n of fading) {
@@ -353,19 +343,10 @@ export function createTrail(
 
     return visible;
   }
-  function advance(t) {
-    if (pendingTurn && t - pendingTurn.t >= 54) {
-      const { px, py, t: stamp } = pendingTurn;
-      move(px, py, stamp, true);
-    }
-
-    return sample(t);
-  }
-  function point(x, y, t, finish = false) {
+  function point(x, y, t) {
     if (
       blocked(Math.round((x - left) / pitch), Math.round((y - top) / pitch))
     ) {
-      pendingTurn = null;
       if (crossing && t - crossing.last > activeTime) crossing = null;
       if (!crossing && head && cursor && t - cursor.time <= activeTime)
         crossing = { x: head.x, y: head.y, last: t };
@@ -373,15 +354,13 @@ export function createTrail(
       return;
     }
 
-    if (pendingTurn && t - pendingTurn.t >= 54)
-      move(pendingTurn.px, pendingTurn.py, pendingTurn.t, true);
     const entry = crossing && t - crossing.last <= activeTime ? crossing : null;
     crossing = null;
-    move(x, y, t, !!entry || finish, entry);
+    move(x, y, t, entry);
   }
 
   function leave() {
-    if (pendingTurn) move(pendingTurn.px, pendingTurn.py, pendingTurn.t, true);
+    heading = null;
     crossing = null;
     speed = 0;
     head = null;

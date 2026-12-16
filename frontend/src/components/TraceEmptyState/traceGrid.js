@@ -134,12 +134,13 @@ export function mountGrid(canvas, message) {
   function point(e) {
     if (!trail || reduced.matches || !e.isPrimary) return;
     const rect = canvas.getBoundingClientRect();
-    trail.point(
-      e.clientX - rect.left,
-      e.clientY - rect.top,
-      performance.now(),
-      e.type === "pointerdown",
-    );
+    const samples = e.getCoalescedEvents?.();
+    for (const sample of samples?.length ? samples : [e])
+      trail.point(
+        sample.clientX - rect.left,
+        sample.clientY - rect.top,
+        sample.timeStamp,
+      );
   }
   function leave() {
     trail?.leave();
