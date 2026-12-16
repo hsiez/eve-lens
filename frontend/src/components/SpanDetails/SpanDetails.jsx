@@ -1,3 +1,4 @@
+import { spanFailed } from "../../traces/spanStatus";
 import "../components.css";
 import React from "react";
 import { AttributeList } from "../AttributeList/AttributeList";
@@ -21,11 +22,7 @@ export function SpanDetails({ span }) {
         </dd>
         <dt>Status</dt>
         <dd>
-          {span.statusCode === 2
-            ? "Error"
-            : span.statusCode === 1
-              ? "OK"
-              : "Unset"}
+          {spanFailed(span) ? "Error" : span.statusCode === 1 ? "OK" : "Unset"}
         </dd>
       </dl>
       {span.statusMessage && <p>{span.statusMessage}</p>}

@@ -15,6 +15,7 @@ test("copies exact content and reports clipboard rejection without crashing", as
   write.mockRejectedValueOnce(new Error("denied"));
   await user.click(screen.getByRole("button"));
   expect(screen.getByRole("status")).toHaveTextContent("Copy failed");
+  expect(screen.getByRole("button")).toHaveAccessibleDescription(/Copy failed/);
 });
 
 test("does not report a stale clipboard result after the value changes", async () => {

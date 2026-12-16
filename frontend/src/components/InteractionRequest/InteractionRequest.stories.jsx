@@ -104,15 +104,6 @@ export const Settled = {
     },
   },
 };
-export const Reconnecting = { args: { interaction: fixtureInteraction } };
-export const Error = {
-  args: {
-    interaction: fixtureInteraction,
-    onRespond: async () => {
-      throw new Error("The fixture connection was interrupted. Try again.");
-    },
-  },
-};
 export const Budget = {
   args: {
     interaction: {

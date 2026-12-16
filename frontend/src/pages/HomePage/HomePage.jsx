@@ -1,3 +1,4 @@
+import { canStartChat } from "../../components/agentSetup";
 import React, {
   lazy,
   Suspense,
@@ -7,6 +8,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { Button } from "../../components/Button/Button";
 import { RegisteredTab } from "../../components/WorkbenchTabs/RegisteredTab";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { LoadingState } from "../../components/LoadingState/LoadingState";
@@ -20,6 +22,7 @@ import { WorkbenchLayout } from "../../components/WorkbenchLayout/WorkbenchLayou
 import { WorkbenchTabs } from "../../components/WorkbenchTabs/WorkbenchTabs";
 import {
   MoreOptionsIcon,
+  OpenExecutionIcon,
   LightThemeIcon,
   DarkThemeIcon,
   SelectedIcon,
@@ -256,6 +259,11 @@ export function HomePage({
                       : (tab.traceAgentId ?? initialTraceAgentId)
                   }
                   tabId={tab.id}
+                  onOpenChat={
+                    canStartChat(agents, workspaceLoading)
+                      ? () => openTab("playground")
+                      : undefined
+                  }
                   onOpenTrace={
                     tracePresentation === "tab" ? openTrace : undefined
                   }
@@ -271,6 +279,18 @@ export function HomePage({
                 />
               ) : tab.kind === "trace" ? (
                 <TraceTabPanel
+                  onBrowseTraces={
+                    workspaceLoading
+                      ? undefined
+                      : () => {
+                          const dashboard = tabs.find(
+                            (item) => item.kind === "traces",
+                          );
+                          if (!dashboard) return openTab("traces");
+                          focusRequested.current = true;
+                          dispatch({ type: "activate", id: dashboard.id });
+                        }
+                  }
                   tab={tab}
                   retained={retainedTraceTabs.includes(tab.id)}
                   dataSource={source}
@@ -435,6 +455,7 @@ function TraceTab({
   dataSource,
   traces,
   startupDetail,
+  onBrowseTraces,
   onLocationChange,
   viewState,
 }) {
@@ -453,9 +474,18 @@ function TraceTab({
             trace.traceId === tab.trace.traceId &&
             trace.agentId === tab.trace.agentId,
         ) ?? tab.trace);
+  const dashboardAction = onBrowseTraces ? (
+    <Button variant="ghost" size="compact" onClick={onBrowseTraces}>
+      Dashboard
+      <OpenExecutionIcon
+        className="even-home-dashboard-arrow"
+        aria-hidden="true"
+      />
+    </Button>
+  ) : undefined;
   return (
     <section className="even-home-trace-page" aria-label="Trace details">
-      <TraceHeader trace={trace} />
+      {!detail.error && <TraceHeader trace={trace} />}
       <TraceViewer
         className="even-home-trace-page-viewer"
         trace={trace}
@@ -466,7 +496,10 @@ function TraceTab({
         onLocationChange={onLocationChange}
         loading={detail.loading}
         error={detail.error}
-        onRetry={detail.refresh}
+        unavailable={detail.unavailable}
+        onRetry={detail.unavailable ? undefined : detail.refresh}
+        errorAction={detail.unavailable ? dashboardAction : undefined}
+        emptyAction={dashboardAction}
       >
         <section
           className="even-home-trace-page-outline"

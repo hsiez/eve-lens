@@ -21,7 +21,9 @@ export const Default = {
           <p role="status">
             {choice.kind === "traces"
               ? "Trace view selected"
-              : `Chat selected · ${choice.destination.agentId}${choice.destination.sessionId ? ` · ${choice.destination.sessionId}` : ""}`}
+              : !choice.destination
+                ? "New Chat"
+                : `Chat selected · ${choice.destination.agentId}${choice.destination.sessionId ? ` · ${choice.destination.sessionId}` : ""}`}
           </p>
         )}
       </>
@@ -172,7 +174,7 @@ export const IconRatioComparison = {
                 sessionIconSize={option.size}
                 onChoose={(kind, destination) =>
                   setSelection(
-                    `${option.title}: ${kind === "traces" ? "Open traces dashboard" : destination.sessionId ? `Session ${destination.sessionId}` : "New Chat"}`,
+                    `${option.title}: ${kind === "traces" ? "Open traces dashboard" : destination?.sessionId ? `Session ${destination.sessionId}` : "New Chat"}`,
                   )
                 }
               />

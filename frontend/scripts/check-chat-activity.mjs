@@ -109,6 +109,14 @@ export async function checkChatActivity(page, base, theme, axe) {
   });
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await page.getByRole("alert").waitFor();
+  const uploadAlert = await page.getByRole("alert").boundingBox();
+  const composerBox = await page
+    .getByRole("form", { name: "Message composer" })
+    .boundingBox();
+  assert.ok(
+    uploadAlert.y + uploadAlert.height <= composerBox.y,
+    "Upload rejection sits above the chat composer",
+  );
   assert.equal(
     await page
       .getByRole("button", { name: "Remove report.txt", exact: true })
@@ -243,11 +251,21 @@ export async function checkChatActivity(page, base, theme, axe) {
     name: "Worked for 12s Failed",
     exact: true,
   });
+  const visibleFailure = async (button) => {
+    const label = button.getByText("Failed", { exact: true });
+    await label.waitFor();
+    assert.ok(
+      (await label.boundingBox()).width > 1,
+      "Failed is readable without the red cue",
+    );
+  };
+  await visibleFailure(failedSummary);
   await failedSummary.click();
   const failedCall = page.getByRole("button", {
     name: "Read deployment logs Failed",
     exact: true,
   });
+  await visibleFailure(failedCall);
   const failedLine = failedCall.locator(".even-activity-line");
   const errorColor = await failedCall.evaluate((node) => {
     const probe = document.createElement("span");
@@ -278,9 +296,7 @@ export async function checkChatActivity(page, base, theme, axe) {
   await audit();
   await open("workbench-interactionrequest--approval");
   await page.getByRole("button", { name: "Allow", exact: true }).click();
-  await page
-    .getByText("Response submitted; waiting for the agent.", { exact: true })
-    .waitFor();
+  await page.getByText("Waiting for the agent.", { exact: true }).waitFor();
   assert.equal(
     await page.getByText("Request closed", { exact: true }).count(),
     0,
@@ -429,9 +445,7 @@ export async function checkChatActivity(page, base, theme, axe) {
   );
   await audit();
   await page.getByRole("button", { name: "Allow", exact: true }).click();
-  await page
-    .getByText("Response submitted; waiting for the agent.", { exact: true })
-    .waitFor();
+  await page.getByText("Waiting for the agent.", { exact: true }).waitFor();
   await page
     .getByRole("button", { name: "Next checkpoint", exact: true })
     .click();
@@ -674,8 +688,11 @@ async function checkAttachmentConversation(page, open) {
   const chat = await page.locator(".even-playground").boundingBox();
   assert.ok(transcript.height >= 64, "The transcript retains a reading area");
   assert.ok(
-    Math.abs(composer.y - (transcript.y + transcript.height)) < 1,
-    "The transcript edge meets the composer border as the draft grows",
+    Math.abs(
+      (await page.locator(".even-feedback-slot").boundingBox()).y -
+        (transcript.y + transcript.height),
+    ) < 1 && composer.y > transcript.y + transcript.height,
+    "The transcript meets the reserved feedback row above the composer as the draft grows",
   );
   assert.ok(controls.y + controls.height <= chat.y + chat.height);
   assert.equal(

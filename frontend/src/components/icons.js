@@ -1,5 +1,9 @@
 export { LightThemeIcon, DarkThemeIcon } from "./ThemeHelmets";
 export {
+  CircleAlert as IssueIcon,
+  TriangleAlert as WarningIcon,
+  Info as InfoIcon,
+  CircleX as FailureIcon,
   ListTree as TraceIcon,
   Clock as TimelineIcon,
   MessageSquare as ChatIcon,
@@ -23,6 +27,7 @@ export {
   GitFork as DelegationIcon,
   Database as MemoryIcon,
   ShieldQuestion as ApprovalIcon,
+  KeyRound as SignInIcon,
   CircleHelp as UnknownOperationIcon,
   Clipboard as ClipboardIcon,
   ClipboardCheck as ClipboardSuccessIcon,

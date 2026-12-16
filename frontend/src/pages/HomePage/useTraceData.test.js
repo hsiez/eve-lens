@@ -305,6 +305,28 @@ test("invalid queries make no request and 404 details remain local to the inspec
     useTraceDetail(source, "support", "trace"),
   );
   await waitFor(() =>
-    expect(result.current.error).toBe("This trace is no longer available."),
+    expect(result.current.error).toBe("Trace no longer available"),
   );
+});
+
+test("a failed stale-cursor recovery never claims the results were refreshed", async () => {
+  const source = {
+    search: vi
+      .fn()
+      .mockResolvedValueOnce(page("first", "next"))
+      .mockRejectedValueOnce(
+        Object.assign(new Error("Expired"), { status: 409 }),
+      )
+      .mockRejectedValueOnce(new Error("Offline")),
+  };
+  const { result } = renderHook(() =>
+    useTraceData(source, { agentId: "support", query: "" }),
+  );
+  await waitFor(() => expect(result.current.nextCursor).toBe("next"));
+  await act(async () => {
+    await result.current.loadMore();
+  });
+  expect(result.current.notice).toBeUndefined();
+  expect(result.current.error).toBe("Offline");
+  expect(result.current.results[0].trace.traceId).toBe("first");
 });

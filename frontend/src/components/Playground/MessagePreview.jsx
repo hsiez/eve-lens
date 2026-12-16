@@ -76,7 +76,7 @@ export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
           ? "even-attachment-card even-attachment-image-card"
           : "even-attachment-card"
       }
-      aria-label={title}
+      aria-label={showImage ? title : undefined}
       aria-describedby={showImage ? undefined : typeId}
       aria-expanded={open}
       aria-controls={open ? panelId : undefined}
@@ -96,7 +96,11 @@ export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
           </span>
           <span className="even-attachment-card-label">
             <span className="even-attachment-card-title">{title}</span>
-            <span className="even-attachment-card-type" id={typeId}>
+            <span
+              className="even-attachment-card-type"
+              id={typeId}
+              aria-hidden="true"
+            >
               {typeLabel}
             </span>
           </span>

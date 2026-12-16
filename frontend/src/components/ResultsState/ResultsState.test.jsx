@@ -8,9 +8,10 @@ test("distinguishes empty, no matches, stale loading and retryable errors", asyn
   const retry = vi.fn(),
     user = userEvent.setup();
   const { rerender } = render(<ResultsState state="empty" />);
-  expect(screen.getByRole("status")).toHaveTextContent("No recorded traces");
+  expect(screen.getByRole("status")).toHaveTextContent("No traces");
   rerender(<ResultsState state="no-matches" />);
   expect(screen.getByRole("status")).toHaveTextContent("No traces match");
+  expect(screen.getByRole("status")).not.toHaveAttribute("data-severity");
   rerender(
     <ResultsState state="loading">
       <p>Old result</p>
@@ -24,4 +25,14 @@ test("distinguishes empty, no matches, stale loading and retryable errors", asyn
   rerender(<ResultsState state="error" error="Read failed" onRetry={retry} />);
   await user.click(screen.getByRole("button", { name: "Retry" }));
   expect(retry).toHaveBeenCalledOnce();
+});
+
+test("a failed refresh explains stale rows in one polite notice", () => {
+  render(
+    <ResultsState state="error" retainingResults error="Refresh failed." />,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "Refresh failed. Showing previously loaded traces.",
+  );
+  expect(screen.queryByRole("alert")).toBeNull();
 });

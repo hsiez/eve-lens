@@ -507,6 +507,27 @@ test('ascending and descending search order paginate globally with stable ties',
   assert.throws(() => validateSearch({ direction: 'sideways' }), { status: 400 });
 });
 
+test('inline search examples are complete queries that correct the invalid filter', () => {
+  for (const [query, field] of [
+    ['duration:soon', 'duration'],
+    ['duration:', 'duration'],
+    ['tool.status:success', 'tool.status'],
+    ['has:warning', 'has'],
+    ['tool:', 'tool'],
+    ['agent:', 'agent'],
+    ['model:alpha', 'tool'],
+  ]) {
+    const { error } = parseTraceQuery(query);
+    assert.match(error, /\. (Try|Use) \S+$/);
+    const example = error.split(' ').at(-1);
+    const result = parseTraceQuery(example);
+    assert.equal(result.error, undefined);
+    assert.equal(result.tokens[0].field, field);
+  }
+  assert.match(parseTraceQuery('a\0b').error, /Invalid character/);
+  assert.match(parseTraceQuery('a'.repeat(2001)).error, /2,000 characters/);
+});
+
 test('query validation is shared and rejects invalid fields, lengths, and unsafe limits', () => {
   for (const q of [
     'tool:',

@@ -1,6 +1,6 @@
 import React from "react";
 import { test, expect, vi } from "vitest";
-import { render, screen, within, waitFor } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TabHome } from "./TabHome";
 
@@ -111,9 +111,7 @@ test("unavailable choices stay disabled and instances preserve caller styling an
       name: /^New Chat/,
     }),
   ).toBeDisabled();
-  expect(
-    within(regions[0]).getByText("No agents are available for chat."),
-  ).toBeVisible();
+  expect(within(regions[0]).getByText("No agents in workspace.")).toBeVisible();
   expect(first).not.toHaveBeenCalled();
   await user.click(
     within(regions[1]).getByRole("button", { name: /^New Chat/ }),
@@ -126,7 +124,7 @@ test("unavailable choices stay disabled and instances preserve caller styling an
   ).toBe(true);
 });
 
-test("one chat box chooses a workspace root while sessions resume with their own agent", async () => {
+test("multi-agent chat opens without a selection while sessions resume with their own agent", async () => {
   const user = userEvent.setup(),
     choose = vi.fn();
   render(
@@ -148,22 +146,8 @@ test("one chat box chooses a workspace root while sessions resume with their own
   ).toBeNull();
   const trigger = screen.getByRole("button", { name: "New Chat", exact: true });
   await user.click(trigger);
-  const picker = await screen.findByRole("dialog", { name: "Choose an agent" });
-  await user.type(
-    within(picker).getByRole("textbox", { name: "Search agents" }),
-    "research",
-  );
-  expect(
-    within(picker).queryByRole("button", { name: "Root", exact: true }),
-  ).toBeNull();
-  await user.click(
-    within(picker).getByRole("button", { name: "Research", exact: true }),
-  );
-  expect(choose).toHaveBeenLastCalledWith("playground", {
-    agentId: "research",
-  });
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  await waitFor(() => expect(trigger).toHaveFocus());
+  expect(choose).toHaveBeenCalledExactlyOnceWith("playground");
+  expect(screen.queryByRole("dialog")).toBeNull();
   const resume = screen.getByRole("button", {
     name: "Find references Research · Activity unavailable",
   });
@@ -175,49 +159,26 @@ test("one chat box chooses a workspace root while sessions resume with their own
   });
 });
 
-test("the agent picker cancels without opening a chat and a changed inventory ends its previous lifetime", async () => {
-  const user = userEvent.setup(),
-    choose = vi.fn();
-  const agents = [
-    { id: "root", name: "Root agent" },
-    { id: "research", name: "Research" },
-  ];
-  const { rerender } = render(<TabHome agents={agents} onChoose={choose} />);
-  const trigger = screen.getByRole("button", { name: "New Chat", exact: true });
-  await user.click(trigger);
-  await user.type(
-    await screen.findByRole("textbox", { name: "Search agents" }),
-    "missing",
-  );
-  expect(screen.getByRole("status")).toHaveTextContent("No matching agents.");
-  await user.keyboard("{Escape}");
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(choose).not.toHaveBeenCalled();
-  await user.click(trigger);
-  expect(
-    await screen.findByRole("textbox", { name: "Search agents" }),
-  ).toHaveValue("");
-  rerender(<TabHome agents={[agents[1]]} onChoose={choose} />);
-  expect(screen.queryByRole("dialog")).toBeNull();
-  await user.click(
-    screen.getByRole("button", { name: "New Chat", exact: true }),
-  );
-  expect(choose).toHaveBeenCalledWith("playground", { agentId: "research" });
-});
-
 test("session loading and failure stay explicit without extra section controls", () => {
-  const { rerender } = render(<TabHome sessionsLoading />);
+  const { rerender } = render(
+    <TabHome agents={[{ id: "root" }]} sessionsLoading />,
+  );
   expect(screen.getByRole("status")).toHaveTextContent("Loading sessions…");
   expect(
     screen.getByRole("region", { name: "Recent sessions" }),
   ).toHaveAttribute("aria-busy", "true");
   expect(screen.queryByRole("button", { name: "Refresh sessions" })).toBeNull();
   expect(screen.queryByText("Sessions from this server run.")).toBeNull();
-  rerender(<TabHome sessionsError="Could not load sessions" />);
+  rerender(
+    <TabHome
+      agents={[{ id: "root" }]}
+      sessionsError="Could not load sessions"
+    />,
+  );
   expect(screen.getByRole("alert")).toHaveTextContent(
     "Could not load sessions",
   );
-  expect(screen.queryByText("No sessions yet.")).toBeNull();
+  expect(screen.queryByText("No sessions yet")).toBeNull();
 });
 
 test("refreshing recent sessions keeps loaded rows in place without a visible loader", () => {
@@ -234,4 +195,38 @@ test("refreshing recent sessions keeps loaded rows in place without a visible lo
   expect(
     screen.getByRole("region", { name: "Recent sessions" }),
   ).toHaveAttribute("aria-busy", "true");
+});
+
+test("Open chat follows New Chat routing only for an empty history with agents", async () => {
+  const user = userEvent.setup();
+  const choose = vi.fn();
+  const root = { id: "root" };
+  const { rerender } = render(<TabHome agents={[root]} onChoose={choose} />);
+  const action = () => screen.queryByRole("button", { name: "Open chat" });
+  expect(screen.getByText("No sessions yet")).toBeVisible();
+  action().focus();
+  await user.keyboard("{Enter}");
+  expect(choose).toHaveBeenCalledExactlyOnceWith("playground", {
+    agentId: "root",
+  });
+  rerender(<TabHome agents={[root, { id: "second" }]} onChoose={choose} />);
+  await user.click(action());
+  expect(choose).toHaveBeenLastCalledWith("playground");
+  rerender(
+    <TabHome
+      agents={[root]}
+      sessions={[{ agentId: "root", id: "saved" }]}
+      onChoose={choose}
+    />,
+  );
+  expect(action()).toBeNull();
+  rerender(<TabHome agents={[]} onChoose={choose} />);
+  expect(action()).toBeNull();
+  expect(
+    screen.getByRole("button", { name: "New Chat" }),
+  ).toHaveAccessibleDescription("No agents in workspace.");
+  expect(screen.getByRole("link", { name: "Set up an agent" })).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Open traces dashboard" }),
+  ).toBeEnabled();
 });

@@ -1,4 +1,6 @@
 import "../components.css";
+import { actionError } from "../actionError";
+import { Notice } from "../Notice/Notice";
 import React from "react";
 import { useState, useId, useRef, useCallback } from "react";
 import { Button } from "../Button/Button";
@@ -17,9 +19,14 @@ export function MessageComposer({
   onCancel,
   turnActive = false,
   cancelPending = false,
+  cancelError,
   disabled = false,
   pending = false,
-  appearance = "default",
+  failedMessage,
+  deliveryIds,
+  responseError,
+  connectionError,
+  connectionAction,
   tools,
   actions,
   allowAttachments = false,
@@ -39,12 +46,73 @@ export function MessageComposer({
     return () => controller.abort();
   }, []);
   const id = useId();
-  const attachments = allowAttachments && appearance === "chat" ? files : [];
+  const attachments = allowAttachments ? files : [];
+  const [handledFailure, setHandledFailure] = useState();
+  const [pendingUpload, setPendingUpload] = useState(null);
+  const [uploads, setUploads] = useState(() => new Map());
+  if (deliveryIds) {
+    const added = pendingUpload
+      ? deliveryIds.filter((id) => !pendingUpload.before.includes(id))
+      : [];
+    if (
+      added.length ||
+      [...uploads.keys()].some((id) => !deliveryIds.includes(id))
+    ) {
+      const remaining = new Map(
+        [...uploads].filter(([id]) => deliveryIds.includes(id)),
+      );
+      if (added.length) {
+        if (added.length === 1) remaining.set(added[0], pendingUpload.draft);
+        setPendingUpload(null);
+      }
+      setUploads(remaining);
+    }
+  }
+  const [unsent, setUnsent] = useState(null);
+  if (failedMessage && failedMessage.id !== handledFailure && !sending) {
+    setHandledFailure(failedMessage.id);
+    const text =
+      (failedMessage.parts ?? [])
+        .filter((part) => part.type === "text")
+        .map((part) => part.text)
+        .join("\n") ||
+      failedMessage.content ||
+      "";
+    const upload = uploads.get(failedMessage.id);
+    if (upload) {
+      setUploads((current) => {
+        const remaining = new Map(current);
+        remaining.delete(failedMessage.id);
+        return remaining;
+      });
+    }
+    const missingFile = !upload && /(?:^|\n)\[file(?:: .*?)?\]$/.test(text);
+    const original = upload ?? {
+      text: missingFile
+        ? text.replace(/(?:^|\n)\[file(?:: .*?)?\](?=\n|$)/g, "")
+        : text,
+      files: [],
+    };
+    if (!draft && !files.length) {
+      setDraft(original.text);
+      setFiles(original.files);
+    } else if (!error && (draft !== original.text || original.files.length)) {
+      setUnsent(original);
+    }
+    if (!error)
+      setError(
+        missingFile
+          ? "Message not sent. Reattach the files and retry."
+          : "Message not sent. Check your connection and retry.",
+      );
+  }
   function interrupt(event) {
     event.preventDefault();
     onCancel?.();
   }
+  const feedback = connectionError || cancelError || responseError || error;
   const actionProps = {
+    "aria-describedby": feedback ? `${id}-error` : undefined,
     variant: "primary",
     type: turnActive ? "button" : "submit",
     pending: turnActive ? cancelPending : pending || sending,
@@ -72,6 +140,7 @@ export function MessageComposer({
     const submitted = draft;
     const submittedFiles = attachments;
     const signal = lifetime.current.signal;
+    let readingFile = false;
     try {
       const parts = submitted.trim() ? [{ type: "text", text: submitted }] : [];
       if (submittedFiles.length) {
@@ -88,7 +157,9 @@ export function MessageComposer({
         );
         signal.throwIfAborted();
         for (const { file } of submittedFiles) {
+          readingFile = true;
           const data = await file.arrayBuffer();
+          readingFile = false;
           signal.throwIfAborted();
           parts.push({
             type: "file",
@@ -99,7 +170,18 @@ export function MessageComposer({
         }
       }
       const message = submittedFiles.length ? parts : submitted;
-      await onSend(message);
+      const upload = submittedFiles.length
+        ? { text: submitted, files: submittedFiles }
+        : null;
+      if (upload && deliveryIds)
+        setPendingUpload({ before: deliveryIds, draft: upload });
+      const delivery = await onSend(message);
+      if (signal.aborted) return;
+      if (upload && !deliveryIds && delivery?.deliveryId) {
+        setUploads((current) =>
+          new Map(current).set(delivery.deliveryId, upload),
+        );
+      }
       setDraft((current) => (current === submitted ? "" : current));
       setFiles((current) =>
         current.filter(
@@ -107,125 +189,147 @@ export function MessageComposer({
         ),
       );
     } catch (error) {
-      if (!signal.aborted)
-        setError(
-          error instanceof Error ? error.message : "Could not send message.",
-        );
+      if (signal.aborted) return;
+      if (readingFile) setError("The file could not be read. Attach it again.");
+      else if (submittedFiles.length && error?.status === 413)
+        setError("Upload too large. Choose a smaller file.");
+      else if (submittedFiles.length && error?.status === 415)
+        setError("File type unsupported. Remove or replace the file.");
+      else setError(actionError(error, "Message not sent. Try again."));
     } finally {
       busy.current = false;
-      if (!signal.aborted) setSending(false);
+      if (!signal.aborted) {
+        setPendingUpload(null);
+        setSending(false);
+      }
     }
   }
   return (
-    <form
-      ref={attachForm}
-      className="even-composer"
-      data-appearance={appearance}
-      aria-label="Message composer"
-      onSubmit={submit}
-    >
-      <label
-        className={appearance === "chat" ? "even-visually-hidden" : undefined}
-        htmlFor={id}
-      >
-        Message
-      </label>
-      {allowAttachments && appearance === "chat" && (
-        <>
-          <input
-            ref={fileInput}
-            type="file"
-            multiple
-            hidden
-            aria-label="Choose attachments"
-            disabled={disabled || pending || sending || !onSend}
-            onChange={(event) => {
-              const selected = Array.from(
-                event.currentTarget.files ?? [],
-                (file) => ({ id: nextFile.current++, file }),
+    <div className="even-compose-area">
+      <div className="even-feedback-slot">
+        {feedback && (
+          <Notice
+            id={`${id}-error`}
+            variant="inline"
+            urgent
+            action={connectionError && connectionAction}
+          >
+            {feedback}
+          </Notice>
+        )}
+        {unsent && (
+          <Button
+            size="compact"
+            disabled={disabled || pending || sending}
+            onClick={() => {
+              setDraft((current) =>
+                [unsent.text, current].filter(Boolean).join("\n"),
               );
-              setFiles((current) => [...current, ...selected]);
-              event.currentTarget.value = "";
+              setFiles((current) => [...unsent.files, ...current]);
+              setUnsent(null);
             }}
-          />
-          {files.length > 0 && (
-            <AttachmentShelf count={files.length}>
-              {(tooltipsPaused) =>
-                files.map(({ id: fileId, file }) => (
-                  <li key={fileId}>
-                    <div className="even-composer-attachment-content">
-                      <Tooltip disabled={tooltipsPaused}>
-                        <Tooltip.Trigger
-                          render={<span className="even-composer-filename" />}
-                        >
-                          {file.name}
-                        </Tooltip.Trigger>
-                        <Tooltip.Content>{file.name}</Tooltip.Content>
-                      </Tooltip>
-                      <IconButton
-                        label={`Remove ${file.name}`}
-                        tooltip="Remove attachment"
-                        tooltipDisabled={tooltipsPaused}
-                        variant="ghost"
-                        disabled={disabled || pending || sending}
-                        onClick={() => {
-                          setFiles((current) =>
-                            current.filter((entry) => entry.id !== fileId),
-                          );
-                          attachButton.current?.focus();
-                        }}
-                      >
-                        <CloseIcon />
-                      </IconButton>
-                    </div>
-                  </li>
-                ))
-              }
-            </AttachmentShelf>
-          )}
-        </>
-      )}
-      <textarea
-        className="even-input"
-        id={id}
-        rows={appearance === "chat" ? 1 : undefined}
-        placeholder={
-          appearance === "chat"
-            ? "Ask a question or give your agent a task…"
-            : undefined
-        }
-        value={draft}
-        disabled={disabled || !onSend}
-        aria-describedby={`${id}-help`}
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={(event) => {
-          if (
-            appearance === "chat" &&
-            !turnActive &&
-            event.key === "Enter" &&
-            !event.shiftKey &&
-            !event.ctrlKey &&
-            !event.metaKey &&
-            !event.altKey &&
-            !event.nativeEvent.isComposing &&
-            event.nativeEvent.keyCode !== 229
-          ) {
-            event.preventDefault();
-            event.currentTarget.form.requestSubmit();
-          }
-        }}
-      />
-      <p
-        id={`${id}-help`}
-        className={appearance === "chat" ? "even-visually-hidden" : undefined}
+          >
+            Insert unsent message
+          </Button>
+        )}
+      </div>
+      <form
+        ref={attachForm}
+        className="even-composer"
+        aria-label="Message composer"
+        onSubmit={submit}
       >
-        {turnActive
-          ? "Agent turn active. Use Stop to interrupt. Your draft is kept."
-          : appearance === "chat"
-            ? "Enter to send. Shift+Enter for a new line."
-            : "Enter adds a line. Use Send message to submit."}
-      </p>
-      {appearance === "chat" ? (
+        <label className="even-visually-hidden" htmlFor={id}>
+          Message
+        </label>
+        {allowAttachments && (
+          <>
+            <input
+              ref={fileInput}
+              type="file"
+              multiple
+              hidden
+              aria-label="Choose attachments"
+              disabled={disabled || pending || sending || !onSend}
+              onChange={(event) => {
+                const selected = Array.from(
+                  event.currentTarget.files ?? [],
+                  (file) => ({ id: nextFile.current++, file }),
+                );
+                setFiles((current) => [...current, ...selected]);
+                event.currentTarget.value = "";
+              }}
+            />
+            {files.length > 0 && (
+              <AttachmentShelf count={files.length}>
+                {(tooltipsPaused) =>
+                  files.map(({ id: fileId, file }) => (
+                    <li key={fileId}>
+                      <div className="even-composer-attachment-content">
+                        <Tooltip disabled={tooltipsPaused}>
+                          <Tooltip.Trigger
+                            render={<span className="even-composer-filename" />}
+                          >
+                            {file.name}
+                          </Tooltip.Trigger>
+                          <Tooltip.Content>{file.name}</Tooltip.Content>
+                        </Tooltip>
+                        <IconButton
+                          label={`Remove ${file.name}`}
+                          tooltip="Remove attachment"
+                          tooltipDisabled={tooltipsPaused}
+                          variant="ghost"
+                          disabled={disabled || pending || sending}
+                          onClick={() => {
+                            setFiles((current) =>
+                              current.filter((entry) => entry.id !== fileId),
+                            );
+                            attachButton.current?.focus();
+                          }}
+                        >
+                          <CloseIcon />
+                        </IconButton>
+                      </div>
+                    </li>
+                  ))
+                }
+              </AttachmentShelf>
+            )}
+          </>
+        )}
+        <textarea
+          className="even-input"
+          id={id}
+          rows={1}
+          placeholder="Ask a question or give your agent a task…"
+          value={draft}
+          disabled={disabled || !onSend}
+          aria-describedby={
+            feedback && !turnActive ? `${id}-help ${id}-error` : `${id}-help`
+          }
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (
+              !turnActive &&
+              event.key === "Enter" &&
+              !event.shiftKey &&
+              !event.ctrlKey &&
+              !event.metaKey &&
+              !event.altKey &&
+              !event.nativeEvent.isComposing &&
+              event.nativeEvent.keyCode !== 229
+            ) {
+              event.preventDefault();
+              event.currentTarget.form.requestSubmit();
+            }
+          }}
+        />
+        <p id={`${id}-help`} className="even-visually-hidden">
+          {turnActive
+            ? "Agent turn active. Use Stop to interrupt. Your draft is kept."
+            : "Enter to send. Shift+Enter for a new line."}
+        </p>
+
         <div
           className="even-composer-controls"
           role="group"
@@ -260,10 +364,7 @@ export function MessageComposer({
             </IconButton>
           </div>
         </div>
-      ) : (
-        <Button {...actionProps}>{turnActive ? "Stop" : "Send message"}</Button>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </form>
+      </form>
+    </div>
   );
 }

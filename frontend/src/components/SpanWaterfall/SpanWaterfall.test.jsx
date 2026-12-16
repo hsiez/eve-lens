@@ -25,10 +25,9 @@ test("separates expansion, keyboard focus and shared selection", async () => {
   expect(select).not.toHaveBeenCalled();
   await user.keyboard("{Enter}");
   expect(select).toHaveBeenCalledWith("model");
-  expect(screen.getByRole("button", { name: "Model call" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  expect(
+    screen.getByRole("button", { name: /^Model call [0-9]/ }),
+  ).toHaveAttribute("aria-pressed", "true");
   await user.keyboard("{ArrowLeft}");
   expect(root).toHaveFocus();
 });
@@ -46,9 +45,11 @@ test("shows orphaned and cyclic spans and calculates nanosecond timing accuratel
   );
   expect(screen.getAllByRole("treeitem")).toHaveLength(3);
   expect(
-    screen.getByRole("button", { name: "Agent activation" }),
-  ).toHaveAccessibleDescription("Error. Starts at 0 ms. Duration 4.20 s.");
-  const tool = screen.getByRole("button", { name: "Read deployment logs" });
+    screen.getByRole("button", { name: "Agent activation 4.20 s" }),
+  ).toHaveAccessibleDescription("Error. Starts at 0 ms.");
+  const tool = screen.getByRole("button", {
+    name: /^Read deployment logs [0-9]/,
+  });
   const duration = tool.querySelector(".even-span-timeline-duration");
   expect(duration).toBeVisible();
   expect(duration).toHaveTextContent("3.20 s");
@@ -94,7 +95,7 @@ test("keeps one tree tab stop when arrow focus and timeline selection differ", a
   });
   expect(focused).toHaveFocus();
   await user.click(
-    screen.getByRole("button", { name: "Model call", exact: true }),
+    screen.getByRole("button", { name: /^Model call [0-9]/, exact: true }),
   );
   const tabStops = () =>
     screen.getAllByRole("treeitem").filter((item) => item.tabIndex === 0);
@@ -176,10 +177,8 @@ test("plots overlap on a shared scale and keeps untimed spans selectable", async
     "ms",
   );
   const [first, second, partial] = screen.getAllByRole("button");
-  expect(first).toHaveAccessibleName("First");
-  expect(second).toHaveAccessibleDescription(
-    "Starts at 250 ms. Duration 500 ms.",
-  );
+  expect(first).toHaveAccessibleName("First 500 ms");
+  expect(second).toHaveAccessibleDescription("Starts at 250 ms.");
   expect(
     second.querySelector(".even-span-timeline-duration"),
   ).toHaveTextContent("500 ms");
@@ -220,7 +219,7 @@ test("zooms around the pointer, pans the time window, and changes tick units", a
     [...ruler.querySelectorAll(".even-span-timeline-tick")].map(
       (tick) => tick.textContent,
     );
-  const middle = screen.getByRole("button", { name: "Middle" });
+  const middle = screen.getByRole("button", { name: /^Middle [0-9]/ });
   const barStart = () =>
     Number.parseFloat(
       middle
@@ -276,10 +275,15 @@ test("marks bar ends that continue past the visible timeline", async () => {
     </SpanWaterfall>,
   );
   const timeline = screen.getByRole("region", { name: "Span timing" });
-  const trace = screen.getByRole("button", { name: "Trace", exact: true });
-  const early = screen.getByRole("button", { name: "Early operation" });
-  const late = screen.getByRole("button", { name: "Late operation" });
-  const fits = screen.getByRole("button", { name: "Fits the zoomed window" });
+  const trace = screen.getByRole("button", {
+    name: /^Trace [0-9]/,
+    exact: true,
+  });
+  const early = screen.getByRole("button", { name: /^Early operation [0-9]/ });
+  const late = screen.getByRole("button", { name: /^Late operation [0-9]/ });
+  const fits = screen.getByRole("button", {
+    name: /^Fits the zoomed window [0-9]/,
+  });
   const bar = (row) => row.querySelector(".even-span-timeline-bar");
 
   timeline.focus();
@@ -324,8 +328,8 @@ test("brings offscreen operations back into view at the current zoom", async () 
     </SpanWaterfall>,
   );
   const timeline = screen.getByRole("region", { name: "Span timing" });
-  const early = screen.getByRole("button", { name: "Early operation" });
-  const late = screen.getByRole("button", { name: "Late operation" });
+  const early = screen.getByRole("button", { name: /^Early operation [0-9]/ });
+  const late = screen.getByRole("button", { name: /^Late operation [0-9]/ });
   const bar = (row) => row.querySelector(".even-span-timeline-bar");
   const phase = () => timeline.style.getPropertyValue("--timeline-first-tick");
   const tickSpacing = () =>

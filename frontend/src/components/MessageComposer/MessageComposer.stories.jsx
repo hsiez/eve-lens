@@ -10,31 +10,6 @@ export default {
   component: MessageComposer,
 };
 
-export const Default = {
-  render: function Example() {
-    const [, setValue] = useState("");
-    return (
-      <MessageComposer
-        onSend={async (message) => {
-          setValue(message);
-        }}
-      />
-    );
-  },
-};
-
-export const Failure = {
-  render: function Example() {
-    return (
-      <MessageComposer
-        onSend={async () => {
-          throw new Error("Channel unavailable");
-        }}
-      />
-    );
-  },
-};
-
 export const Disabled = {
   render: function Example() {
     return <MessageComposer disabled />;
@@ -66,7 +41,7 @@ export const Chat = {
       </div>
     ),
   ],
-  args: { appearance: "chat", allowAttachments: true, onSend: async () => {} },
+  args: { allowAttachments: true, onSend: async () => {} },
   play: ({ canvasElement }) =>
     userEvent.upload(
       within(canvasElement).getByLabelText("Choose attachments"),
@@ -86,7 +61,6 @@ export const ChatRunning = {
     const [active, setActive] = useState(true);
     return (
       <MessageComposer
-        appearance="chat"
         allowAttachments
         turnActive={active}
         onSend={async () => setActive(true)}
@@ -98,7 +72,6 @@ export const ChatRunning = {
 
 export const ChatStopping = {
   args: {
-    appearance: "chat",
     turnActive: true,
     cancelPending: true,
     onSend: async () => {},
@@ -122,7 +95,6 @@ export const ControlsPreview = {
         preview-only. Send uses a local fixture.
       </p>
       <MessageComposer
-        appearance="chat"
         allowAttachments
         onSend={async () => {}}
         tools={
@@ -161,7 +133,6 @@ export const Attachments = {
           Local fixture: file bytes are prepared but never sent to an agent.
         </p>
         <MessageComposer
-          appearance="chat"
           allowAttachments
           onSend={async (message) =>
             setSent(
@@ -183,12 +154,9 @@ export const Attachments = {
 
 export const AttachmentRejection = {
   args: {
-    appearance: "chat",
     allowAttachments: true,
     onSend: async () => {
-      throw new Error(
-        "Fixture Eve upload policy rejected the attachment. Your draft is kept.",
-      );
+      throw new Error("File rejected. Remove it or choose another.");
     },
   },
 };
@@ -198,12 +166,8 @@ export const AttachmentPreflight = {
     const [sent, setSent] = useState("");
     return (
       <>
-        <p>
-          Local fixture: accepts plain text files up to 1 KiB. Metadata is
-          checked before file bytes are read.
-        </p>
+        <p>Accepts .txt files up to 1 KiB.</p>
         <MessageComposer
-          appearance="chat"
           allowAttachments
           onValidateAttachments={async ({ files }) => {
             if (
@@ -212,7 +176,7 @@ export const AttachmentPreflight = {
               )
             )
               throw new Error(
-                "Fixture policy: choose a plain text file up to 1 KiB.",
+                "Unsupported file. Choose a .txt file up to 1 KiB.",
               );
           }}
           onSend={async (parts) =>

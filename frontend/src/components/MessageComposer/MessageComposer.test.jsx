@@ -30,7 +30,7 @@ test("rejects blank input, submits once, preserves drafts on failure and allows 
   const input = screen.getByRole("textbox", { name: "Message" }),
     button = screen.getByRole("button", { name: "Send message" });
   expect(button).toBeDisabled();
-  await user.type(input, "Inspect logs{Enter}please");
+  await user.type(input, "Inspect logs{Shift>}{Enter}{/Shift}please");
   await user.click(button);
   expect(send).toHaveBeenCalledWith("Inspect logs\nplease");
   expect(button).toBeDisabled();
@@ -47,7 +47,7 @@ test("rejects blank input, submits once, preserves drafts on failure and allows 
 test("chat appearance sends with Enter, keeps Shift+Enter multiline, and ignores composing input", async () => {
   const user = userEvent.setup();
   const send = vi.fn().mockResolvedValue();
-  render(<MessageComposer appearance="chat" onSend={send} />);
+  render(<MessageComposer onSend={send} />);
   const input = screen.getByRole("textbox", { name: "Message" });
   expect(input).toHaveAttribute(
     "placeholder",
@@ -71,7 +71,6 @@ test("chat appearance retains its draft after a rejected keyboard submission", a
   const user = userEvent.setup();
   render(
     <MessageComposer
-      appearance="chat"
       onSend={async () => {
         throw new Error("Offline");
       }}
@@ -89,7 +88,6 @@ test("the same chat button changes from send to interrupt and preserves the draf
   const cancel = vi.fn();
   const view = (turnActive, cancelPending = false) => (
     <MessageComposer
-      appearance="chat"
       onSend={send}
       onCancel={cancel}
       turnActive={turnActive}
@@ -124,7 +122,7 @@ test("the same chat button changes from send to interrupt and preserves the draf
 test("interrupt is available with an empty draft and without a send handler", async () => {
   const user = userEvent.setup();
   const cancel = vi.fn();
-  render(<MessageComposer appearance="chat" turnActive onCancel={cancel} />);
+  render(<MessageComposer turnActive onCancel={cancel} />);
   expect(screen.getByRole("textbox", { name: "Message" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Stop" })).toBeEnabled();
   await user.click(screen.getByRole("button", { name: "Stop" }));
@@ -138,7 +136,6 @@ test("a synchronous stop-to-send swap cannot submit the draft through the same c
     const [active, setActive] = useState(true);
     return (
       <MessageComposer
-        appearance="chat"
         turnActive={active}
         onCancel={() => setActive(false)}
         onSend={send}
@@ -165,7 +162,6 @@ test("supports a controls row without letting tool actions submit or clear the d
   const send = vi.fn().mockResolvedValue();
   render(
     <MessageComposer
-      appearance="chat"
       onSend={send}
       tools={
         <IconButton label="Attach files" onClick={attach}>
@@ -208,7 +204,7 @@ test("prepares local files only on Send and submits native Eve message parts wit
   const user = userEvent.setup();
   const send = vi.fn().mockResolvedValue();
   const file = localFile("report.txt", "Recorded deployment output");
-  render(<MessageComposer appearance="chat" allowAttachments onSend={send} />);
+  render(<MessageComposer allowAttachments onSend={send} />);
   await user.upload(screen.getByLabelText("Choose attachments"), file);
   expect(screen.getByRole("list", { name: "Attachments" })).toHaveTextContent(
     "report.txt",
@@ -239,7 +235,7 @@ test("scrolling dismisses the filename tooltip until the shelf settles and the p
   const user = userEvent.setup();
   render(
     <Tooltip.Provider delay={0}>
-      <MessageComposer appearance="chat" allowAttachments onSend={vi.fn()} />
+      <MessageComposer allowAttachments onSend={vi.fn()} />
     </Tooltip.Provider>,
   );
   await user.upload(screen.getByLabelText("Choose attachments"), [
@@ -278,7 +274,7 @@ test("supports removal, keyboard focus, reselecting the same file and file-only 
   const user = userEvent.setup();
   const send = vi.fn().mockResolvedValue();
   const file = localFile("record.bin", "Binary fixture", "");
-  render(<MessageComposer appearance="chat" allowAttachments onSend={send} />);
+  render(<MessageComposer allowAttachments onSend={send} />);
   const chooser = screen.getByLabelText("Choose attachments");
   await user.upload(chooser, file);
   await user.click(screen.getByRole("button", { name: "Remove record.bin" }));
@@ -310,7 +306,7 @@ test("Eve rejection preserves files and text for retry; a successful send preser
           accept = resolve;
         }),
     );
-  render(<MessageComposer appearance="chat" allowAttachments onSend={send} />);
+  render(<MessageComposer allowAttachments onSend={send} />);
   await user.upload(
     screen.getByLabelText("Choose attachments"),
     localFile("report.txt"),
@@ -337,7 +333,7 @@ test("an unreadable file stays selected and never reaches the send command", asy
   const send = vi.fn();
   const file = localFile("unreadable.txt");
   file.arrayBuffer.mockRejectedValue(new Error("The file could not be read."));
-  render(<MessageComposer appearance="chat" allowAttachments onSend={send} />);
+  render(<MessageComposer allowAttachments onSend={send} />);
   await user.upload(screen.getByLabelText("Choose attachments"), file);
   await user.click(screen.getByRole("button", { name: "Send message" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -362,7 +358,6 @@ test("preflights every file before reading any bytes and preserves the draft on 
   );
   render(
     <MessageComposer
-      appearance="chat"
       allowAttachments
       onSend={send}
       onValidateAttachments={validate}
@@ -412,7 +407,6 @@ test("reads files sequentially after preflight and sends Eve's native parts toge
   const send = vi.fn().mockResolvedValue();
   render(
     <MessageComposer
-      appearance="chat"
       allowAttachments
       onSend={send}
       onValidateAttachments={vi.fn().mockResolvedValue()}
@@ -456,7 +450,6 @@ test("closing the composer cancels preflight and never sends an abandoned file",
   const send = vi.fn();
   const { unmount } = render(
     <MessageComposer
-      appearance="chat"
       allowAttachments
       onSend={send}
       onValidateAttachments={validate}
@@ -473,9 +466,7 @@ test("closing the composer cancels preflight and never sends an abandoned file",
 
 test("scrolling pauses the attachment action hint without losing keyboard focus", async () => {
   const user = userEvent.setup();
-  render(
-    <MessageComposer appearance="chat" allowAttachments onSend={vi.fn()} />,
-  );
+  render(<MessageComposer allowAttachments onSend={vi.fn()} />);
   await user.upload(
     screen.getByLabelText("Choose attachments"),
     localFile("report.txt"),
@@ -492,4 +483,185 @@ test("scrolling pauses the attachment action hint without losing keyboard focus"
   expect(screen.queryByText("Remove attachment")).toBeNull();
   await user.keyboard("{Enter}");
   expect(screen.getByRole("button", { name: "Attach files" })).toHaveFocus();
+});
+
+test.each([
+  [413, "Upload too large. Choose a smaller file."],
+  [415, "File type unsupported. Remove or replace the file."],
+  [503, "Message not sent. Try again."],
+])(
+  "shows a short fix for upload failure %s and keeps the file",
+  async (status, correction) => {
+    const user = userEvent.setup();
+    const failure = Object.assign(
+      new Error("Internal upload diagnostics".repeat(10)),
+      { status },
+    );
+    render(
+      <MessageComposer
+        allowAttachments
+        onSend={vi.fn()}
+        onValidateAttachments={vi.fn().mockRejectedValue(failure)}
+      />,
+    );
+    await user.upload(
+      screen.getByLabelText("Choose attachments"),
+      localFile("report.txt"),
+    );
+    await user.click(screen.getByRole("button", { name: "Send message" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(correction);
+    expect(
+      screen.getByRole("button", { name: "Remove report.txt" }),
+    ).toBeEnabled();
+  },
+);
+
+test("a failed file delivery restores the original file rather than sending its summary as text", async () => {
+  const user = userEvent.setup();
+  const send = vi.fn().mockResolvedValue({ deliveryId: "unsent" });
+  const view = (failedMessage) => (
+    <MessageComposer
+      allowAttachments
+      onSend={send}
+      failedMessage={failedMessage}
+    />
+  );
+  const { rerender } = render(view());
+  await user.upload(
+    screen.getByLabelText("Choose attachments"),
+    localFile("report.txt"),
+  );
+  await user.type(screen.getByRole("textbox"), "Inspect{Enter}");
+  expect(screen.queryByRole("list", { name: "Attachments" })).toBeNull();
+  rerender(
+    view({
+      id: "unsent",
+      parts: [{ type: "text", text: "Inspect\n[file: report.txt]" }],
+    }),
+  );
+  expect(screen.getByRole("textbox")).toHaveValue("Inspect");
+  expect(
+    screen.getByRole("button", { name: "Remove report.txt" }),
+  ).toBeEnabled();
+  await user.click(screen.getByRole("button", { name: "Send message" }));
+  expect(send.mock.calls[1]).toEqual(send.mock.calls[0]);
+});
+
+test("delayed failed delivery with identical filename", async () => {
+  const u = userEvent.setup(),
+    send = vi
+      .fn()
+      .mockResolvedValueOnce({ deliveryId: "first" })
+      .mockResolvedValueOnce({ deliveryId: "second" });
+  const view = (failedMessage) => (
+    <MessageComposer
+      allowAttachments
+      onSend={send}
+      failedMessage={failedMessage}
+    />
+  );
+  const { rerender } = render(view());
+  for (const contents of ["FIRST", "SECOND"]) {
+    await u.upload(
+      screen.getByLabelText("Choose attachments"),
+      localFile("report.txt", contents),
+    );
+    await u.click(screen.getByRole("button", { name: "Send message" }));
+  }
+  rerender(
+    view({
+      id: "first",
+      metadata: { status: "failed", optimistic: true },
+      parts: [{ type: "text", text: "[file: report.txt]" }],
+    }),
+  );
+  await u.click(screen.getByRole("button", { name: "Send message" }));
+  expect(new TextDecoder().decode(send.mock.calls[2][0][0].data)).toEqual(
+    "FIRST",
+  );
+});
+
+test("a delayed optimistic failure restores the original upload even with a different server delivery ID", async () => {
+  const user = userEvent.setup();
+  const send = vi.fn();
+  const view = (deliveryIds, failedMessage) => (
+    <MessageComposer
+      allowAttachments
+      onSend={send}
+      deliveryIds={deliveryIds}
+      failedMessage={failedMessage}
+    />
+  );
+  const { rerender } = render(view([]));
+  const ids = [];
+  for (const contents of ["first", "second"]) {
+    const submission = Promise.withResolvers();
+    send.mockReturnValueOnce(submission.promise);
+    await user.upload(
+      screen.getByLabelText("Choose attachments"),
+      localFile("report.txt", contents),
+    );
+    await user.click(screen.getByRole("button", { name: "Send message" }));
+    ids.push("optimistic:" + contents + ":user");
+    rerender(view([...ids]));
+    await act(async () =>
+      submission.resolve({ deliveryId: "server-" + contents }),
+    );
+  }
+  rerender(
+    view(ids, {
+      id: ids[0],
+      parts: [{ type: "text", text: "[file: report.txt]" }],
+    }),
+  );
+  await user.click(screen.getByRole("button", { name: "Send message" }));
+  expect(send.mock.calls[2]).toEqual(send.mock.calls[0]);
+  expect(new TextDecoder().decode(send.mock.calls[2][0][0].data)).toEqual(
+    "first",
+  );
+});
+
+test("a missing upload ID asks for reattachment without sending a file summary", () => {
+  render(
+    <MessageComposer
+      allowAttachments
+      onSend={vi.fn()}
+      failedMessage={{
+        id: "missing",
+        parts: [{ type: "text", text: "Inspect\n[file: report.txt]" }],
+      }}
+    />,
+  );
+  expect(screen.getByRole("textbox")).toHaveValue("Inspect");
+  expect(screen.getByRole("alert")).toHaveTextContent("Reattach");
+  expect(
+    screen.queryByRole("button", { name: "Remove report.txt" }),
+  ).toBeNull();
+});
+
+test("simultaneous optimistic IDs cannot claim an ambiguous upload", async () => {
+  const user = userEvent.setup();
+  const submission = Promise.withResolvers();
+  const view = (deliveryIds, failedMessage) => (
+    <MessageComposer
+      allowAttachments
+      onSend={() => submission.promise}
+      deliveryIds={deliveryIds}
+      failedMessage={failedMessage}
+    />
+  );
+  const { rerender } = render(view([]));
+  await user.upload(
+    screen.getByLabelText("Choose attachments"),
+    localFile("report.txt", "private"),
+  );
+  await user.click(screen.getByRole("button", { name: "Send message" }));
+  const ids = ["other", "mine"];
+  rerender(view(ids));
+  await act(async () => submission.resolve({ deliveryId: "server" }));
+  rerender(view(ids, { id: "other", content: "[file: report.txt]" }));
+  expect(screen.getByRole("alert")).toHaveTextContent("Reattach");
+  expect(
+    screen.queryByRole("button", { name: "Remove report.txt" }),
+  ).toBeNull();
 });

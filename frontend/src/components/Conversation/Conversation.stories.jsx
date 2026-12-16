@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Conversation } from "./Conversation";
-import { ViewExecutionAction } from "../ViewExecutionAction/ViewExecutionAction";
 import { Button } from "../Button/Button";
 import { Disclosure } from "../Disclosure/Disclosure";
 import { Activity } from "../Activity/Activity";
@@ -108,17 +107,17 @@ export const LateExecutionLinks = {
             role: "agent",
             content: `Fixture message ${index + 1}`,
             executionAction:
-              index === 14 ? (
-                <ViewExecutionAction
-                  pending={!ready}
-                  traces={
-                    ready
-                      ? ["one", "two", "three"].map((traceId) => ({ traceId }))
-                      : []
-                  }
-                  hrefForTrace={(id) => `#fixture-${id}`}
-                />
-              ) : undefined,
+              index === 14
+                ? ready && (
+                    <nav aria-label="Associated executions">
+                      {["one", "two", "three"].map((id, index) => (
+                        <a key={id} href={`#fixture-${id}`}>
+                          View execution {index + 1}
+                        </a>
+                      ))}
+                    </nav>
+                  )
+                : undefined,
           }))}
         />
       </div>

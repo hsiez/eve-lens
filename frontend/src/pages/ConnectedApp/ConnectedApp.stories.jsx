@@ -5,7 +5,9 @@ const loading = () => ({ inventory: () => new Promise(() => {}) });
 export const Loading = {
   render: () => <ConnectedApp clientFactory={loading} />,
 };
-const clientFactory = () => ({ inventory: async () => ({ agents: [] }) });
+const clientFactory = () => ({
+  inventory: async () => ({ agents: [], projectPath: "/workspace/my-project" }),
+});
 export const EmptyWorkspace = {
   render: () => <ConnectedApp clientFactory={clientFactory} />,
 };

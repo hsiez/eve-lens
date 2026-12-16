@@ -507,9 +507,6 @@
   --even-border-interaction: var(
     --even-palette-blue-6
   ); /** Emphasized edge during pointer hover or drag, independent of keyboard focus. */
-  --even-border-invalid: var(
-    --even-palette-red-9
-  ); /** Invalid input boundary, independent of error message text. */
   --even-hierarchy-guide: var(
     --even-palette-neutral-6
   ); /** Meaningful hierarchy connectors and indentation guides. Maintain at least 3:1 contrast on supported page, secondary, control, hover, active and selection surfaces; do not reduce opacity. */
@@ -544,6 +541,9 @@
   --even-status-error-compact-surface: var(
     --even-palette-red-3
   ); /** Stronger tint for compact status labels, following Geist’s small-element background guidance. */
+  --even-status-error-notice-surface: var(
+    --even-palette-red-2
+  ); /** Borderless feedback paired with matching status text and icons. */
   --even-status-warning-surface: var(
     --even-palette-amber-1
   ); /** Subtle background for notices and larger status regions. */
@@ -552,6 +552,9 @@
   --even-status-warning-compact-surface: var(
     --even-palette-amber-3
   ); /** Stronger tint for compact status labels, following Geist’s small-element background guidance. */
+  --even-status-warning-notice-surface: var(
+    --even-palette-amber-2
+  ); /** Borderless feedback paired with matching status text and icons. */
   --even-status-success-surface: var(
     --even-palette-green-1
   ); /** Subtle background for notices and larger status regions. */
@@ -568,6 +571,9 @@
   --even-status-info-compact-surface: var(
     --even-palette-blue-3
   ); /** Stronger tint for compact status labels, following Geist’s small-element background guidance. */
+  --even-status-info-notice-surface: var(
+    --even-palette-blue-2
+  ); /** Borderless feedback paired with matching status text and icons. */
   --even-outgoing-message-surface: var(
     --even-palette-purple-7
   ); /** Solid fill for the user's message in the marketing diagram. */
@@ -819,6 +825,9 @@
   ); /** Soft decorative text glow around an active status label; the base text remains opaque. */
   --even-space-gap-tight: var(--even-dimension-4);
   --even-space-gap-related: var(--even-dimension-8);
+  --even-space-gap-grid: var(
+    --even-dimension-12
+  ); /** Pitch between points in decorative background grids. */
   --even-space-gap-group: var(--even-dimension-16);
   --even-space-gap-section: var(--even-dimension-24);
   --even-space-gap-major: var(
@@ -883,6 +892,9 @@
   --even-label-foreground: var(
     --even-text-secondary
   ); /** Readable secondary text on the translucent label composite. Selected labels use selection.foreground. */
+  --even-border-invalid: var(
+    --even-status-error-border
+  ); /** Invalid input boundary, independent of error message text. */
   --even-selection-neutral-track: var(
     --even-surface-active
   ); /** Backing surface for unselected options in a neutral grouped control. */
@@ -1409,9 +1421,6 @@
   --even-border-interaction: var(
     --even-palette-blue-6
   ); /** Emphasized edge during pointer hover or drag, independent of keyboard focus. */
-  --even-border-invalid: var(
-    --even-palette-red-9
-  ); /** Invalid input boundary, independent of error message text. */
   --even-hierarchy-guide: var(
     --even-palette-neutral-6
   ); /** Meaningful hierarchy connectors and indentation guides. Maintain at least 3:1 contrast on supported page, secondary, control, hover, active and selection surfaces; do not reduce opacity. */
@@ -1446,6 +1455,9 @@
   --even-status-error-compact-surface: var(
     --even-palette-red-3
   ); /** Stronger tint for compact status labels, following Geist’s small-element background guidance. */
+  --even-status-error-notice-surface: var(
+    --even-palette-red-1
+  ); /** Borderless feedback paired with matching status text and icons. */
   --even-status-warning-surface: var(
     --even-palette-amber-1
   ); /** Subtle background for notices and larger status regions. */
@@ -1454,6 +1466,9 @@
   --even-status-warning-compact-surface: var(
     --even-palette-amber-3
   ); /** Stronger tint for compact status labels, following Geist’s small-element background guidance. */
+  --even-status-warning-notice-surface: var(
+    --even-palette-amber-1
+  ); /** Borderless feedback paired with matching status text and icons. */
   --even-status-success-surface: var(
     --even-palette-green-1
   ); /** Subtle background for notices and larger status regions. */
@@ -1470,6 +1485,9 @@
   --even-status-info-compact-surface: var(
     --even-palette-blue-3
   ); /** Stronger tint for compact status labels, following Geist’s small-element background guidance. */
+  --even-status-info-notice-surface: var(
+    --even-palette-blue-1
+  ); /** Borderless feedback paired with matching status text and icons. */
   --even-outgoing-message-surface: var(
     --even-palette-purple-7
   ); /** Solid fill for the user's message in the marketing diagram. */
@@ -1712,6 +1730,9 @@
   ); /** Soft decorative text glow around an active status label; the base text remains opaque. */
   --even-space-gap-tight: var(--even-dimension-4);
   --even-space-gap-related: var(--even-dimension-8);
+  --even-space-gap-grid: var(
+    --even-dimension-12
+  ); /** Pitch between points in decorative background grids. */
   --even-space-gap-group: var(--even-dimension-16);
   --even-space-gap-section: var(--even-dimension-24);
   --even-space-gap-major: var(
@@ -1774,6 +1795,9 @@
   --even-label-foreground: var(
     --even-text-secondary
   ); /** Readable secondary text on the translucent label composite. Selected labels use selection.foreground. */
+  --even-border-invalid: var(
+    --even-status-error-border
+  ); /** Invalid input boundary, independent of error message text. */
   --even-selection-neutral-track: var(
     --even-surface-control
   ); /** Backing surface for unselected options in a neutral grouped control. */

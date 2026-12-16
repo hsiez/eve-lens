@@ -12,6 +12,7 @@ import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { TraceBreadcrumbs } from "../TraceBreadcrumbs/TraceBreadcrumbs";
 import { TracePath } from "../TracePath/TracePath";
 import { TraceRawPanel } from "../TraceRawPanel/TraceRawPanel";
+import { TraceEmptyState } from "../TraceEmptyState/TraceEmptyState";
 import { Notice } from "../Notice/Notice";
 import { LoadingState } from "../LoadingState/LoadingState";
 import { Button } from "../Button/Button";
@@ -121,6 +122,10 @@ function Controller({
   loading = false,
   error,
   onRetry,
+  errorAction,
+  emptyAction,
+  header,
+  unavailable = false,
   children,
   className,
   style,
@@ -247,8 +252,6 @@ function Controller({
     navigate,
     items,
     loading,
-    error,
-    onRetry,
     scrollPositions,
     focusRequested,
     pathId,
@@ -289,19 +292,55 @@ function Controller({
           ...style,
         }}
       >
-        {children ?? (
+        {!error && header}
+        {error ? (
+          <Failure
+            unavailable={unavailable}
+            action={
+              errorAction ??
+              (!unavailable && onRetry && (
+                <Button onClick={onRetry}>Retry</Button>
+              ))
+            }
+          >
+            {error}
+          </Failure>
+        ) : !loading && trace?.spans?.length === 0 ? (
+          <TraceEmptyState action={emptyAction}>
+            No spans recorded
+          </TraceEmptyState>
+        ) : !loading &&
+          scopedSpans.length === 1 &&
+          scopedSpans[0].spanId === scopeId &&
+          isActivation(scopedSpans[0]) ? (
+          <section className="even-single-execution">
+            {!header && (
+              <div className="even-trace-execution-header">
+                <Breadcrumbs />
+              </div>
+            )}
+            <TraceRawPanel
+              span={scopedSpans[0]}
+              tokenUsage={usage.get(scopeId)}
+            />
+          </section>
+        ) : (
           <>
-            {withTimeline ? <ViewSwitch /> : <Breadcrumbs />}
-            <Path breadcrumbs={withTimeline && <Breadcrumbs />} />
-            <PaneResize />
-            <Raw />
+            {children ?? (
+              <>
+                {withTimeline ? <ViewSwitch /> : <Breadcrumbs />}
+                <Path breadcrumbs={withTimeline && <Breadcrumbs />} />
+                <PaneResize />
+                <Raw />
+              </>
+            )}
+            <span className="even-visually-hidden" role="status">
+              {loading
+                ? "Loading trace details…"
+                : `Viewing ${items.at(-1)?.label} execution`}
+            </span>
           </>
         )}
-        <span className="even-visually-hidden" role="status">
-          {loading
-            ? "Loading trace details…"
-            : `Viewing ${items.at(-1)?.label} execution`}
-        </span>
       </ScopeMotion>
     </Context.Provider>
   );
@@ -405,8 +444,6 @@ function Path({ breadcrumbs, ...props }) {
     updateView,
     navigate,
     loading,
-    error,
-    onRetry,
     scrollPositions,
     focusRequested,
     pathId,
@@ -421,7 +458,7 @@ function Path({ breadcrumbs, ...props }) {
   const attach = useCallback(
     (node) => {
       if (!node) return;
-      if (loading || error || !hasSpans) {
+      if (loading || !hasSpans) {
         restored.current = null;
         return;
       }
@@ -444,7 +481,6 @@ function Path({ breadcrumbs, ...props }) {
       focusRequested,
       view.selected,
       loading,
-      error,
       hasSpans,
     ],
   );
@@ -455,11 +491,7 @@ function Path({ breadcrumbs, ...props }) {
     else updateView({ selected: id });
   }
 
-  const content = error ? (
-    <Notice urgent action={onRetry && <Button onClick={onRetry}>Retry</Button>}>
-      {error}
-    </Notice>
-  ) : loading ? (
+  const content = loading ? (
     <LoadingState appearance="rows" />
   ) : timeline ? (
     <SpanWaterfall
@@ -502,12 +534,7 @@ function Path({ breadcrumbs, ...props }) {
     className: "even-trace-viewer-path",
     ref: attach,
     onScroll(event) {
-      if (
-        !loading &&
-        !error &&
-        hasSpans &&
-        event.target === event.currentTarget
-      )
+      if (!loading && hasSpans && event.target === event.currentTarget)
         scrollPositions.current.set(scrollKey, {
           top: event.currentTarget.scrollTop,
           left: event.currentTarget.scrollLeft,
@@ -516,7 +543,7 @@ function Path({ breadcrumbs, ...props }) {
   };
   return (
     <div {...surface}>
-      {breadcrumbs && (!timeline || loading || error) && (
+      {breadcrumbs && (!timeline || loading) && (
         <div className="even-trace-execution-header">{breadcrumbs}</div>
       )}
       {content}
@@ -529,8 +556,6 @@ function Raw(props) {
     selected,
     tokenUsage,
     loading,
-    error,
-    onRetry,
     scopeId,
     scrollPositions,
     inspectorClosed,
@@ -567,14 +592,24 @@ function Raw(props) {
         tokenUsage={tokenUsage}
         loading={loading}
         announceLoading={false}
-        error={error}
-        onRetry={onRetry}
         onClose={closeInspector}
       />
     </div>
   );
 }
+function Failure({ unavailable, action, children }) {
+  return unavailable ? (
+    <TraceEmptyState urgent action={action}>
+      {children}
+    </TraceEmptyState>
+  ) : (
+    <Notice variant="blocked" urgent action={action}>
+      {children}
+    </Notice>
+  );
+}
 export const TraceViewer = Object.assign(Root, {
+  Failure,
   Breadcrumbs,
   ViewSwitch,
   Path,

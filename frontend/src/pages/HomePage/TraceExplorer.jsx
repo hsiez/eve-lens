@@ -60,6 +60,7 @@ export function TraceExplorer({
   active,
   preloadOnly = false,
   tabId,
+  onOpenChat,
   onOpenTrace,
 }) {
   const [localQuery, setLocalQuery] = useState(initialQuery);
@@ -77,6 +78,7 @@ export function TraceExplorer({
   const [previewLocation, setPreviewLocation] = useState();
   const [drawerWidth, setDrawerWidth] = useState();
   const [outlineWidth, setOutlineWidth] = useState();
+  const pageErrorId = useId();
   const drawerId = useId();
   const previewDrawer = useCallback(
     (value, { element, reason }) => {
@@ -116,6 +118,10 @@ export function TraceExplorer({
     : traces;
   const normalizedQuery = query.trim();
   const parsed = parseTraceQuery(query);
+  const uncaptured =
+    normalizedQuery && !parsed.error
+      ? scope.filter((trace) => trace.contentCaptured === false).length
+      : 0;
   const searchResults = dataSource
     ? remote.results
     : searchTraces(scope, parsed);
@@ -167,6 +173,15 @@ export function TraceExplorer({
     focusOnClose.current = operationRef.current;
     setSelection(undefined);
   }
+  function refreshResults() {
+    closeDrawer();
+    onRefresh();
+  }
+  const refreshAction = detail.unavailable && onRefresh && (
+    <Button variant="ghost" size="compact" onClick={refreshResults}>
+      Refresh
+    </Button>
+  );
   const spanId =
     requestedSpanId ??
     selected?.spans?.find((span) => !span.parentSpanId)?.spanId;
@@ -207,19 +222,18 @@ export function TraceExplorer({
       <span>
         <Button
           variant="ghost"
-          className="even-home-search-text-action"
-          aria-label="Try a different search"
+          className="even-message-action"
           onClick={() => {
             searchInput.current?.focus();
             setSearchPopup("browse");
           }}
         >
-          Try
+          Try a different search
         </Button>{" "}
-        a different search or{" "}
+        or{" "}
         <Button
           variant="ghost"
-          className="even-home-search-text-action"
+          className="even-message-action"
           aria-label="Clear filters"
           onClick={() => {
             searchInput.current?.focus();
@@ -227,9 +241,8 @@ export function TraceExplorer({
             setSearchPopup("closed");
           }}
         >
-          clear
-        </Button>{" "}
-        the filters.
+          clear filters
+        </Button>
       </span>
     </>
   ) : undefined;
@@ -319,55 +332,56 @@ export function TraceExplorer({
                         filtered.length > 0)
                     }
                   />
-                  {normalizedQuery &&
-                    scope.some((trace) => trace.contentCaptured === false) && (
-                      <p className="even-home-capture-note">
-                        {
-                          scope.filter(
-                            (trace) => trace.contentCaptured === false,
-                          ).length
-                        }{" "}
-                        {scope.filter(
-                          (trace) => trace.contentCaptured === false,
-                        ).length === 1
-                          ? "trace has"
-                          : "traces have"}{" "}
-                        no captured content. Metadata is still searchable.
-                      </p>
-                    )}
-                  {parsed.error && (
-                    <p className="even-home-capture-note">
-                      Finish or correct the query to see results.
-                    </p>
-                  )}
                 </div>
               </div>
               <section
                 className="even-home-results"
                 aria-label="Trace explorer"
               >
-                <p className="even-home-results-status" role="status">
-                  {searching ? (
-                    "Searching traces…"
-                  ) : (
-                    <>
-                      {filtered.length}{" "}
-                      {filtered.length === 1 ? "trace" : "traces"}
-                      {dataSource && ` loaded of ${remote.total}`}
-                      {" · "}
-                      {activeAgent?.name ?? activeAgent?.id ?? "All agents"}
-                    </>
-                  )}
-                </p>
+                {!parsed.error && !error && (
+                  <p className="even-home-results-status" role="status">
+                    {searching ? (
+                      "Searching traces…"
+                    ) : (
+                      <>
+                        {filtered.length}{" "}
+                        {filtered.length === 1 ? "trace" : "traces"}
+                        {dataSource && ` loaded of ${remote.total}`}
+                        {" · "}
+                        {activeAgent?.name ?? activeAgent?.id ?? "All agents"}
+                      </>
+                    )}
+                  </p>
+                )}
+                {state === "ready" && uncaptured > 0 && (
+                  <Notice.Banner
+                    key={JSON.stringify([query, uncaptured])}
+                    role="note"
+                    variant="warning"
+                  >
+                    {uncaptured}{" "}
+                    {uncaptured === 1 ? "trace has" : "traces have"} no captured
+                    content. Metadata is still searchable.
+                  </Notice.Banner>
+                )}
                 {dataSource && remote.coverage?.complete === false && (
-                  <Notice>
-                    Search coverage is incomplete.{" "}
-                    {remote.coverage.skippedTraces} traces skipped;{" "}
-                    {remote.coverage.unreadableSegments} segments unreadable.
-                  </Notice>
+                  <Notice.Banner
+                    key={JSON.stringify([
+                      query,
+                      remote.coverage.skippedTraces,
+                      remote.coverage.unreadableSegments,
+                    ])}
+                    variant="warning"
+                  >
+                    Search results may be incomplete. Skipped traces:{" "}
+                    {remote.coverage.skippedTraces}. Unreadable segments:{" "}
+                    {remote.coverage.unreadableSegments}.
+                  </Notice.Banner>
                 )}
                 {dataSource && remote.notice && (
-                  <Notice>{remote.notice}</Notice>
+                  <Notice.Banner key={remote.notice}>
+                    {remote.notice}
+                  </Notice.Banner>
                 )}
                 <ResultsState
                   state={
@@ -376,12 +390,11 @@ export function TraceExplorer({
                       : state
                   }
                   error={error}
+                  onOpenChat={onOpenChat}
                   onRetry={onRefresh}
-                  retainingResults={filtered.length > 0}
+                  retainingResults={!!dataSource && filtered.length > 0}
                 />
-                {dataSource && error && filtered.length > 0 && (
-                  <Notice>Showing previously loaded traces.</Notice>
-                )}
+
                 {!parsed.error &&
                   (!error || dataSource) &&
                   (filtered.length > 0 || emptyMessage) && (
@@ -446,17 +459,34 @@ export function TraceExplorer({
                       }}
                     />
                   )}
-                {dataSource && remote.nextCursor && (
+                {dataSource && remote.nextCursor && !error && (
                   <footer className="even-home-results-pagination">
-                    <Button
-                      size="compact"
-                      pending={remote.loading}
-                      onClick={remote.loadMore}
-                    >
-                      {remote.loadingMore
-                        ? "Loading more traces…"
-                        : "Load more"}
-                    </Button>
+                    {remote.pageError ? (
+                      <Notice
+                        variant="inline"
+                        action={
+                          <Button
+                            aria-describedby={pageErrorId}
+                            pending={remote.loading}
+                            onClick={remote.loadMore}
+                          >
+                            Retry
+                          </Button>
+                        }
+                      >
+                        <span id={pageErrorId}>{remote.pageError}</span>
+                      </Notice>
+                    ) : (
+                      <Button
+                        size="compact"
+                        pending={remote.loading}
+                        onClick={remote.loadMore}
+                      >
+                        {remote.loadingMore
+                          ? "Loading more traces…"
+                          : "Load more"}
+                      </Button>
+                    )}
                   </footer>
                 )}
               </section>
@@ -475,6 +505,17 @@ export function TraceExplorer({
             >
               {onOpenTrace ? (
                 <InspectorPanel.Body className="even-home-trace-drawer-body">
+                  {detail.unavailable && (
+                    <IconButton
+                      className="even-home-missing-close"
+                      label="Close drawer"
+                      size="compact"
+                      variant="ghost"
+                      onClick={closeDrawer}
+                    >
+                      <CloseIcon aria-hidden="true" />
+                    </IconButton>
+                  )}
                   {selected && (
                     <TraceViewer
                       key={selected.traceId}
@@ -490,54 +531,68 @@ export function TraceExplorer({
                       onLocationChange={setPreviewLocation}
                       loading={detail.loading}
                       error={detail.error}
-                      onRetry={detail.refresh}
+                      unavailable={detail.unavailable}
+                      errorAction={
+                        refreshAction || (
+                          <>
+                            <Button onClick={detail.refresh}>Retry</Button>
+                            <Button variant="ghost" onClick={closeDrawer}>
+                              Close drawer
+                            </Button>
+                          </>
+                        )
+                      }
+                      header={
+                        <header className="even-home-trace-drawer-header">
+                          <TraceViewer.Breadcrumbs />
+                          <Toolbar.Root
+                            className="even-home-trace-drawer-actions"
+                            aria-label="Trace panel actions"
+                          >
+                            <Toolbar.Button
+                              disabled={detail.loading}
+                              render={
+                                <IconButton
+                                  label="Open in tab"
+                                  tooltip="Open tab"
+                                  variant="ghost"
+                                  size="compact"
+                                  pending={detail.loading}
+                                />
+                              }
+                              onClick={() =>
+                                onOpenTrace(
+                                  selectedSummary,
+                                  previewLocation ?? {
+                                    spanId: requestedSpanId,
+                                  },
+                                  dataSource ? detail.trace : selected,
+                                )
+                              }
+                            >
+                              <ExpandTraceIcon
+                                className="even-home-trace-expand-icon"
+                                aria-hidden="true"
+                                focusable="false"
+                              />
+                            </Toolbar.Button>
+                            <Toolbar.Button
+                              render={
+                                <IconButton
+                                  label="Close trace inspector"
+                                  tooltip="Close drawer"
+                                  variant="ghost"
+                                  size="compact"
+                                />
+                              }
+                              onClick={closeDrawer}
+                            >
+                              <CloseIcon aria-hidden="true" focusable="false" />
+                            </Toolbar.Button>
+                          </Toolbar.Root>
+                        </header>
+                      }
                     >
-                      <header className="even-home-trace-drawer-header">
-                        <TraceViewer.Breadcrumbs />
-                        <Toolbar.Root
-                          className="even-home-trace-drawer-actions"
-                          aria-label="Trace panel actions"
-                        >
-                          <Toolbar.Button
-                            disabled={detail.loading}
-                            render={
-                              <IconButton
-                                label="Open in tab"
-                                tooltip="Open tab"
-                                variant="ghost"
-                                size="compact"
-                                pending={detail.loading}
-                              />
-                            }
-                            onClick={() =>
-                              onOpenTrace(
-                                selectedSummary,
-                                previewLocation ?? { spanId: requestedSpanId },
-                                dataSource ? detail.trace : selected,
-                              )
-                            }
-                          >
-                            <ExpandTraceIcon
-                              className="even-home-trace-expand-icon"
-                              aria-hidden="true"
-                              focusable="false"
-                            />
-                          </Toolbar.Button>
-                          <Toolbar.Button
-                            render={
-                              <IconButton
-                                label="Close trace inspector"
-                                tooltip="Close drawer"
-                                variant="ghost"
-                                size="compact"
-                              />
-                            }
-                            onClick={closeDrawer}
-                          >
-                            <CloseIcon aria-hidden="true" focusable="false" />
-                          </Toolbar.Button>
-                        </Toolbar.Root>
-                      </header>
                       <TraceViewer.Path />
                       <TraceViewer.ResizeHandle />
                       <TraceViewer.Raw />
@@ -563,104 +618,117 @@ export function TraceExplorer({
                           />
                         )}
                         {detail.error && (
-                          <Notice
-                            urgent
+                          <TraceViewer.Failure
+                            unavailable={detail.unavailable}
                             action={
-                              <Button onClick={detail.refresh}>
-                                Retry trace details
-                              </Button>
+                              detail.unavailable ? (
+                                refreshAction
+                              ) : (
+                                <Button onClick={detail.refresh}>
+                                  Retry trace details
+                                </Button>
+                              )
                             }
                           >
                             {detail.error}
-                          </Notice>
+                          </TraceViewer.Failure>
                         )}
-                        <SpanWaterfall
-                          key={selected.traceId}
-                          spans={selected.spans ?? []}
-                          selectedSpanId={spanId}
-                          onSelectSpan={setSpanId}
-                          expandedSpanIds={expandedSpanIds}
-                          onExpandedChange={setExpandedSpanIds}
-                        >
-                          <Tabs value={detailTab} onValueChange={setDetailTab}>
-                            <Tabs.List label="Execution detail views">
-                              <Tabs.Trigger value="spans">Spans</Tabs.Trigger>
-                              <Tabs.Trigger value="timing">Timing</Tabs.Trigger>
-                              <Tabs.Trigger value="summary">
-                                Summary
-                              </Tabs.Trigger>
-                            </Tabs.List>
-                            <Tabs.Panel value="spans">
-                              {(selected.spans ?? []).length ? (
-                                <SpanWaterfall.Tree />
-                              ) : !detail.loading && !detail.error ? (
-                                <p>No spans were captured.</p>
-                              ) : null}
-                              {(
-                                matchesByTrace.get(selected.traceId) ?? []
-                              ).some((match) => match.spanId) && (
-                                <section
-                                  className="even-home-match-evidence"
-                                  aria-label="Search match evidence"
-                                >
-                                  <h3>Why this trace matched</h3>
-                                  <ul>
-                                    {matchesByTrace
-                                      .get(selected.traceId)
-                                      .filter((match) => match.spanId)
-                                      .map((match, index) => (
-                                        <li
-                                          key={`${match.spanId}-${match.field}-${index}`}
-                                        >
-                                          <Button
-                                            size="compact"
-                                            variant="ghost"
-                                            aria-pressed={
-                                              spanId === match.spanId
-                                            }
-                                            onClick={() => {
-                                              setSpanId(match.spanId);
-                                              setExpandedSpanIds((previous) => [
-                                                ...new Set([
-                                                  ...(previous ??
-                                                    expandedSpanIds),
-                                                  ...expandedAncestors(
-                                                    selected.spans ?? [],
-                                                    match.spanId,
-                                                  ),
-                                                ]),
-                                              ]);
-                                            }}
+                        {!detail.error && (
+                          <SpanWaterfall
+                            key={selected.traceId}
+                            spans={selected.spans ?? []}
+                            selectedSpanId={spanId}
+                            onSelectSpan={setSpanId}
+                            expandedSpanIds={expandedSpanIds}
+                            onExpandedChange={setExpandedSpanIds}
+                          >
+                            <Tabs
+                              value={detailTab}
+                              onValueChange={setDetailTab}
+                            >
+                              <Tabs.List label="Execution detail views">
+                                <Tabs.Trigger value="spans">Spans</Tabs.Trigger>
+                                <Tabs.Trigger value="timing">
+                                  Timing
+                                </Tabs.Trigger>
+                                <Tabs.Trigger value="summary">
+                                  Summary
+                                </Tabs.Trigger>
+                              </Tabs.List>
+                              <Tabs.Panel value="spans">
+                                {(selected.spans ?? []).length ? (
+                                  <SpanWaterfall.Tree />
+                                ) : !detail.loading && !detail.error ? (
+                                  <p>No spans were captured.</p>
+                                ) : null}
+                                {(
+                                  matchesByTrace.get(selected.traceId) ?? []
+                                ).some((match) => match.spanId) && (
+                                  <section
+                                    className="even-home-match-evidence"
+                                    aria-label="Search match evidence"
+                                  >
+                                    <h3>Why this trace matched</h3>
+                                    <ul>
+                                      {matchesByTrace
+                                        .get(selected.traceId)
+                                        .filter((match) => match.spanId)
+                                        .map((match, index) => (
+                                          <li
+                                            key={`${match.spanId}-${match.field}-${index}`}
                                           >
-                                            {match.field} ·{" "}
-                                            {match.operation ??
-                                              "Recorded error"}
-                                          </Button>
-                                          <p>
-                                            <SearchExcerpt match={match} />
-                                          </p>
-                                          {match.source && (
-                                            <small>{match.source}</small>
-                                          )}
-                                        </li>
-                                      ))}
-                                  </ul>
-                                </section>
-                              )}
-                              <SpanDetails
-                                span={selected.spans?.find(
-                                  (span) => span.spanId === spanId,
+                                            <Button
+                                              size="compact"
+                                              variant="ghost"
+                                              aria-pressed={
+                                                spanId === match.spanId
+                                              }
+                                              onClick={() => {
+                                                setSpanId(match.spanId);
+                                                setExpandedSpanIds(
+                                                  (previous) => [
+                                                    ...new Set([
+                                                      ...(previous ??
+                                                        expandedSpanIds),
+                                                      ...expandedAncestors(
+                                                        selected.spans ?? [],
+                                                        match.spanId,
+                                                      ),
+                                                    ]),
+                                                  ],
+                                                );
+                                              }}
+                                            >
+                                              {match.field} ·{" "}
+                                              {match.operation ??
+                                                "Recorded error"}
+                                            </Button>
+                                            <p>
+                                              <SearchExcerpt match={match} />
+                                            </p>
+                                            {match.source && (
+                                              <small>{match.source}</small>
+                                            )}
+                                          </li>
+                                        ))}
+                                    </ul>
+                                  </section>
                                 )}
-                              />
-                            </Tabs.Panel>
-                            <Tabs.Panel value="timing">
-                              <SpanWaterfall.Timeline />
-                            </Tabs.Panel>
-                            <Tabs.Panel value="summary">
-                              <TraceSummary trace={selected} />
-                            </Tabs.Panel>
-                          </Tabs>
-                        </SpanWaterfall>
+                                <SpanDetails
+                                  span={selected.spans?.find(
+                                    (span) => span.spanId === spanId,
+                                  )}
+                                />
+                              </Tabs.Panel>
+                              <Tabs.Panel value="timing">
+                                <SpanWaterfall.Timeline />
+                              </Tabs.Panel>
+                              <Tabs.Panel value="summary">
+                                <TraceSummary trace={selected} />
+                              </Tabs.Panel>
+                            </Tabs>
+                          </SpanWaterfall>
+                        )}
                       </>
                     )}
                   </InspectorPanel.Body>

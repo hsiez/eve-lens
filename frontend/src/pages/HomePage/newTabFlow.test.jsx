@@ -1,6 +1,6 @@
 import React from "react";
 import { expect, test, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HomePage } from "./HomePage";
 
@@ -25,7 +25,7 @@ const dataSource = () => ({
   }),
 });
 
-test("choosing a workspace root preserves the launcher identity and opens the selected agent", async () => {
+test("multi-agent New Chat opens directly in the launcher tab with no agent selected", async () => {
   const user = userEvent.setup(),
     source = dataSource();
   render(<HomePage agents={agents} dataSource={source} />);
@@ -37,13 +37,9 @@ test("choosing a workspace root preserves the launcher identity and opens the se
   await user.click(
     screen.getByRole("button", { name: "New Chat", exact: true }),
   );
-  const picker = await screen.findByRole("dialog", { name: "Choose an agent" });
-  await user.click(
-    within(picker).getByRole("button", { name: "Research", exact: true }),
-  );
   expect(
     await screen.findByRole("region", { name: "Selected chat" }),
-  ).toHaveTextContent("research");
+  ).toHaveTextContent(/^$/);
   const chat = screen.getByRole("tab", { name: "Playground 1", exact: true });
   expect(chat.id).toBe(id);
   expect(chat).toHaveFocus();
@@ -103,4 +99,24 @@ test("reopening the launcher supersedes an unfinished catalog request and unmoun
   expect(second.aborted).toBe(false);
   unmount();
   expect(second.aborted).toBe(true);
+});
+
+test("an empty dashboard opens a fresh chat and keeps the dashboard available", async () => {
+  const user = userEvent.setup();
+  render(<HomePage agents={agents} dataSource={dataSource()} />);
+  await user.click(await screen.findByRole("button", { name: "Open chat" }));
+  expect(
+    await screen.findByRole("region", { name: "Selected chat" }),
+  ).toHaveTextContent(/^$/);
+  expect(
+    screen.getByRole("tab", { name: "Playground 1", exact: true }),
+  ).toHaveFocus();
+  await user.click(screen.getByRole("tab", { name: "Traces", exact: true }));
+  expect(await screen.findByText("No traces yet.")).toBeVisible();
+});
+
+test("an empty dashboard without agents omits the chat action", () => {
+  render(<HomePage agents={[]} traces={[]} />);
+  expect(screen.getByText("No traces yet.")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Open chat" })).toBeNull();
 });

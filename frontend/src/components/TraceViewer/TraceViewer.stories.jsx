@@ -100,3 +100,16 @@ export const Error = {
     </Frame>
   ),
 };
+
+export const ActivationOnly = {
+  render: () => (
+    <Frame>
+      <TraceViewer
+        trace={{
+          ...viewerTrace,
+          spans: viewerTrace.spans.filter((span) => span.spanId === "support"),
+        }}
+      />
+    </Frame>
+  ),
+};

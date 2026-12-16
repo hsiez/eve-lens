@@ -60,14 +60,16 @@ function SpanPayload({ span, usage, contentRef, onClose }) {
               )}
             </div>
           </div>
-          <CopyButton
-            iconOnly
-            variant="secondary"
-            size="small"
-            value={serializeValue(span)}
-            label="Copy raw span JSON"
-            tooltip="Copy span"
-          />
+          <div className="even-trace-raw-copy">
+            <CopyButton
+              iconOnly
+              variant="secondary"
+              size="small"
+              value={serializeValue(span)}
+              label="Copy raw span JSON"
+              tooltip="Copy span"
+            />
+          </div>
           {onClose && (
             <IconButton
               label="Close span inspector"
@@ -108,6 +110,7 @@ export function TraceRawPanel({
     >
       {error ? (
         <Notice
+          variant="blocked"
           urgent
           action={onRetry && <Button onClick={onRetry}>Retry</Button>}
         >

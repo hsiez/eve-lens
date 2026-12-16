@@ -1,3 +1,4 @@
+import { spanFailed } from "../../traces/spanStatus";
 import "../components.css";
 import React, {
   createContext,
@@ -11,11 +12,12 @@ import React, {
 import { useControllable } from "../state";
 import { formatDuration } from "../Duration/Duration";
 import { Button } from "../Button/Button";
+import { FailureIcon } from "../icons";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { ResizeHandle } from "../ResizeHandle/ResizeHandle";
 import { previewPaneSize } from "../ResizeHandle/paneSizing";
 import { classes } from "../presentation";
-import { measureTextRanges, segmentGraphemes } from "../textMeasurement";
+import { segmentGraphemes } from "../textMeasurement";
 const nanosecondsPerMillisecond = 1e6;
 const Context = createContext(null);
 function useWaterfall() {
@@ -97,6 +99,7 @@ function Tree({
   getDescription,
   renderLabel,
   renderToggle,
+  showFailureIcon = true,
   onActivateSpan,
   ...props
 }) {
@@ -140,13 +143,18 @@ function Tree({
             role="treeitem"
             id={`${id}-${key}`}
             data-span-id={span.spanId}
+            data-error={spanFailed(span) || undefined}
             tabIndex={active === span.spanId ? 0 : -1}
             onFocus={(event) => {
               if (event.target === event.currentTarget)
                 setFocusedSpanId(span.spanId);
             }}
             aria-labelledby={`${id}-${key}-label`}
-            aria-description={getDescription?.(span)}
+            aria-description={
+              [getDescription?.(span), spanFailed(span) && "Error."]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
             aria-selected={selected === span.spanId}
             aria-expanded={children.length ? isExpanded : undefined}
             aria-owns={
@@ -190,6 +198,9 @@ function Tree({
                     expanded: isExpanded,
                   })
                 : getLabel(span)}
+              {showFailureIcon && spanFailed(span) && (
+                <FailureIcon className="even-failure-icon" aria-hidden="true" />
+              )}
             </span>
           </div>
           {children.length > 0 && isExpanded && (
@@ -477,66 +488,13 @@ function measureTimelineSplit(handle) {
 }
 
 function TimelineLabel({ label, stepDepth, Icon, EndIcon }) {
-  const [layout, setLayout] = useState();
-  const attach = useCallback(
-    (node) => {
-      if (!node) return;
-      const source = node.lastElementChild;
-      const textBounds = measureTextRanges(source);
-      if (!textBounds) return;
-      let offsets;
-
-      const widthOf = (start, end) => textBounds(start, end)?.width ?? 0;
-
-      function measure() {
-        const width = node.getBoundingClientRect().width;
-        if (!width) return;
-        if (widthOf(0, label.length) <= width) {
-          setLayout(undefined);
-          return;
-        }
-
-        if (!offsets) {
-          const graphemes = segmentGraphemes?.(label);
-          const segments = graphemes
-            ? Array.from(graphemes, ({ segment }) => segment)
-            : Array.from(label);
-          offsets = [0];
-          for (const segment of segments)
-            offsets.push(offsets.at(-1) + segment.length);
-        }
-        const count = offsets.length - 1;
-        const available = width - widthOf(label.length, label.length + 1);
-        let kept = 0;
-        let upper = Math.max(0, count - 1);
-        while (kept < upper) {
-          const middle = Math.ceil((kept + upper) / 2);
-          const left = offsets[Math.ceil(middle / 2)];
-          const right = offsets[count - Math.floor(middle / 2)];
-          if (widthOf(0, left) + widthOf(right, label.length) <= available)
-            kept = middle;
-          else upper = middle - 1;
-        }
-        const prefix = label.slice(0, offsets[Math.ceil(kept / 2)]);
-        const suffix = label.slice(offsets[count - Math.floor(kept / 2)]);
-        const shortened = `${prefix}…${suffix}`;
-        setLayout((previous) =>
-          previous?.label === label && previous.shortened === shortened
-            ? previous
-            : { label, shortened },
-        );
-      }
-
-      measure();
-      if (typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver(measure);
-      observer.observe(node);
-      observer.observe(source);
-      return () => observer.disconnect();
-    },
-    [label],
-  );
-
+  const split = useMemo(() => {
+    const segments = segmentGraphemes?.(label);
+    const parts = segments
+      ? Array.from(segments, ({ segment }) => segment)
+      : Array.from(label);
+    return parts.slice(0, Math.ceil(parts.length / 2)).join("").length;
+  }, [label]);
   return (
     <span
       className="even-span-timeline-label"
@@ -544,14 +502,9 @@ function TimelineLabel({ label, stepDepth, Icon, EndIcon }) {
       aria-hidden="true"
     >
       {Icon && <Icon focusable="false" />}
-      <span className="even-span-timeline-label-text" ref={attach} dir="auto">
-        <span className="even-span-timeline-label-visible">
-          {layout?.label === label ? layout.shortened : label}
-        </span>
-        <span className="even-span-timeline-label-source">
-          {label}
-          <span>…</span>
-        </span>
+      <span className="even-span-timeline-label-visible" dir="auto">
+        <span>{label.slice(0, split)}</span>
+        <span>{label.slice(split)}</span>
       </span>
       {EndIcon && (
         <EndIcon className="even-trace-open-icon" focusable="false" />
@@ -786,9 +739,9 @@ function Timeline({
             const label = String(getLabel(span) ?? "");
             const [durationValue, durationUnit] =
               durationLabels[index].split(" ");
-            const failed = span.statusCode === 2;
+            const failed = spanFailed(span);
             const timingText = timing
-              ? `Starts at ${formatDuration(timing.offsetMs)}. Duration ${formatDuration(timing.durationMs)}.`
+              ? `Starts at ${formatDuration(timing.offsetMs)}.`
               : "Timing unavailable.";
             const description = [
               failed && "Error.",
@@ -811,10 +764,12 @@ function Timeline({
                   className="even-span-timeline-row"
                   data-span-id={span.spanId}
                   data-error={failed || undefined}
-                  aria-label={label}
+                  aria-label={
+                    timing ? `${label} ${durationLabels[index]}` : label
+                  }
                   aria-description={description}
                   aria-pressed={selected === span.spanId}
-                  tooltip={`${label}. ${description}`}
+                  tooltip={`${label}. ${description}${timing ? ` Duration ${durationLabels[index]}.` : ""}`}
                   onClick={() => {
                     revealTiming(timing);
                     select(span.spanId);
@@ -827,11 +782,17 @@ function Timeline({
                       stepDepth={stepDepth}
                       Icon={getIcon?.(span)}
                       EndIcon={getEndIcon?.(span)}
-                    />
+                    />{" "}
                     <span
                       className="even-span-timeline-duration"
                       aria-hidden="true"
                     >
+                      {failed && (
+                        <FailureIcon
+                          className="even-failure-icon"
+                          aria-hidden="true"
+                        />
+                      )}
                       {durationValue}
                       {durationUnit && (
                         <>

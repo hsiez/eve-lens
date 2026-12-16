@@ -185,11 +185,10 @@ async function checkTitleEmphasis(page, theme) {
           operationIcon: getComputedStyle(
             row.querySelector(".even-trace-path-name > svg"),
           ).color,
-          icon: getComputedStyle(
-            row.querySelector(".even-trace-path-node .even-trace-path-marker"),
-          ).borderTopColor,
+          icon: getComputedStyle(row.querySelector(".even-trace-path-node > *"))
+            .borderTopColor,
           markerFill: getComputedStyle(
-            row.querySelector(".even-trace-path-marker"),
+            row.querySelector(".even-trace-path-node > *"),
           ).backgroundColor,
         };
         probe.style.color = `var(--even-${iconRole})`;
@@ -198,7 +197,9 @@ async function checkTitleEmphasis(page, theme) {
           row.getAttribute("aria-selected") === "true"
             ? "var(--even-selection-indicator)"
             : "var(--even-text-muted)";
-        result.expectedOperationIcon = getComputedStyle(probe).color;
+        result.expectedOperationIcon = row.hasAttribute("data-error")
+          ? result.expected
+          : getComputedStyle(probe).color;
         result.iconBackground = getComputedStyle(
           row.querySelector(".even-trace-path-node"),
         ).backgroundColor;
@@ -241,6 +242,16 @@ async function checkTitleEmphasis(page, theme) {
       ) >= 3,
       `${theme}: marker meets 3:1 on its backing`,
     );
+    if (role === "status-error-text") {
+      assert.equal(await row.locator(".even-trace-path-node svg").count(), 1);
+      assert.equal(
+        await row.evaluate(
+          (node) => getComputedStyle(node, "::before").backgroundColor,
+        ),
+        sample.background,
+      );
+      return sample;
+    }
     assert.ok(
       new Color(sample.markerFill).deltaE(
         new Color(
@@ -284,9 +295,9 @@ async function checkTitleEmphasis(page, theme) {
   );
   await check(
     logs,
-    "selection-compact-foreground",
-    "selection-compact-background",
-    "selection-indicator",
+    "status-error-text",
+    "status-error-hover-surface",
+    "status-error-text",
   );
   await page.keyboard.press("Enter");
   await check(
@@ -326,24 +337,20 @@ async function checkContinuousRail(page, base, theme) {
     .locator(".even-trace-path-node")
     .evaluateAll((nodes) =>
       nodes.map((node) => {
-        const icon = node.querySelector(".even-trace-path-marker"),
+        const icon = node.querySelector(".even-trace-path-marker, svg"),
           style = getComputedStyle(node);
         const row = node.closest('[role="treeitem"]');
         return {
           stroke: getComputedStyle(icon).borderTopColor,
           bg: style.backgroundColor,
           iconCount: [
-            ...row.querySelectorAll(".even-trace-path-marker"),
+            ...row.querySelectorAll(".even-trace-path-node > *"),
           ].filter((icon) => getComputedStyle(icon).display !== "none").length,
         };
       }),
     );
   for (const station of stations) {
-    assert.equal(
-      station.iconCount,
-      1,
-      "One neutral marker anchors each object row",
-    );
+    assert.equal(station.iconCount, 1, "One marker anchors each object row");
     assert.ok(
       Color.contrastWCAG21(new Color(station.stroke), new Color(station.bg)) >=
         3,
@@ -969,7 +976,7 @@ async function checkTimelineRendering(page, base, theme) {
   await timeline.click();
   const timing = page.getByRole("region", { name: "Span timing" });
   const timelineStep = await timing
-    .getByRole("button", { name: "Step 0", exact: true })
+    .getByRole("button", { name: /^Step 0 [0-9]/ })
     .boundingBox();
   assert.ok(
     Math.abs(treeStep.y - timelineStep.y) <= 1,
@@ -1000,8 +1007,7 @@ async function checkTimelineRendering(page, base, theme) {
 
   await divider.press("End");
   const shortSpan = page.getByRole("button", {
-    name: "inspect_1",
-    exact: true,
+    name: /^inspect_1 [0-9]/,
   });
   const sample = await shortSpan.evaluate((row) => {
     const bar = row.querySelector(".even-span-timeline-bar");
@@ -1046,7 +1052,7 @@ async function checkTimelineRendering(page, base, theme) {
 
   await page.setViewportSize({ width: 390, height: 800 });
   await divider.press("Home");
-  const subagent = page.getByRole("button", { name: "Research", exact: true });
+  const subagent = page.getByRole("button", { name: /^Research [0-9]/ });
   await subagent.locator(".even-trace-open-icon").waitFor();
   const label = subagent.locator(".even-span-timeline-label-visible");
   assert.match(
@@ -1212,10 +1218,18 @@ export async function checkTraceViewer(page, base, theme, axe) {
     };
   });
   await copy.click();
-  await page
+  const copyFailure = page
     .getByRole("status")
-    .filter({ hasText: "Copy failed. Try again." })
-    .waitFor();
+    .filter({ hasText: "Copy failed. Try again." });
+  await copyFailure.waitFor();
+  const failureBounds = await copyFailure.boundingBox();
+  const buttonBounds = await copy.boundingBox();
+  assert.ok(
+    failureBounds.x + failureBounds.width <= buttonBounds.x &&
+      failureBounds.y < buttonBounds.y + buttonBounds.height &&
+      buttonBounds.y < failureBounds.y + failureBounds.height,
+    "Copy failure sits immediately left of the copy control",
+  );
   await page.evaluate(() => {
     navigator.clipboard.writeText = async (value) => {
       window.copiedSpan = value;
@@ -1338,10 +1352,8 @@ export async function checkTraceViewer(page, base, theme, axe) {
   const metrics = page.getByRole("group", { name: "Selected span metrics" });
   assert.ok((await metrics.textContent()).includes("1.50 s"));
   assert.ok((await metrics.textContent()).includes("170 tokens"));
-  const metricBox = await metrics.boundingBox();
-  const jsonToolsBox = await page
-    .locator(".even-trace-raw-format")
-    .boundingBox();
+  const metricBox = await page.locator(".even-trace-raw-heading").boundingBox();
+  const jsonToolsBox = await page.locator(".even-trace-raw-copy").boundingBox();
   const preBox = await page
     .getByRole("region", { name: "raw span JSON content", exact: true })
     .boundingBox();
@@ -1350,7 +1362,7 @@ export async function checkTraceViewer(page, base, theme, axe) {
     .evaluate((node) => parseFloat(getComputedStyle(node).paddingLeft));
   assert.ok(
     Math.abs(metricBox.x - preBox.x - codeInset) < 1,
-    "Metrics align to the code inset",
+    "JSON heading and metrics align to the code inset",
   );
   assert.ok(
     metricBox.x + metricBox.width <= jsonToolsBox.x,

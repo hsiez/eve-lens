@@ -34,6 +34,23 @@ test("both themes provide eight opaque scales, gray-alpha, separate canvases, an
         expect(() => new Color(resolveColor(theme, name, gamut))).not.toThrow();
   }
 });
+test("borderless notices use medium light fills and subtle dark fills", () => {
+  for (const [status, family] of [
+    ["info", "blue"],
+    ["warning", "amber"],
+    ["error", "red"],
+  ]) {
+    for (const gamut of ["srgb", "p3"]) {
+      for (const theme of themes) {
+        expect(
+          resolveColor(theme, `status.${status}.notice-surface`, gamut),
+        ).toEqual(
+          resolveColor(theme, `${family}.${theme === "light" ? 2 : 1}`, gamut),
+        );
+      }
+    }
+  }
+});
 for (const theme of themes)
   for (const gamut of ["srgb", "p3"]) {
     test(`${theme} ${gamut}: intended text, selection, action, focus and control-boundary pairings meet contrast targets`, () => {

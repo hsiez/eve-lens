@@ -73,7 +73,3 @@ export const agents = [
   { id: "support", name: "Support" },
   { id: "research", name: "Research" },
 ];
-export const sessions = [
-  { id: "session-1", title: "Deployment investigation" },
-  { id: "session-2", title: "Follow-up" },
-];

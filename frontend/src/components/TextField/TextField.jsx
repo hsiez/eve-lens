@@ -1,9 +1,11 @@
+import { Notice } from "../Notice/Notice";
 import React from "react";
 import { Field } from "@base-ui/react/field";
 import { Input } from "@base-ui/react/input";
 import { classes } from "../presentation";
 
-export function TextField({ label, description, error, className, ...props }) {
+export function TextField(fieldProps) {
+  const { label, description, error, className, ...props } = fieldProps;
   return (
     <Field.Root
       className="even-field"
@@ -17,10 +19,14 @@ export function TextField({ label, description, error, className, ...props }) {
           {description}
         </Field.Description>
       )}
-      {error && (
-        <Field.Error className="even-field-error" match>
-          {error}
-        </Field.Error>
+      {"error" in fieldProps && (
+        <div className="even-feedback-slot">
+          {error && (
+            <Field.Error match render={<Notice variant="inline" />}>
+              {error}
+            </Field.Error>
+          )}
+        </div>
       )}
     </Field.Root>
   );

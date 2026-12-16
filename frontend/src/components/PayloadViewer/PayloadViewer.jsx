@@ -11,6 +11,7 @@ export const PayloadViewer = memo(function PayloadViewer({
   collapsibleJson = false,
   toolbar,
   showCopyButton = true,
+  copyKind,
   contentRef,
 }) {
   const { raw, text, json } = useMemo(() => {
@@ -58,7 +59,21 @@ export const PayloadViewer = memo(function PayloadViewer({
           )}
         </pre>
       )}
-      {showCopyButton && <CopyButton value={raw} label={`Copy ${label}`} />}
+      {showCopyButton &&
+        (copyKind ? (
+          <div className="even-trace-raw-copy">
+            <CopyButton
+              iconOnly
+              size="small"
+              variant="secondary"
+              value={raw}
+              label={`Copy ${label}`}
+              tooltip={`Copy ${copyKind}`}
+            />
+          </div>
+        ) : (
+          <CopyButton value={raw} label={`Copy ${label}`} />
+        ))}
     </section>
   );
 });

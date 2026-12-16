@@ -2,7 +2,6 @@ import React, { useId } from "react";
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { OverlayPortal } from "../overlayTheme";
 import { classes } from "../presentation";
-import { Tooltip } from "../Tooltip/Tooltip";
 
 export function Select({
   label,
@@ -12,12 +11,27 @@ export function Select({
   className,
   style,
   hideLabel = false,
+  placeholder,
+  groupLabel,
   indicator = "▾",
   alignItemWithTrigger = true,
   ...props
 }) {
   const generatedId = useId();
   const id = suppliedId ?? generatedId;
+  const items = options.map((option) => (
+    <BaseSelect.Item
+      className="even-menu-item"
+      key={option.value}
+      value={option.value}
+      disabled={option.disabled}
+    >
+      <BaseSelect.ItemText className="even-select-option-label">
+        {option.label}
+      </BaseSelect.ItemText>
+      <BaseSelect.ItemIndicator aria-hidden="true">✓</BaseSelect.ItemIndicator>
+    </BaseSelect.Item>
+  ));
   return (
     <div className="even-field">
       <label
@@ -38,7 +52,10 @@ export function Select({
           className={classes("even-button even-select-trigger", className)}
           style={style}
         >
-          <BaseSelect.Value className="even-select-value" />
+          <BaseSelect.Value
+            className="even-select-value"
+            placeholder={placeholder}
+          />
           <BaseSelect.Icon className="even-select-indicator" aria-hidden="true">
             {indicator}
           </BaseSelect.Icon>
@@ -50,28 +67,16 @@ export function Select({
           >
             <BaseSelect.Popup className="even-popup even-select-popup">
               <BaseSelect.List>
-                {options.map((option) => (
-                  <BaseSelect.Item
-                    className="even-menu-item"
-                    key={option.value}
-                    value={option.value}
-                    disabled={option.disabled}
-                  >
-                    <Tooltip>
-                      <Tooltip.Trigger
-                        render={
-                          <BaseSelect.ItemText className="even-select-option-label" />
-                        }
-                      >
-                        {option.label}
-                      </Tooltip.Trigger>
-                      <Tooltip.Content>{option.label}</Tooltip.Content>
-                    </Tooltip>
-                    <BaseSelect.ItemIndicator aria-hidden="true">
-                      ✓
-                    </BaseSelect.ItemIndicator>
-                  </BaseSelect.Item>
-                ))}
+                {groupLabel ? (
+                  <BaseSelect.Group>
+                    <BaseSelect.GroupLabel className="even-menu-label">
+                      {groupLabel}
+                    </BaseSelect.GroupLabel>
+                    {items}
+                  </BaseSelect.Group>
+                ) : (
+                  items
+                )}
               </BaseSelect.List>
             </BaseSelect.Popup>
           </BaseSelect.Positioner>

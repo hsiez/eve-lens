@@ -243,16 +243,27 @@ export const contrastPairs = [
     minimum: 4.5,
     purpose: "Hovered solid action label",
   },
+  ...["info", "warning", "error"].flatMap((status) =>
+    ["surface.page", "surface.secondary", "surface.control"].map(
+      (background) => ({
+        foreground: `status.${status}.text`,
+        background,
+        minimum: 4.5,
+        purpose: `Inline ${status} feedback`,
+      }),
+    ),
+  ),
   ...["error", "warning", "success", "info"].flatMap((status) =>
     [
       "surface",
       "compact-surface",
+      ...(status === "success" ? [] : ["notice-surface"]),
       ...(status === "error" ? ["hover-surface"] : []),
     ].map((surface) => ({
       foreground: `status.${status}.text`,
       background: `status.${status}.${surface}`,
       minimum: 4.5,
-      purpose: `${status} ${surface === "surface" ? "notice" : "compact status"} text`,
+      purpose: `${status} ${surface} text`,
     })),
   ),
 ];

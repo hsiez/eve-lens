@@ -3,6 +3,7 @@ import React, { useId, useRef } from "react";
 import { Timestamp } from "../Timestamp/Timestamp";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { Duration } from "../Duration/Duration";
+import { FailureIcon } from "../icons";
 import { TraceStatus } from "../TraceStatus/TraceStatus";
 import { Button } from "../Button/Button";
 import { traceTimeline } from "./timeline";
@@ -159,17 +160,15 @@ export function TraceTable({
                 </tr>
               );
             const { trace, stripe } = row;
+            const hasErrors =
+              Number.isFinite(trace.errorSpanCount) && trace.errorSpanCount > 0;
             return (
               <tr
                 key={`trace-${trace.traceId}`}
                 data-row-kind="trace"
                 data-stripe={stripe}
                 data-selected={selectedTraceId === trace.traceId || undefined}
-                data-has-errors={
-                  (Number.isFinite(trace.errorSpanCount) &&
-                    trace.errorSpanCount > 0) ||
-                  undefined
-                }
+                data-has-errors={hasErrors || undefined}
                 onClick={(event) => {
                   if (!event.currentTarget.contains(event.target)) return;
                   if (!event.target.closest("button, a, input, [role=button]"))
@@ -207,7 +206,17 @@ export function TraceTable({
                     aria-pressed={selectedTraceId === trace.traceId}
                     onClick={() => onSelectTrace?.(trace.traceId)}
                   >
-                    <CellOverflow>{trace.label ?? trace.traceId}</CellOverflow>
+                    <span className="even-trace-operation-label">
+                      <CellOverflow>
+                        {trace.label ?? trace.traceId}
+                      </CellOverflow>
+                      {hasErrors && (
+                        <FailureIcon
+                          className="even-failure-icon"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
                     {renderOperationDetail && (
                       <span
                         className="even-trace-operation-detail"
