@@ -18,9 +18,12 @@ export function ReaderSite({
       {intro}
       <section
         className="reader-demo-section"
-        aria-label="Interactive demo with sample data"
+        aria-labelledby="reader-demo-heading"
         data-even-theme={theme}
       >
+        <h2 id="reader-demo-heading" className="even-visually-hidden">
+          Interactive demo with sample data
+        </h2>
         <OverlayTheme value={theme}>
           <Suspense fallback={null}>
             <DemoExperience theme={theme} onThemeChange={setTheme} />

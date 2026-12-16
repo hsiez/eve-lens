@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import axe from "axe-core";
 import { chromium } from "playwright";
 
 const browser = await chromium.launch();
@@ -22,6 +23,11 @@ try {
     await button("New tab").click();
     const launcher = demo.locator(".even-tab-home:visible");
     await launcher.waitFor();
+    await page.addScriptTag({ content: axe.source });
+    const issues = await launcher.evaluate(async (node) =>
+      (await window.axe.run(node)).violations.map(({ id }) => id),
+    );
+    assert.deepEqual(issues, []);
     assert.ok(
       await tab("+ New Tab").evaluate(
         (node) => node === document.activeElement,
