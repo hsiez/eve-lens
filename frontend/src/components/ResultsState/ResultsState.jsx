@@ -7,6 +7,7 @@ export function ResultsState({
   state = "ready",
   error,
   onRetry,
+  onOpenChat,
   retainingResults,
   children,
 }) {
@@ -35,7 +36,19 @@ export function ResultsState({
       </Notice>
     );
   if (state === "empty")
-    return <TraceEmptyState>No recorded traces yet.</TraceEmptyState>;
+    return (
+      <TraceEmptyState
+        action={onOpenChat && <Button onClick={onOpenChat}>Open chat</Button>}
+      >
+        <span>No recorded traces yet.</span>
+        {onOpenChat && (
+          <>
+            <br />
+            Send a message to run your agent and record a trace.
+          </>
+        )}
+      </TraceEmptyState>
+    );
   if (state === "no-matches")
     return <p role="status">No traces match these filters.</p>;
   return children;

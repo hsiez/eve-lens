@@ -61,6 +61,7 @@ export function TraceExplorer({
   active,
   preloadOnly = false,
   tabId,
+  onOpenChat,
   onOpenTrace,
 }) {
   const [localQuery, setLocalQuery] = useState(initialQuery);
@@ -377,6 +378,7 @@ export function TraceExplorer({
                       : state
                   }
                   error={error}
+                  onOpenChat={onOpenChat}
                   onRetry={onRefresh}
                   retainingResults={!!dataSource && filtered.length > 0}
                 />

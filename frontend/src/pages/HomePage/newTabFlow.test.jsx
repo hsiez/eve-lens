@@ -100,3 +100,23 @@ test("reopening the launcher supersedes an unfinished catalog request and unmoun
   unmount();
   expect(second.aborted).toBe(true);
 });
+
+test("an empty dashboard opens a fresh chat and keeps the dashboard available", async () => {
+  const user = userEvent.setup();
+  render(<HomePage agents={agents} dataSource={dataSource()} />);
+  await user.click(await screen.findByRole("button", { name: "Open chat" }));
+  expect(
+    await screen.findByRole("region", { name: "Selected chat" }),
+  ).toHaveTextContent(/^$/);
+  expect(
+    screen.getByRole("tab", { name: "Playground 1", exact: true }),
+  ).toHaveFocus();
+  await user.click(screen.getByRole("tab", { name: "Traces", exact: true }));
+  expect(await screen.findByText("No recorded traces yet.")).toBeVisible();
+});
+
+test("an empty dashboard without agents omits the chat action", () => {
+  render(<HomePage agents={[]} traces={[]} />);
+  expect(screen.getByText("No recorded traces yet.")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Open chat" })).toBeNull();
+});

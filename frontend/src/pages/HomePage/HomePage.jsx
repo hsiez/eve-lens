@@ -258,6 +258,11 @@ export function HomePage({
                       : (tab.traceAgentId ?? initialTraceAgentId)
                   }
                   tabId={tab.id}
+                  onOpenChat={
+                    agents.length && !workspaceLoading
+                      ? () => openTab("playground")
+                      : undefined
+                  }
                   onOpenTrace={
                     tracePresentation === "tab" ? openTrace : undefined
                   }
