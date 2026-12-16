@@ -18,7 +18,7 @@
   "frontend/src/components/TraceEmptyState/TraceEmptyState.jsx#TraceEmptyState.useEffect": {
     "count": 1,
     "system": "Decorative trace canvas, message and viewport geometry, theme, reduced motion and pointer input",
-    "cleanup": "Abort input and media listeners, disconnect both observers and cancel the pending animation frame on unmount or Strict Mode replay."
+    "cleanup": "Abort input, visibility and media listeners, disconnect resize, intersection and theme observers and cancel the pending animation frame on unmount or Strict Mode replay."
   },
   "frontend/src/components/TracePath/TraceRail.jsx#TraceRail.useLayoutEffect": {
     "count": 1,

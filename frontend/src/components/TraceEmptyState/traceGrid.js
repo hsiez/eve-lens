@@ -4,17 +4,33 @@ export function mountGrid(canvas, message) {
   const context = canvas.getContext("2d");
   if (!context) return;
   const stage = canvas.parentElement;
-  const shapes = new Map();
+  const shapes = new Map(),
+    active = new Set(),
+    palette = [];
+  let inView = true,
+    paused = document.hidden,
+    branchScale = 1;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let columns, rows, raf, trail, left, top, dpr, pitch, ink, dot;
+  function visibilityChanged() {
+    const hidden = document.hidden || !inView;
+    if (hidden === paused) return;
+    paused = hidden;
+    if (paused) {
+      cancelAnimationFrame(raf);
+      raf = null;
+      leave();
+    } else if (trail) wake();
+  }
   function wake() {
-    if (!raf) raf = requestAnimationFrame(frame);
+    if (!paused && !raf) raf = requestAnimationFrame(frame);
   }
   function resize() {
     cancelAnimationFrame(raf);
     raf = null;
     trail = null;
     shapes.clear();
+    branchScale = 1;
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
     if (!width || !height) return;
@@ -34,8 +50,15 @@ export function mountGrid(canvas, message) {
     )
       return;
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    dot = style.borderTopColor;
-    ink = style.color;
+    if (dot !== style.borderTopColor || ink !== style.color) {
+      dot = style.borderTopColor;
+      ink = style.color;
+      for (let i = 0; i <= 100; i++) {
+        context.fillStyle =
+          "color-mix(in srgb, " + dot + ", " + ink + " " + i + "%)";
+        palette[i] = context.fillStyle;
+      }
+    }
     const mx = message.offsetWidth / 2,
       my = message.offsetHeight / 2;
     const edgeX = Math.max(
@@ -81,7 +104,8 @@ export function mountGrid(canvas, message) {
   }
 
   function draw(visible, now) {
-    const active = new Set(visible.map((n) => n.y * columns + n.x));
+    active.clear();
+    for (const n of visible) if (n.level > 0) active.add(n.y * columns + n.x);
     const margin = pitch / 2 + 1.5;
     context.beginPath();
     context.fillStyle = dot;
@@ -94,11 +118,12 @@ export function mountGrid(canvas, message) {
     }
     context.fill();
     for (const n of visible) {
-      if (!shapes.has(n.y * columns + n.x))
+      if (n.level > 0 && !shapes.has(n.y * columns + n.x))
         context.clearRect(left + n.x * pitch - 2, top + n.y * pitch - 2, 4, 4);
     }
     const full = [new Path2D(), new Path2D()];
     for (const n of visible) {
+      if (n.level <= 0) continue;
       const id = n.y * columns + n.x;
       const x = left + n.x * pitch,
         y = top + n.y * pitch;
@@ -111,7 +136,10 @@ export function mountGrid(canvas, message) {
         ? previous.weight + (target - previous.weight) * blend
         : target;
       if (Math.abs(weight - target) < 0.025) weight = target;
-      shapes.set(id, { x, y, weight, time: now });
+      if (previous) {
+        previous.weight = weight;
+        previous.time = now;
+      } else shapes.set(id, { x, y, weight, time: now });
       const growth = n.peak ?? n.level;
       const pulse = Math.sin(growth * Math.PI);
       const progress = n.level;
@@ -123,30 +151,25 @@ export function mountGrid(canvas, message) {
         1.25 +
         (Math.min(4.5, pitch * 0.255) - 1.25) * progress +
         0.55 * pulse * fraction;
-      const color =
-        progress === 1
-          ? ink
-          : "color-mix(in srgb, " +
-            dot +
-            ", " +
-            ink +
-            " " +
-            progress * 100 +
-            "%)";
-      const arms = Array.from(geometry(n));
+      const color = palette[Math.round(progress * 100)];
+      const arms = geometry(n);
       const length = pitch * 0.5 * stretch;
       const solid = progress === 1;
-      const path = solid ? full[n.main ? 1 : 0] : new Path2D();
+      const path = solid ? full[n.main ? 1 : 0] : context;
       const nodeRadius = width / 2 + (radius - width / 2) * weight;
-      if (arms.length === 2 && weight === 0) {
-        path.moveTo(
-          x + (arms[0].x - n.x) * length,
-          y + (arms[0].y - n.y) * length,
-        );
+      if (weight > 0) {
+        context.globalAlpha = n.main ? 1 : 1 - 0.22 * progress;
+        context.fillStyle = color;
+        box(x, y, nodeRadius, progress * weight);
+      }
+      if (!solid) context.beginPath();
+      if (weight === 0 && (arms.size ?? arms.length) === 2) {
+        const [first, second] = arms;
+        path.moveTo(x + (first.x - n.x) * length, y + (first.y - n.y) * length);
         path.lineTo(x, y);
         path.lineTo(
-          x + (arms[1].x - n.x) * length,
-          y + (arms[1].y - n.y) * length,
+          x + (second.x - n.x) * length,
+          y + (second.y - n.y) * length,
         );
       } else {
         const start = (radius + 1.3 * progress) * weight;
@@ -155,15 +178,12 @@ export function mountGrid(canvas, message) {
             path.moveTo(x + (b.x - n.x) * start, y + (b.y - n.y) * start);
             path.lineTo(x + (b.x - n.x) * length, y + (b.y - n.y) * length);
           }
-        context.globalAlpha = n.main ? 1 : 1 - 0.22 * progress;
-        context.fillStyle = color;
-        box(x, y, nodeRadius, progress * weight);
       }
       if (!solid) {
         context.globalAlpha = 1 - progress * (n.main ? 0.23 : 0.49);
         context.lineWidth = width;
         context.strokeStyle = color;
-        context.stroke(path);
+        context.stroke();
       }
     }
     context.strokeStyle = ink;
@@ -176,16 +196,20 @@ export function mountGrid(canvas, message) {
   }
   function frame(t) {
     raf = null;
+    const start = performance.now();
     const visible = trail.advance(t);
-    if (!visible.length) return drawIdle();
-    draw(
-      visible.filter((n) => n.level > 0),
-      t,
-    );
+    if (!visible.length) {
+      branchScale = 1;
+      return drawIdle();
+    }
+    draw(visible, t);
+    const elapsed = performance.now() - start;
+    if (elapsed > 2) branchScale = Math.max(0.25, branchScale - 0.1);
+    else if (elapsed < 1.5) branchScale = Math.min(1, branchScale + 0.025);
     wake();
   }
   function point(e) {
-    if (!trail || reduced.matches || !e.isPrimary) return;
+    if (paused || !trail || reduced.matches || !e.isPrimary) return;
     const rect = canvas.getBoundingClientRect();
     const samples = e.getCoalescedEvents?.();
     for (const sample of samples?.length ? samples : [e])
@@ -193,6 +217,7 @@ export function mountGrid(canvas, message) {
         sample.clientX - rect.left,
         sample.clientY - rect.top,
         sample.timeStamp,
+        branchScale,
       );
   }
   function leave() {
@@ -211,6 +236,14 @@ export function mountGrid(canvas, message) {
   );
   const controller = new AbortController();
   const options = { signal: controller.signal };
+  const viewport =
+    window.IntersectionObserver &&
+    new IntersectionObserver((entries) => {
+      inView = entries.at(-1).isIntersecting;
+      visibilityChanged();
+    });
+  viewport?.observe(canvas);
+  document.addEventListener("visibilitychange", visibilityChanged, options);
   reduced.addEventListener("change", resize, options);
   stage.addEventListener("pointerdown", point, options);
   stage.addEventListener("pointermove", point, options);
@@ -219,6 +252,7 @@ export function mountGrid(canvas, message) {
   stage.addEventListener("pointerup", release, options);
   return () => {
     controller.abort();
+    viewport?.disconnect();
     observer.disconnect();
     theme.disconnect();
     cancelAnimationFrame(raf);

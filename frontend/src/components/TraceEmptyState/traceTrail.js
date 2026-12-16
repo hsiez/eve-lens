@@ -1,6 +1,7 @@
 export const geometry = (n) =>
   n.stubs?.size ? [...n.links, ...n.stubs.values()] : n.links;
-const life = 1000,
+const searchBudget = 128,
+  life = 1000,
   activeTime = life * 0.28,
   radius = 120,
   breadth = 0.05;
@@ -26,6 +27,7 @@ export function createTrail(
     untilNode = 0,
     branch = 0,
     crossing = null,
+    nextRetirement = Infinity,
     speed = 0;
   const pick = (a, b) => a + Math.floor(random() * (b - a + 1));
   const fading = new Set(),
@@ -72,6 +74,7 @@ export function createTrail(
       links: new Set(),
       node: false,
     };
+    nextRetirement = Math.min(nextRetirement, cell.seen + activeTime);
     cells.set(key(x, y), cell);
     return cell;
   }
@@ -95,7 +98,7 @@ export function createTrail(
         const queue = [a],
           parent = new Map([[a, null]]);
         for (const n of queue) {
-          if (n === b) break;
+          if (parent.has(b) || queue.length >= searchBudget) break;
           for (const v of n.links)
             if (!parent.has(v)) {
               parent.set(v, n);
@@ -180,9 +183,14 @@ export function createTrail(
     return smooth((t - n.at) / (n.main ? 175 : 195));
   }
   function retire(t) {
+    if (t < nextRetirement) return;
+    nextRetirement = Infinity;
     const expired = [];
     for (const n of cells.values()) {
-      if (t - n.seen < activeTime) continue;
+      if (t - n.seen < activeTime) {
+        nextRetirement = Math.min(nextRetirement, n.seen + activeTime);
+        continue;
+      }
       expired.push({
         x: n.x,
         y: n.y,
@@ -215,7 +223,7 @@ export function createTrail(
     if (Math.abs(value - current) < 0.62) return current;
     return Math.max(0, Math.min(count - 1, Math.round(value)));
   }
-  function move(px, py, t, entry) {
+  function move(px, py, t, entry, branchScale) {
     retire(t);
     if (entry && !head) {
       head = cells.get(key(entry.x, entry.y)) || add(entry.x, entry.y, t, true);
@@ -250,7 +258,7 @@ export function createTrail(
       heading = direction;
     }
     const slow = 1 - smooth((speed - 0.12) / 1.2);
-    const density = 1.35 - 0.96 * slow;
+    const density = (1.35 - 0.96 * slow) * branchScale;
     cursor = { x: px, y: py, time: t };
 
     if (!head || !cells.has(key(head.x, head.y))) {
@@ -298,6 +306,7 @@ export function createTrail(
       }
       axis = dir;
       const at = t - Math.min(36, dt) * (1 - (i + 1) / total);
+      nextRetirement = Math.min(nextRetirement, at + activeTime);
       head.seen = at;
       head = connect(head, head.x + stepX, head.y + stepY, at, true);
       run++;
@@ -323,9 +332,10 @@ export function createTrail(
     wake();
   }
 
+  const visible = new Map();
   function advance(t) {
     retire(t);
-    const visible = new Map();
+    visible.clear();
     for (const n of fading) {
       const progress = (t - n.seen) / life;
       if (progress >= 1) {
@@ -343,7 +353,7 @@ export function createTrail(
 
     return [...visible.values()];
   }
-  function point(x, y, t) {
+  function point(x, y, t, branchScale = 1) {
     if (
       blocked(Math.round((x - left) / pitch), Math.round((y - top) / pitch))
     ) {
@@ -356,7 +366,7 @@ export function createTrail(
 
     const entry = crossing && t - crossing.last <= activeTime ? crossing : null;
     crossing = null;
-    move(x, y, t, entry);
+    move(x, y, t, entry, branchScale);
   }
 
   function leave() {

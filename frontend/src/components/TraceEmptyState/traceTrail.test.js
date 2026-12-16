@@ -112,3 +112,22 @@ test("retracing a fading cell draws just one shape at that grid position", () =>
   expect(atOrigin(575)[0].level).toBe(1);
   expect(atOrigin(1400)).toHaveLength(0);
 });
+
+test("a long crossing keeps the whole route through its fade with reduced branching", () => {
+  const trail = grid();
+  for (const [index, x] of [1, 78, 1, 78, 1].entries()) {
+    trail.point(x * 12, (1 + index * 3) * 12, index * 25, 0.25);
+  }
+  trail.point(12, 12, 125, 0.25);
+  const positions = (t) =>
+    new Set(
+      trail
+        .advance(t)
+        .filter((n) => n.main)
+        .map((n) => n.y * 80 + n.x),
+    );
+  const route = positions(200);
+  expect(route.size).toBeGreaterThan(300);
+  expect(positions(650)).toEqual(route);
+  expect(positions(1200).size).toBe(0);
+});
