@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useReducer, useRef, useState } from "react";
 import type { ComponentType, PropsWithChildren } from "react";
 import { AgentSelector } from "even-ui/components/AgentSelector";
 import { IconButton } from "even-ui/components/IconButton";
 import { Menu } from "even-ui/components/Menu";
 import { Playground } from "even-ui/components/Playground";
+import { TabHome } from "even-ui/components/TabHome";
+import { workspaceReducer } from "even-ui/workspace-state";
 import { TraceHeader } from "even-ui/components/TraceHeader";
 import {
   TraceViewer,
@@ -52,6 +54,7 @@ type MenuComponent = ComponentType<SharedProps> & {
 
 const UiPlayground = Playground as unknown as ComponentType<SharedProps>;
 const UiTraceViewer = TraceViewer as unknown as TraceViewerComponent;
+const UiTabHome = TabHome as unknown as ComponentType<SharedProps>;
 const UiTraceHeader = TraceHeader as unknown as ComponentType<SharedProps>;
 const UiAgentSelector = AgentSelector as unknown as ComponentType<SharedProps>;
 const UiWorkbenchLayout =
@@ -374,7 +377,7 @@ const initialMessages = [
     parts: [{ type: "text", text: deploymentPrompt }],
   },
   {
-    id: "assistant-1",
+    id: "sample-response",
     role: "assistant",
     parts: [
       {
@@ -389,6 +392,123 @@ const initialTraceView = {
   spanId: "logs",
 };
 
+type DemoTab = {
+  id: string;
+  kind: "home" | "traces" | "trace" | "playground";
+  label: string;
+  pinned?: boolean;
+  initialQuery?: string;
+  sessionId?: string;
+};
+
+const demoWorkspace = {
+  activeTabId: "traces",
+  nextTrace: 2,
+  nextPlayground: 2,
+  retainedTraceTabs: [],
+  tabs: [
+    { id: "traces", kind: "traces", label: "Trace table", pinned: true },
+    { id: "trace", kind: "trace", label: "Trace view", pinned: true },
+    {
+      id: "chat",
+      kind: "playground",
+      label: "Chat",
+      pinned: true,
+      sessionId: supportSessionId,
+    },
+  ],
+};
+const sampleSessions = [
+  {
+    id: supportSessionId,
+    agentId: sampleAgent.id,
+    title: deploymentPrompt,
+    lastActivityAt: sampleTraces[0].startedAt,
+  },
+];
+
+function DemoChat({
+  sessionId,
+  onOpenTrace,
+  onOpenSessionTraces,
+}: {
+  sessionId?: string;
+  onOpenTrace: () => void;
+  onOpenSessionTraces: (id: string) => void;
+}) {
+  const [agentId, setAgentId] = useState(sessionId ? sampleAgent.id : "");
+  const [messages, setMessages] = useState(() =>
+    sessionId ? initialMessages : [],
+  );
+
+  async function sendMessage(message: unknown) {
+    const parts =
+      typeof message === "string"
+        ? [{ type: "text", text: message }]
+        : Array.isArray(message)
+          ? message
+          : [];
+    setMessages((current) => [
+      ...current,
+      { id: `user-${current.length}`, role: "user", parts },
+      {
+        id: `assistant-${current.length}`,
+        role: "assistant",
+        parts: [
+          {
+            type: "text",
+            text: "This demo uses a canned reply. Connect Eve Reader to your Eve project to chat with your agent and browse its real traces.",
+          },
+        ],
+      },
+    ]);
+  }
+
+  return (
+    <div className="even-home-live-playground">
+      <UiPlayground
+        messages={messages.map((message) =>
+          message.id === "sample-response"
+            ? {
+                ...message,
+                executionAction: (
+                  <UiIconButton
+                    label="View trace"
+                    variant="ghost"
+                    size="small"
+                    onClick={onOpenTrace}
+                  >
+                    <TraceIcon aria-hidden="true" />
+                  </UiIconButton>
+                ),
+              }
+            : message,
+        )}
+        welcomeContext={
+          <UiAgentSelector
+            appearance="path"
+            agents={sampleAgents}
+            value={agentId}
+            onValueChange={setAgentId}
+          />
+        }
+        conversationHeader={
+          <UiAgentSelector
+            appearance="path"
+            agents={sampleAgents}
+            value={agentId}
+            readOnly
+          />
+        }
+        disabled={!agentId}
+        sessionId={sessionId}
+        onOpenSessionTraces={onOpenSessionTraces}
+        onSend={sendMessage}
+      />
+    </div>
+  );
+}
+
 export function DemoExperience({
   theme,
   onThemeChange,
@@ -396,8 +516,15 @@ export function DemoExperience({
   theme: string;
   onThemeChange: (theme: string) => void;
 }) {
-  const [activeTab, setActiveTab] = useState("traces");
-  const [traceTable, setTraceTable] = useState({ key: 0, initialQuery: "" });
+  const [{ activeTabId, tabs }, dispatch] = useReducer(
+    workspaceReducer,
+    demoWorkspace,
+  );
+  const focusRequested = useRef(false);
+  function openTab(kind: "home" | "traces" | "playground", sessionId?: string) {
+    focusRequested.current = true;
+    dispatch({ type: "open", kind, sessionId, id: crypto.randomUUID() });
+  }
   const [traceView, setTraceView] = useState<{
     trace: DemoTrace;
     spanId?: string;
@@ -411,85 +538,51 @@ export function DemoExperience({
     viewerState.setViews({});
     viewerState.setInspectorClosed(false);
     setTraceView({ trace, spanId: location.spanId });
-    setActiveTab("trace");
+    focusRequested.current = true;
+    dispatch({ type: "activate", id: "trace" });
   }
 
   function openChatTrace() {
     openTrace(initialTraceView.trace, { spanId: initialTraceView.spanId });
   }
-  const [messages, setMessages] = useState(() =>
-    initialMessages.map((message) =>
-      message.role === "assistant"
-        ? {
-            ...message,
-            executionAction: (
-              <UiIconButton
-                label="View trace"
-                variant="ghost"
-                size="small"
-                onClick={openChatTrace}
-              >
-                <TraceIcon aria-hidden="true" />
-              </UiIconButton>
-            ),
-          }
-        : message,
-    ),
-  );
-
-  async function sendMessage(message: unknown) {
-    const parts =
-      typeof message === "string"
-        ? [{ type: "text", text: message }]
-        : Array.isArray(message)
-          ? message
-          : [{ type: "text", text: "Here is a sample attachment." }];
-    setMessages((current) => [
-      ...current,
-      { id: `user-${current.length}`, role: "user", parts },
-      {
-        id: `assistant-${current.length}`,
-        role: "assistant",
-        parts: [
-          {
-            type: "text",
-            text: "This demo uses a canned reply. Connect Eve Reader to your Eve project to chat with your agent and browse its real traces.",
-          },
-        ],
-        executionAction: (
-          <UiIconButton
-            label="View trace"
-            variant="ghost"
-            size="small"
-            onClick={openChatTrace}
-          >
-            <TraceIcon aria-hidden="true" />
-          </UiIconButton>
-        ),
-      },
-    ]);
-  }
 
   return (
     <UiWorkbenchLayout className="even-home even-reader-demo">
-      <UiWorkbenchTabs value={activeTab} onValueChange={setActiveTab}>
+      <UiWorkbenchTabs
+        value={activeTabId}
+        onValueChange={(id: string) => dispatch({ type: "activate", id })}
+      >
         <UiWorkbenchTabs.Bar>
           <UiWorkbenchTabs.List label="Eve Reader demo tabs">
-            <UiWorkbenchTabs.Tab value="traces" kind="traces">
-              Trace table
-            </UiWorkbenchTabs.Tab>
-            <UiWorkbenchTabs.Tab value="trace" kind="trace">
-              Trace view
-            </UiWorkbenchTabs.Tab>
-            <UiWorkbenchTabs.Tab value="chat" kind="playground">
-              Chat
-            </UiWorkbenchTabs.Tab>
+            {tabs.map((tab: DemoTab) => (
+              <UiWorkbenchTabs.Tab
+                key={tab.id}
+                value={tab.id}
+                kind={tab.kind}
+                ref={(node: HTMLElement | null) => {
+                  if (
+                    node &&
+                    tab.id === activeTabId &&
+                    focusRequested.current
+                  ) {
+                    focusRequested.current = false;
+                    node.focus({ preventScroll: true });
+                  }
+                }}
+                onClose={
+                  tab.pinned
+                    ? undefined
+                    : () => {
+                        focusRequested.current = true;
+                        dispatch({ type: "close", id: tab.id });
+                      }
+                }
+              >
+                {tab.label}
+              </UiWorkbenchTabs.Tab>
+            ))}
           </UiWorkbenchTabs.List>
-          <UiWorkbenchTabs.New
-            onCreate={(kind: unknown) =>
-              setActiveTab(kind === "playground" ? "chat" : "traces")
-            }
-          />
+          <UiWorkbenchTabs.New onClick={() => openTab("home")} />
           <UiMenu>
             <UiMenu.Trigger
               render={
@@ -541,15 +634,50 @@ export function DemoExperience({
           </UiMenu>
         </UiWorkbenchTabs.Bar>
 
-        <UiTraceExplorer
-          key={traceTable.key}
-          tabId="traces"
-          agents={sampleAgents}
-          active={activeTab === "traces"}
-          initialQuery={traceTable.initialQuery}
-          dataSource={sampleTraceSource}
-          onOpenTrace={openTrace}
-        />
+        {tabs.map((tab: DemoTab) => {
+          if (tab.kind === "trace") return null;
+          if (tab.kind === "traces")
+            return (
+              <UiTraceExplorer
+                key={tab.id}
+                tabId={tab.id}
+                agents={sampleAgents}
+                active={activeTabId === tab.id}
+                initialQuery={tab.initialQuery}
+                dataSource={sampleTraceSource}
+                onOpenTrace={openTrace}
+                onOpenChat={() => openTab("playground")}
+              />
+            );
+          return (
+            <UiWorkbenchTabs.Panel key={tab.id} value={tab.id}>
+              {tab.kind === "home" ? (
+                <UiTabHome
+                  agents={sampleAgents}
+                  sessions={sampleSessions}
+                  onChoose={(
+                    kind: "traces" | "playground",
+                    destination?: { sessionId?: string },
+                  ) => {
+                    focusRequested.current = true;
+                    dispatch({
+                      type: "choose-view",
+                      id: tab.id,
+                      kind,
+                      sessionId: destination?.sessionId,
+                    });
+                  }}
+                />
+              ) : (
+                <DemoChat
+                  sessionId={tab.sessionId}
+                  onOpenTrace={openChatTrace}
+                  onOpenSessionTraces={(id) => openTab("traces", id)}
+                />
+              )}
+            </UiWorkbenchTabs.Panel>
+          );
+        })}
 
         <UiWorkbenchTabs.Panel value="trace">
           <section className="even-home-trace-page" aria-label="Trace details">
@@ -567,37 +695,14 @@ export function DemoExperience({
                 aria-label="Trace outline"
               >
                 <UiTraceViewer.ViewSwitch />
-                <UiTraceViewer.Path breadcrumbs={<UiTraceViewer.Breadcrumbs />} />
+                <UiTraceViewer.Path
+                  breadcrumbs={<UiTraceViewer.Breadcrumbs />}
+                />
               </section>
               <UiTraceViewer.ResizeHandle />
               <UiTraceViewer.Raw />
             </UiTraceViewer>
           </section>
-        </UiWorkbenchTabs.Panel>
-
-        <UiWorkbenchTabs.Panel value="chat" className="even-reader-demo-chat">
-          <div className="even-home-live-playground">
-            <UiPlayground
-              messages={messages}
-              conversationHeader={
-                <UiAgentSelector
-                  appearance="path"
-                  agents={[sampleAgent]}
-                  value={sampleAgent.id}
-                  readOnly
-                />
-              }
-              sessionId={supportSessionId}
-              onOpenSessionTraces={(sessionId: string) => {
-                setTraceTable((table) => ({
-                  key: table.key + 1,
-                  initialQuery: `session:${JSON.stringify(sessionId)}`,
-                }));
-                setActiveTab("traces");
-              }}
-              onSend={sendMessage}
-            />
-          </div>
         </UiWorkbenchTabs.Panel>
       </UiWorkbenchTabs>
     </UiWorkbenchLayout>
