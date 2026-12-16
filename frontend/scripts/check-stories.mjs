@@ -269,7 +269,9 @@ try {
     .focus();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
-  await page.getByRole("button", { name: "Model call", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Model call 1.00 s", exact: true })
+    .click();
   assert.deepEqual(
     await page
       .getByRole("treeitem")

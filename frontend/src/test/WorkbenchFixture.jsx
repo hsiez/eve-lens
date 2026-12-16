@@ -9,7 +9,7 @@ import { TraceSummary } from "../components/TraceSummary/TraceSummary";
 import { SpanWaterfall } from "../components/SpanWaterfall/SpanWaterfall";
 import { SpanDetails } from "../components/SpanDetails/SpanDetails";
 import { Tabs } from "../components/Tabs/Tabs";
-import { SessionSelector } from "../components/SessionSelector/SessionSelector";
+import { Select } from "../components/Select/Select";
 import { MessageComposer } from "../components/MessageComposer/MessageComposer";
 import { Conversation } from "../components/Conversation/Conversation";
 import { Button } from "../components/Button/Button";
@@ -141,16 +141,27 @@ export function WorkbenchFixture() {
           </ResultsState>
         </Tabs.Panel>
         <Tabs.Panel value="playground">
-          <SessionSelector
-            sessions={sessions.filter((session) => session.agentId === agent)}
+          <Select
+            label="Session"
+            disabled={!sessions.some((session) => session.agentId === agent)}
+            options={[
+              { value: "", label: "Select a session", disabled: true },
+              ...sessions
+                .filter((session) => session.agentId === agent)
+                .map(({ id }) => ({ value: id, label: id })),
+            ]}
             value={sessionId}
             onValueChange={setSessionId}
-            onCreate={() => {
+          />
+          <Button
+            onClick={() => {
               const id = `fixture-${sessions.length + 1}`;
               setSessions([...sessions, { id, agentId: agent }]);
               setSessionId(id);
             }}
-          />
+          >
+            New session
+          </Button>
           <Conversation key={sessionId} messages={messages[sessionId] ?? []} />
           <MessageComposer
             key={`composer-${sessionId}`}

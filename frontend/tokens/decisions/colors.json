@@ -218,7 +218,7 @@
         },
         "invalid": {
           "$type": "color",
-          "$value": "{options.color.red.9}",
+          "$value": "{decision.color.status.error.border}",
           "$description": "Invalid input boundary, independent of error message text."
         }
       },

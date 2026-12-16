@@ -1,5 +1,6 @@
 import React from "react";
 import { Button } from "../Button/Button";
+import { TraceEmptyState } from "../TraceEmptyState/TraceEmptyState";
 import { Notice } from "../Notice/Notice";
 import { LoadingState } from "../LoadingState/LoadingState";
 export function ResultsState({
@@ -25,14 +26,17 @@ export function ResultsState({
   if (state === "error")
     return (
       <Notice
-        urgent
+        urgent={!retainingResults}
+        variant={retainingResults ? "warning" : "blocked"}
         action={onRetry && <Button onClick={onRetry}>Retry</Button>}
       >
         {error || "Could not load results."}
+        {retainingResults && " Showing previously loaded traces."}
       </Notice>
     );
-  if (state === "empty") return <Notice>No recorded traces yet.</Notice>;
+  if (state === "empty")
+    return <TraceEmptyState>No recorded traces yet.</TraceEmptyState>;
   if (state === "no-matches")
-    return <Notice>No traces match these filters.</Notice>;
+    return <p role="status">No traces match these filters.</p>;
   return children;
 }

@@ -5,7 +5,7 @@ import { startServer } from '../src/server.js';
 
 test('authentication and origin checks run before inspection', async t => {
   let reads = 0;
-  const server = await startServer({ async inventory() { reads++; return { agents: [] }; } });
+  const server = await startServer({ project: "/workspace/example", async inventory() { reads++; return { agents: [] }; } });
   t.after(() => server.close());
   const url = server.url + '/api/v1/agents';
   assert.equal((await fetch(url)).status, 401);
@@ -25,6 +25,7 @@ test('authentication and origin checks run before inspection', async t => {
   const response = await fetch(url, { headers });
   const inventory = await response.json();
   assert.deepEqual(inventory.agents, []);
+  assert.equal(inventory.projectPath, "/workspace/example");
   assert.match(inventory.workspaceId, /^[a-f0-9]{32}$/);
   assert.equal(reads, 1);
   assert.match(server.url, /^http:\/\/127\.0\.0\.1:/);

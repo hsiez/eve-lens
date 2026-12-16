@@ -12,7 +12,6 @@ import { InteractionRequest } from "../InteractionRequest/InteractionRequest";
 import { LoadingState } from "../LoadingState/LoadingState";
 import { MessageComposer } from "../MessageComposer/MessageComposer";
 import { Markdown } from "../Markdown/Markdown";
-import { Notice } from "../Notice/Notice";
 import { PayloadViewer } from "../PayloadViewer/PayloadViewer";
 import { Reasoning } from "../Reasoning/Reasoning";
 import {
@@ -26,6 +25,7 @@ import { classes } from "../presentation";
 import "../components.css";
 
 export function activityLabel(activity, status = "idle") {
+  if (status === "resuming") return "Reconnecting…";
   switch (activity?.kind) {
     case "thinking":
       return "Thinking…";
@@ -38,11 +38,7 @@ export function activityLabel(activity, status = "idle") {
     case "compacting":
       return "Compacting context…";
     default:
-      return status === "resuming"
-        ? "Reconnecting…"
-        : status === "busy"
-          ? "Sending or working…"
-          : "Ready";
+      return status === "busy" ? "Sending or working…" : "Ready";
   }
 }
 
@@ -68,10 +64,18 @@ export function Playground({
   className,
   ...props
 }) {
+  const failedDelivery = (message) =>
+    message.role === "user" && message.metadata?.status === "failed";
+  const failedMessage = messages.findLast(failedDelivery);
+  const [responseError, setResponseError] = useState(null);
+  if (responseError && (status === "resuming" || error)) setResponseError(null);
   const [command, setCommand] = useState(null);
-  const [commandError, setCommandError] = useState("");
+  const [commandError, setCommandError] = useState(null);
+  if (commandError && !(commandError.name === "cancel" ? canCancel : error))
+    setCommandError(null);
   const pendingCommand = useRef(false);
   const [attachment, setAttachment] = useState(null);
+  const connectionErrorId = useId();
   const attachmentPanelId = useId();
   const attachmentTrigger = useRef(null);
   const attachmentMessage = attachment
@@ -88,7 +92,7 @@ export function Playground({
     setAttachment({ messageId, index });
   }
   const showActivity =
-    status !== "resuming" && activity?.kind === "waiting-on-interaction";
+    status === "resuming" || activity?.kind === "waiting-on-interaction";
   const loadingHistory =
     sessionStarted && status === "resuming" && !messages.length && !error;
   const turnsById = new Map(turns.map((turn) => [turn.turnId, turn]));
@@ -100,13 +104,17 @@ export function Playground({
     if (pendingCommand.current) return;
     pendingCommand.current = true;
     setCommand(name);
-    setCommandError("");
+    setCommandError(null);
     try {
       await action();
-    } catch (failure) {
-      setCommandError(
-        failure instanceof Error ? failure.message : "The command failed.",
-      );
+    } catch {
+      setCommandError({
+        name,
+        message:
+          name === "cancel"
+            ? "Run may still be active. Try Stop again."
+            : "Reconnect failed. Check your connection.",
+      });
     } finally {
       pendingCommand.current = false;
       setCommand(null);
@@ -154,7 +162,11 @@ export function Playground({
           <Conversation
             appearance="chat"
             headingLevel={2}
-            messages={messages}
+            messages={
+              failedMessage
+                ? messages.filter((message) => !failedDelivery(message))
+                : messages
+            }
             emptyContent={
               loadingHistory ? <LoadingState appearance="chat" /> : undefined
             }
@@ -175,6 +187,7 @@ export function Playground({
                 onRespond={
                   disabled || status === "resuming" ? undefined : onRespond
                 }
+                onResponseError={setResponseError}
               />
             )}
           />
@@ -191,26 +204,43 @@ export function Playground({
                 {activityLabel(activity, status)}
               </span>
             </div>
-            {(error || commandError) && (
-              <Notice urgent>{error?.message ?? error ?? commandError}</Notice>
-            )}
-            {error && onResume && (
-              <Button
-                disabled={disabled || !!command}
-                pending={command === "resume"}
-                onClick={() => run("resume", onResume)}
-              >
-                Reconnect conversation
-              </Button>
-            )}
             <MessageComposer
-              appearance="chat"
+              failedMessage={failedMessage}
+              responseError={responseError}
+              connectionError={
+                error && (
+                  <span id={connectionErrorId}>
+                    {commandError?.name === "resume"
+                      ? commandError.message
+                      : (error?.message ?? error)}
+                  </span>
+                )
+              }
+              connectionAction={
+                error &&
+                onResume && (
+                  <Button
+                    aria-label="Reconnect conversation"
+                    disabled={disabled || !!command}
+                    pending={command === "resume"}
+                    aria-describedby={connectionErrorId}
+                    onClick={() => run("resume", onResume)}
+                  >
+                    Reconnect
+                  </Button>
+                )
+              }
               actions={composerActions}
               allowAttachments
               onSend={onSend}
               onValidateAttachments={onValidateAttachments}
               turnActive={canCancel}
               onCancel={onCancel ? () => run("cancel", onCancel) : undefined}
+              cancelError={
+                commandError?.name === "cancel"
+                  ? commandError.message
+                  : undefined
+              }
               cancelPending={command === "cancel"}
               disabled={disabled || !!command || status === "resuming"}
             />
@@ -263,6 +293,7 @@ function MessageParts({
   message,
   turn,
   onRespond,
+  onResponseError,
   attachmentIndex,
   attachmentPanelId,
   onInspectAttachment,
@@ -322,6 +353,7 @@ function MessageParts({
                 key={key}
                 interaction={part.interaction}
                 onRespond={onRespond}
+                onResponseError={onResponseError}
               />
             ) : null;
           case "interaction":
@@ -330,6 +362,7 @@ function MessageParts({
                 key={key}
                 interaction={part}
                 onRespond={onRespond}
+                onResponseError={onResponseError}
               />
             );
           case "file":
@@ -359,11 +392,6 @@ function MessageParts({
       })}
       {message.metadata?.status === "submitted" && (
         <p className="even-message-note">Sending…</p>
-      )}
-      {message.metadata?.status === "failed" && (
-        <p className="even-message-note">
-          This message failed. Check the connection before sending again.
-        </p>
       )}
       {message.metadata?.result !== undefined && (
         <PayloadViewer
@@ -405,9 +433,7 @@ function WorkSummary({ turn, streaming, children }) {
                 : "Work details"}
           </Activity.Title>
           {turn?.outcome === "failed" && (
-            <Activity.Description className="even-visually-hidden">
-              Failed
-            </Activity.Description>
+            <Activity.Description>Failed</Activity.Description>
           )}
           {turn?.outcome === "cancelled" && (
             <Activity.Description>Cancelled</Activity.Description>
@@ -435,33 +461,43 @@ const callIcons = { tool: ToolIcon, agent: AgentIcon, skill: SkillIcon };
 const CallActivity = memo(function CallActivity(part) {
   const presentation = callPresentation[part.state] ?? { label: part.state };
   const Icon = callIcons[part.kind] ?? UnknownOperationIcon;
+  const input =
+    part.inputText === "" ? part.input : (part.inputText ?? part.input);
+  const hasDetails =
+    input !== undefined || part.output !== undefined || !!part.error;
+  const line = (
+    <Activity.Line status={presentation.status}>
+      <Activity.Icon>
+        <Icon />
+      </Activity.Icon>
+      <Activity.Title>{part.label || part.name}</Activity.Title>
+      {(presentation.label || !hasDetails) && (
+        <Activity.Description
+          className={
+            part.state === "cancelled"
+              ? "even-call-cancelled"
+              : presentation.status === "running"
+                ? "even-visually-hidden"
+                : undefined
+          }
+        >
+          {presentation.label ?? "Completed"}
+        </Activity.Description>
+      )}
+    </Activity.Line>
+  );
+  if (!hasDetails) return <div className="even-call-summary">{line}</div>;
   return (
     <Activity.Item>
-      <Activity.Trigger>
-        <Activity.Line status={presentation.status}>
-          <Activity.Icon>
-            <Icon />
-          </Activity.Icon>
-          <Activity.Title>{part.label || part.name}</Activity.Title>
-          {presentation.label && (
-            <Activity.Description
-              className={
-                presentation.status === "error" ||
-                presentation.status === "running"
-                  ? "even-visually-hidden"
-                  : undefined
-              }
-            >
-              {presentation.label}
-            </Activity.Description>
-          )}
-        </Activity.Line>
-      </Activity.Trigger>
+      <Activity.Trigger>{line}</Activity.Trigger>
       <Activity.Panel>
-        <PayloadViewer
-          label={`${part.name} input`}
-          value={part.inputText ?? part.input}
-        />
+        {input !== undefined && (
+          <PayloadViewer
+            copyKind="input"
+            label={`${part.name} input`}
+            value={input}
+          />
+        )}
         {part.output !== undefined &&
           (part.kind === "agent" &&
           typeof part.output === "string" &&
@@ -471,16 +507,30 @@ const CallActivity = memo(function CallActivity(part) {
               aria-label={`${part.name} output`}
             >
               <Markdown>{part.output}</Markdown>
-              <CopyButton
-                value={part.output}
-                label={`Copy ${part.name} output`}
-              />
+              <div className="even-trace-raw-copy">
+                <CopyButton
+                  iconOnly
+                  variant="secondary"
+                  size="small"
+                  tooltip="Copy output"
+                  value={part.output}
+                  label={`Copy ${part.name} output`}
+                />
+              </div>
             </section>
           ) : (
-            <PayloadViewer label={`${part.name} output`} value={part.output} />
+            <PayloadViewer
+              copyKind="output"
+              label={`${part.name} output`}
+              value={part.output}
+            />
           ))}
         {part.error && (
-          <PayloadViewer label={`${part.name} error`} value={part.error} />
+          <PayloadViewer
+            copyKind="error"
+            label={`${part.name} error`}
+            value={part.error}
+          />
         )}
       </Activity.Panel>
     </Activity.Item>

@@ -213,7 +213,14 @@ export async function checkHomeControls(page, base, theme) {
     );
     const bounds = await bar.boundingBox();
     assert.ok(
-      bounds.x < 1 && Math.abs(width - bounds.width) < 1,
+      Math.abs(width - 2 * bounds.x - bounds.width) < 1 &&
+        bounds.x ===
+          (await bar.evaluate((node) =>
+            parseFloat(
+              getComputedStyle(node.closest(".even-workbench-tabs"))
+                .marginInlineStart,
+            ),
+          )),
       "The tab bar fills the workbench width",
     );
     const input = page.getByRole("combobox", { name: "Search traces" });
@@ -303,17 +310,6 @@ async function checkTabbedExplorers(page, base, theme, axe) {
   const tabs = page.getByRole("tablist", { name: "Workbench tabs" });
   const add = async (name) => {
     await page.getByRole("button", { name: "New tab" }).click();
-    if (name.startsWith("New Chat ")) {
-      await page.getByRole("button", { name: "New Chat", exact: true }).click();
-      await page
-        .getByRole("dialog", { name: "Choose an agent" })
-        .getByRole("button", {
-          name: name.slice("New Chat ".length),
-          exact: true,
-        })
-        .click();
-      return;
-    }
     await page
       .getByRole("button", {
         name,
@@ -361,7 +357,7 @@ async function checkTabbedExplorers(page, base, theme, axe) {
   );
   await search.fill("has:error");
   await search.press("Escape");
-  await add("New Chat Support");
+  await add("New Chat");
   assert.ok(await page.getByLabel("Message", { exact: true }).isDisabled());
   await page.getByRole("tab", { name: "Traces 2", exact: true }).click();
   assert.equal(await search.inputValue(), "has:error");
@@ -515,11 +511,15 @@ async function checkSearchPrototype(page, base, theme, axe) {
   await search.press("Escape");
   assert.equal(await search.getAttribute("aria-invalid"), "true");
   await page
-    .getByRole("alert")
-    .getByText(/Use a duration/)
+    .getByRole("search")
+    .getByRole("status")
+    .filter({ hasText: /Invalid duration. Try duration:>3s/ })
     .waitFor();
   for (const width of [1280, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
+    await search.fill("tool:read_logs");
+    await search.press("Escape");
+    const rest = await page.getByRole("search").boundingBox();
     await search.fill("tool:");
     await search.click();
     await page.getByRole("listbox", { name: "Search suggestions" }).waitFor();
@@ -535,6 +535,40 @@ async function checkSearchPrototype(page, base, theme, axe) {
         new Promise((resolve) =>
           requestAnimationFrame(() => requestAnimationFrame(resolve)),
         ),
+    );
+    const correction = await page
+      .getByRole("search")
+      .getByRole("status")
+      .filter({ hasText: /Missing value/ })
+      .boundingBox();
+    assert.deepEqual(
+      await page.getByRole("search").boundingBox(),
+      rest,
+      "Validation keeps the search area stable",
+    );
+    const textStart = await search.evaluate((input) => {
+      const style = getComputedStyle(input);
+      return (
+        input.getBoundingClientRect().x +
+        parseFloat(style.borderLeftWidth) +
+        parseFloat(style.paddingLeft)
+      );
+    });
+    const message = await page
+      .getByRole("search")
+      .locator(".even-notice-message")
+      .boundingBox();
+    assert.ok(
+      Math.abs(message.x - textStart) < 1,
+      "The correction aligns with the query text",
+    );
+    const suggestions = await page.getByRole("listbox").boundingBox();
+    assert.ok(
+      correction &&
+        suggestions &&
+        (correction.y + correction.height <= suggestions.y ||
+          suggestions.y + suggestions.height <= correction.y),
+      "Suggestions must leave the search correction visible",
     );
     await page.addScriptTag({ content: axe });
     assert.deepEqual(

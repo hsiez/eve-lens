@@ -695,9 +695,11 @@ test("keeps instances independent and offers reconnect without sending the promp
       <Playground aria-label="Second chat" status="resuming" onSend={vi.fn()} />
     </>,
   );
-  await user.click(
-    screen.getByRole("button", { name: "Reconnect conversation" }),
-  );
+  const reconnect = within(screen.getByRole("alert")).getByRole("button", {
+    name: "Reconnect conversation",
+  });
+  expect(reconnect).toHaveAccessibleDescription("Disconnected");
+  await user.click(reconnect);
   expect(resume).toHaveBeenCalledTimes(1);
   expect(
     within(screen.getByRole("region", { name: "Second chat" })).getByRole(
@@ -720,8 +722,11 @@ test("a failed Eve cancellation keeps the stop action and draft available for re
   );
   await user.click(screen.getByRole("button", { name: "Stop" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Could not interrupt",
+    "Run may still be active. Try Stop again.",
   );
+  expect(
+    screen.getByRole("button", { name: "Stop" }),
+  ).toHaveAccessibleDescription(/Run may still be active. Try Stop again/);
   expect(screen.getByRole("textbox", { name: "Message" })).toHaveValue(
     "Next question",
   );
@@ -800,9 +805,8 @@ test("keeps approvals visible outside collapsed activity and hides internal cont
   expect(screen.queryByText("Internal control")).toBeNull();
   expect(screen.getByRole("button", { name: "Allow" })).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Work details" }));
-  expect(
-    screen.getByRole("button", { name: "Read logs Needs approval" }),
-  ).toHaveAttribute("aria-expanded", "false");
+  expect(screen.getByText("Needs approval")).toBeVisible();
+  expect(screen.queryByRole("button", { name: /Read logs/ })).toBeNull();
   await user.click(screen.getByRole("button", { name: "Allow" }));
   expect(respond).toHaveBeenCalledWith([
     { interactionId: "fixture-approval", optionId: "approve" },
@@ -828,7 +832,7 @@ test.each([
     requested: "Requested",
     approval: "Needs approval",
     blocked: "Waiting",
-    completed: "",
+    completed: "Completed",
     failed: "Failed",
     rejected: "Rejected",
     cancelled: "Cancelled",
@@ -855,11 +859,9 @@ test.each([
     />,
   );
   await user.click(screen.getByRole("button", { name: "Work details" }));
-  expect(
-    screen.getByRole("button", {
-      name: ["Read logs", labels[state]].filter(Boolean).join(" "),
-    }),
-  ).toBeVisible();
+  expect(screen.getByText("Read logs")).toBeVisible();
+  expect(screen.getByText(labels[state])).toBeVisible();
+  expect(screen.queryByRole("button", { name: /Read logs/ })).toBeNull();
 });
 
 test.each([
@@ -940,4 +942,115 @@ test("streamed text leaves collapsed historical payloads cached but real payload
   await user.click(screen.getByRole("button", { name: "Worked for 1s" }));
   await user.click(screen.getByRole("button", { name: "Read file 0" }));
   expect(screen.getByText(/Updated content/)).toBeVisible();
+});
+
+const failedDelivery = {
+  id: "optimistic:message:user",
+  role: "user",
+  metadata: { status: "failed", optimistic: true },
+  parts: [{ type: "text", text: "Check deployment logs" }],
+};
+
+test("failed delivery returns to the draft once and stays out of the sent log on retry", async () => {
+  const user = userEvent.setup();
+  const send = vi.fn().mockResolvedValue({});
+  const view = () => <Playground messages={[failedDelivery]} onSend={send} />;
+  const { rerender } = render(view());
+  const input = screen.getByRole("textbox", { name: "Message" });
+  expect(input).toHaveValue("Check deployment logs");
+  expect(screen.getByRole("log")).not.toHaveTextContent(
+    "Check deployment logs",
+  );
+  const alert = screen.getByRole("alert");
+  expect(alert).toHaveTextContent("Message not sent");
+  expect(alert.closest("form")).toBeNull();
+  expect(
+    alert.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(send).not.toHaveBeenCalled();
+  await user.type(input, " please{Enter}");
+  expect(send).toHaveBeenCalledExactlyOnceWith("Check deployment logs please");
+  rerender(view());
+  expect(input).toHaveValue("");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("a late delivery failure keeps the next draft editable and offers the original", async () => {
+  const user = userEvent.setup();
+  const send = vi.fn().mockResolvedValue({});
+  const { rerender } = render(<Playground onSend={send} />);
+  const input = screen.getByRole("textbox");
+  await user.type(input, "Check deployment logs{Enter}New question");
+  rerender(<Playground onSend={send} messages={[failedDelivery]} />);
+  expect(input).toHaveValue("New question");
+  await user.click(
+    screen.getByRole("button", { name: "Insert unsent message" }),
+  );
+  expect(input).toHaveValue("Check deployment logs\nNew question");
+  expect(send).toHaveBeenCalledOnce();
+});
+
+test("lost approval responses report once above chat, and reconnecting pauses the open request", async () => {
+  const user = userEvent.setup();
+  const respond = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("Connection lost. Try again."))
+    .mockResolvedValue({});
+  const view = (status) => (
+    <Playground
+      messages={fixtureMessages}
+      status={status}
+      activity={{ kind: "waiting-on-interaction" }}
+      onRespond={respond}
+      onSend={vi.fn()}
+    />
+  );
+  const { rerender } = render(view("idle"));
+  await user.click(screen.getByRole("button", { name: "Allow" }));
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent("Connection lost");
+  expect(screen.getByRole("log")).not.toContainElement(alert);
+  expect(alert.closest("form")).toBeNull();
+  rerender(view("resuming"));
+  expect(screen.getByText("Reconnecting…")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
+  rerender(view("idle"));
+  await user.click(screen.getByRole("button", { name: "Allow" }));
+  expect(respond).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("a result without input exposes only the recorded output and copies it independently", async () => {
+  const user = userEvent.setup();
+  const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+  render(
+    <Playground
+      messages={[
+        {
+          id: "one",
+          role: "assistant",
+          parts: [
+            {
+              type: "tool",
+              kind: "tool",
+              name: "read_file",
+              callId: "call",
+              state: "completed",
+              output: "result",
+            },
+          ],
+        },
+      ]}
+    />,
+  );
+  await user.click(screen.getByRole("button", { name: "Work details" }));
+  await user.click(screen.getByRole("button", { name: "read_file" }));
+  expect(screen.queryByText("Not captured.")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Copy read_file input" }),
+  ).toBeNull();
+  await user.click(
+    screen.getByRole("button", { name: "Copy read_file output" }),
+  );
+  expect(write).toHaveBeenCalledWith("result");
 });

@@ -20,21 +20,6 @@ const props = {
 
 async function newTab(user, name) {
   await user.click(screen.getByRole("button", { name: "New tab" }));
-  if (name.startsWith("New Chat ")) {
-    await user.click(
-      screen.getByRole("button", { name: "New Chat", exact: true }),
-    );
-    const picker = await screen.findByRole("dialog", {
-      name: "Choose an agent",
-    });
-    await user.click(
-      within(picker).getByRole("button", {
-        name: name.slice("New Chat ".length),
-        exact: true,
-      }),
-    );
-    return;
-  }
   await user.click(
     await screen.findByRole("button", {
       name: new RegExp(`^${name}`),
@@ -428,7 +413,7 @@ test("each tab contains its own title below the tab strip", async () => {
   expect(
     screen.getAllByRole("heading", { level: 1, name: "Workspace traces" }),
   ).toHaveLength(1);
-  await newTab(user, "New Chat Support");
+  await newTab(user, "New Chat");
   expect(
     within(
       screen.getByRole("tabpanel", { name: "Playground 1", exact: true }),
@@ -482,7 +467,7 @@ test("tabs retain independent explorers and restore inspector state without stea
   expect(
     screen.getByRole("treeitem", { name: "Read deployment logs" }),
   ).toHaveAttribute("aria-selected", "true");
-  await newTab(user, "New Chat Research");
+  await newTab(user, "New Chat");
   expect(
     screen.getByRole("region", { name: "Playground preview" }),
   ).toBeVisible();
@@ -500,7 +485,7 @@ test("tab closure picks the right then left neighbor, preserves inactive selecti
   const user = userEvent.setup();
   render(<HomePage {...props} initialTraceAgentId="support" />);
   await newTab(user, "Open traces dashboard");
-  await newTab(user, "New Chat Support");
+  await newTab(user, "New Chat");
   await user.click(screen.getByRole("tab", { name: "Traces 2" }));
   await user.keyboard("{Delete}");
   const playground = screen.getByRole("tab", { name: "Playground 1" });
@@ -560,7 +545,7 @@ test("closing a pending explorer aborts its request; playground previews make no
     screen.getByRole("button", { name: previewTraces[0].label }),
   ).toBeVisible();
   expect(source.search).toHaveBeenCalledTimes(2);
-  await newTab(user, "New Chat Support");
+  await newTab(user, "New Chat");
   expect(source.search).toHaveBeenCalledTimes(2);
   expect(source.createSession).not.toHaveBeenCalled();
 });
@@ -629,6 +614,9 @@ test("combines agent scope with search filters and can recover from no results",
     "colspan",
     String(within(table).getAllByRole("columnheader").length),
   );
+  expect(screen.queryByRole("note")).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(search).not.toHaveAttribute("aria-invalid", "true");
   const trySearch = within(table).getByRole("button", {
     name: "Try a different search",
   });
@@ -799,15 +787,22 @@ test("structured results use the standard operation title and open the matching 
 test("query errors are recoverable and history search explicitly includes copied input", async () => {
   const user = userEvent.setup();
   render(<HomePage {...props} initialQuery="duration:soon" />);
-  expect(screen.getByRole("alert")).toHaveTextContent("Use a duration");
+  expect(
+    screen.getByRole("combobox", { name: "Search traces" }),
+  ).toHaveAccessibleDescription(/Invalid duration. Try duration:>3s/);
   expect(screen.queryByRole("table")).toBeNull();
   const input = screen.getByRole("combobox", { name: "Search traces" });
   await user.clear(input);
   await user.type(input, 'context:"deploy preview"');
   await user.keyboard("{Enter}");
   expect(screen.getByRole("status")).toHaveTextContent("2 traces");
-  expect(screen.getByText(/has no captured content/)).toBeVisible();
+  const results = screen.getByRole("region", { name: "Trace explorer" });
+  const warning = within(results).getByRole("note");
+  expect(warning).toHaveTextContent(/has no captured content/);
+  expect(warning).toHaveAttribute("data-severity", "warning");
+  expect(input).not.toHaveAttribute("aria-invalid", "true");
   await user.clear(input);
+  expect(screen.queryByRole("note")).toBeNull();
   await user.click(input);
   expect(
     within(screen.getByRole("group", { name: "Recent queries" })).getByRole(
@@ -971,4 +966,104 @@ test("plus immediately opens a closable Home and choosing a view replaces it wit
   expect(
     screen.getByRole("tab", { name: "Traces 2", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
+});
+
+test("the Dashboard action returns from a missing trace to the trace search", async () => {
+  const user = userEvent.setup();
+  render(
+    <HomePage
+      {...props}
+      tracePresentation="tab"
+      startupTrace={{
+        route: { view: "trace", agent: "support", trace: "a".repeat(32) },
+        detail: {
+          error: "Trace no longer available",
+          unavailable: true,
+        },
+      }}
+    />,
+  );
+  const notice = await screen.findByRole("alert");
+  expect(notice).toHaveAttribute("data-severity", "neutral");
+  expect(notice).toHaveTextContent("Trace no longer available");
+  expect(notice).not.toHaveTextContent("404");
+  await user.click(within(notice).getByRole("button", { name: "Dashboard" }));
+  expect(
+    await screen.findByRole("combobox", { name: "Search traces" }),
+  ).toBeVisible();
+});
+
+test("a missing trace drawer can close or refresh the dashboard without retrying the missing trace", async () => {
+  const user = userEvent.setup();
+  const trace = previewTraces[0];
+  const dataSource = {
+    search: vi
+      .fn()
+      .mockResolvedValue({ results: [{ trace, matches: [] }], total: 1 }),
+    trace: vi
+      .fn()
+      .mockRejectedValue(Object.assign(new Error("Missing"), { status: 404 })),
+  };
+  render(
+    <HomePage
+      agents={previewAgents}
+      dataSource={dataSource}
+      tracePresentation="tab"
+    />,
+  );
+  const operation = await screen.findByRole("button", { name: trace.label });
+  await user.click(operation);
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Trace no longer available",
+  );
+  expect(screen.getByRole("alert")).toHaveAttribute("data-severity", "neutral");
+  expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Close drawer" }));
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(operation).toHaveFocus();
+  await user.click(operation);
+  const notice = await screen.findByRole("alert");
+  expect(notice).not.toHaveTextContent("404");
+  const queries = dataSource.search.mock.calls.length;
+  await user.click(within(notice).getByRole("button", { name: "Refresh" }));
+  await waitFor(() =>
+    expect(dataSource.search).toHaveBeenCalledTimes(queries + 1),
+  );
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(dataSource.trace).toHaveBeenCalledTimes(2);
+});
+
+test("pagination retries the same cursor once without losing existing traces", async () => {
+  const user = userEvent.setup();
+  const [first, second] = previewTraces;
+  const page = (trace, nextCursor) => ({
+    results: [{ trace, matches: [] }],
+    total: 2,
+    nextCursor,
+  });
+  const search = vi
+    .fn()
+    .mockResolvedValueOnce(page(first, "next"))
+    .mockRejectedValueOnce(new Error("Could not load more traces."))
+    .mockResolvedValueOnce(page(second, null));
+  render(<HomePage agents={previewAgents} dataSource={{ search }} />);
+  await user.click(await screen.findByRole("button", { name: "Load more" }));
+  expect(await screen.findByText("Could not load more traces.")).toBeVisible();
+  expect(screen.getByRole("button", { name: first.label })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
+  const retry = screen.getByRole("button", { name: "Retry" });
+  expect(retry.closest('[role="status"]')).toHaveTextContent(
+    "Could not load more traces.",
+  );
+  expect(retry).toHaveAccessibleDescription("Could not load more traces.");
+  await user.click(retry);
+  expect(
+    await screen.findByRole("button", { name: second.label }),
+  ).toBeVisible();
+  expect(search.mock.calls.map(([request]) => request.cursor)).toEqual([
+    undefined,
+    "next",
+    "next",
+  ]);
+  expect(screen.queryByText("Could not load more traces.")).toBeNull();
 });

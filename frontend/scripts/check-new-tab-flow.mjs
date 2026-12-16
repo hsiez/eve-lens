@@ -62,18 +62,16 @@ export async function checkNewTabFlow(page, base, theme, axe) {
     await page.keyboard.press("Enter");
     const second = page.getByRole("tab", { name: "+ New Tab", exact: true });
     const secondId = await second.getAttribute("id");
-    await page.getByRole("tab", { name: "Traces", exact: true }).click();
-    await second.click();
+    const first = page.getByRole("tab", { name: "Traces", exact: true });
+    if (width === 320) {
+      await first.press("Enter");
+      await second.press("Enter");
+    } else {
+      await first.click();
+      await second.click();
+    }
     await chat.focus();
     await page.keyboard.press("Enter");
-    const picker = page.getByRole("dialog", {
-      name: "Choose an agent",
-      exact: true,
-    });
-    await picker
-      .getByRole("textbox", { name: "Search agents", exact: true })
-      .fill("Support");
-    await picker.getByRole("button", { name: "Support", exact: true }).click();
     const playground = page.getByRole("tab", {
       name: "Playground 1",
       exact: true,

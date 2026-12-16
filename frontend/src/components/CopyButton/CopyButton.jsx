@@ -28,6 +28,7 @@ export function CopyButton({
     token: {},
   });
   const [request, setRequest] = useState(fresh);
+  const statusId = React.useId();
   const busy = useRef(null);
   if (request.value !== value) setRequest(fresh());
   const { status, pending, hintOpen, token } = request;
@@ -77,6 +78,11 @@ export function CopyButton({
       variant="ghost"
       size="compact"
       {...props}
+      aria-describedby={
+        [props["aria-describedby"], failed && statusId]
+          .filter(Boolean)
+          .join(" ") || undefined
+      }
       {...(iconOnly ? { label } : {})}
       tooltip={tooltipFeedback ? false : props.tooltip}
       pending={pending}
@@ -107,13 +113,14 @@ export function CopyButton({
         control
       )}
       <span
+        id={statusId}
         role="status"
         className={
-          showIcon || tooltipFeedback
-            ? failed
-              ? "even-copy-error"
-              : "even-visually-hidden"
-            : undefined
+          failed
+            ? "even-copy-error"
+            : showIcon || tooltipFeedback
+              ? "even-visually-hidden"
+              : undefined
         }
       >
         {status}

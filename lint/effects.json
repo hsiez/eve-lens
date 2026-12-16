@@ -15,6 +15,11 @@
     "cleanup": "Cancel the timeout on request change, dismissal or unmount. An expired timeout only clears its own request.",
     "timedStateReason": "The confirmation is visible for one second after a successful copy."
   },
+  "frontend/src/components/TraceEmptyState/TraceEmptyState.jsx#TraceEmptyState.useEffect": {
+    "count": 1,
+    "system": "Decorative trace canvas, message and viewport geometry, theme, reduced motion and pointer input",
+    "cleanup": "Abort input and media listeners, disconnect both observers and cancel the pending animation frame on unmount or Strict Mode replay."
+  },
   "frontend/src/components/TracePath/TraceRail.jsx#TraceRail.useLayoutEffect": {
     "count": 1,
     "system": "Measured SVG rail and DOM marker positions",

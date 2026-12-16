@@ -41,7 +41,7 @@ export const InvalidQuery = {
   render: () => (
     <Example
       initialValue="duration:soon"
-      error="Use a duration such as duration:>3s or duration:>=500ms."
+      error="Invalid duration. Try duration:>3s"
     />
   ),
 };

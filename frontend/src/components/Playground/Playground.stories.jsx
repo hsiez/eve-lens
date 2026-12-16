@@ -2,7 +2,11 @@ import React, { useReducer, useState } from "react";
 import { fn, userEvent, within } from "storybook/test";
 import { Playground } from "./Playground";
 import { attachmentBytes } from "./attachmentData";
-import { fixtureAttachments, fixtureMessages } from "./fixtures";
+import {
+  fixtureAttachments,
+  fixtureMessages,
+  fixtureInteraction,
+} from "./fixtures";
 import { markdownExample } from "../Markdown/fixtures";
 import { Button } from "../Button/Button";
 import { Notice } from "../Notice/Notice";
@@ -836,5 +840,40 @@ export const ChildAgentMarkdown = {
           : part,
       ),
     })),
+  },
+};
+
+const pendingApproval = {
+  id: "approval",
+  role: "assistant",
+  parts: [{ ...fixtureInteraction, type: "interaction" }],
+};
+export const ResponseFailure = {
+  args: {
+    messages: [pendingApproval],
+    onSend: async () => {},
+    onRespond: async () => {
+      throw new globalThis.Error("Connection lost. Try again.");
+    },
+  },
+};
+export const ReconnectingApproval = {
+  args: {
+    messages: [pendingApproval],
+    status: "resuming",
+    activity: { kind: "waiting-on-interaction" },
+  },
+};
+export const FailedDelivery = {
+  args: {
+    messages: [
+      {
+        id: "unsent",
+        role: "user",
+        metadata: { status: "failed" },
+        parts: [{ type: "text", text: "Check the deployment logs." }],
+      },
+    ],
+    onSend: async () => {},
   },
 };

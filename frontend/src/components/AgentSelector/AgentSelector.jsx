@@ -18,12 +18,11 @@ export function AgentSelector({
   onValueChange,
   disabled = false,
   readOnly = false,
-  appearance = "default",
+  appearance = "path",
 }) {
   const selected = agents.find((agent) => agent.id === value);
   const known = !!selected;
   const path = appearance === "path";
-  const compact = path || appearance === "compact";
   if (appearance === "compact" && known && agents.length === 1)
     return (
       <div className="even-agent-path" data-selected={known || undefined}>
@@ -59,10 +58,10 @@ export function AgentSelector({
   const control = (
     <Select
       label="Agent"
-      hideLabel={compact}
-      className={compact ? "even-agent-path-trigger" : undefined}
-      indicator={compact ? <AgentSelectionIcon /> : undefined}
-      alignItemWithTrigger={!compact}
+      hideLabel
+      className="even-agent-path-trigger"
+      indicator={<AgentSelectionIcon />}
+      alignItemWithTrigger={false}
       value={known ? value : ""}
       onValueChange={onValueChange}
       disabled={disabled || !agents.length}
@@ -74,22 +73,15 @@ export function AgentSelector({
         },
         ...agents.map((agent) => ({
           value: agent.id,
-          label:
-            path && agents.length === 1
-              ? "agent"
-              : compact
-                ? agent.id
-                : (agent.name ?? agent.id),
+          label: path && agents.length === 1 ? "agent" : agent.id,
         })),
       ]}
     />
   );
-  return compact ? (
+  return (
     <div className="even-agent-path" data-selected={known || undefined}>
       {path && <AgentPathPrefix multiple={agents.length !== 1} />}
       {control}
     </div>
-  ) : (
-    control
   );
 }

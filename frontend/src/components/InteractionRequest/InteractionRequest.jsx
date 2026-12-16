@@ -1,3 +1,5 @@
+import { actionError } from "../actionError";
+import { Notice } from "../Notice/Notice";
 import React, { useId, useRef, useState } from "react";
 import { signInEnding } from "eve/react";
 import { Button } from "../Button/Button";
@@ -17,13 +19,15 @@ function safeLink(value) {
 export function InteractionRequest({
   interaction,
   onRespond,
+  onResponseError,
   className,
   ...props
 }) {
   const titleId = useId();
   const [text, setText] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
+  const errorId = useId();
   const sending = useRef(false);
   const { request, status, answer } = interaction;
   const canAnswer =
@@ -39,20 +43,25 @@ export function InteractionRequest({
     if (!canAnswer || sending.current) return;
     sending.current = true;
     setPending(true);
-    setError("");
+    setError(null);
+    onResponseError?.(null);
     try {
       await onRespond([{ interactionId: interaction.interactionId, ...value }]);
     } catch (failure) {
-      setError(
-        failure instanceof Error
-          ? failure.message
-          : "Could not submit the answer.",
-      );
+      const message = actionError(failure, "Response not sent. Try again.");
+      if (onResponseError) onResponseError(message);
+      else setError({ optionId: value.optionId, message });
     } finally {
       sending.current = false;
       setPending(false);
     }
   }
+  const feedback = error && (
+    <Notice variant="inline" id={errorId} urgent>
+      {error.message}
+    </Notice>
+  );
+  const textError = error && error.optionId === undefined;
   return (
     <section
       aria-labelledby={titleId}
@@ -70,7 +79,9 @@ export function InteractionRequest({
                 ? "Response submitted"
                 : request.kind === "sign-in"
                   ? "Connection needed"
-                  : "Your response needed"}
+                  : canAnswer
+                    ? "Your response needed"
+                    : "Response paused"}
           </p>
           <h3 id={titleId}>{title}</h3>
         </div>
@@ -100,7 +111,12 @@ export function InteractionRequest({
                 size="compact"
                 variant={option.style === "primary" ? "primary" : "secondary"}
                 aria-describedby={
-                  option.description ? `${titleId}-option-${index}` : undefined
+                  [
+                    option.description && `${titleId}-option-${index}`,
+                    error?.optionId === option.id && errorId,
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || undefined
                 }
                 disabled={pending}
                 onClick={() => respond({ optionId: option.id })}
@@ -119,6 +135,9 @@ export function InteractionRequest({
           ))}
         </div>
       )}
+      {!onResponseError && canAnswer && request.options?.length > 0 && (
+        <div className="even-feedback-slot">{!textError && feedback}</div>
+      )}
       {canAnswer && (request.allowFreeform || request.display === "text") && (
         <form
           onSubmit={(event) => {
@@ -134,12 +153,16 @@ export function InteractionRequest({
           />
           <Button
             type="submit"
+            aria-describedby={textError ? errorId : undefined}
             size="compact"
             pending={pending}
             disabled={!text.trim()}
           >
             Submit response
           </Button>
+          {!onResponseError && (
+            <div className="even-feedback-slot">{textError && feedback}</div>
+          )}
         </form>
       )}
       {answer && (
@@ -149,9 +172,14 @@ export function InteractionRequest({
       )}
       {status === "settled" && (
         <p className="even-interaction-request-note">
-          {request.kind === "sign-in"
-            ? signInEnding(interaction.outcome ?? "withdrawn")
-            : (interaction.outcome ?? "Settled")}
+          {request.kind === "sign-in" ? (
+            <>
+              Sign-in{" "}
+              <span>{signInEnding(interaction.outcome ?? "withdrawn")}</span>
+            </>
+          ) : (
+            (interaction.outcome ?? "Settled")
+          )}
         </p>
       )}
       {status === "open" && answer && (
@@ -160,11 +188,6 @@ export function InteractionRequest({
         </p>
       )}
       {pending && <p role="status">Submitting response…</p>}
-      {error && canAnswer && (
-        <p className="even-interaction-request-error" role="alert">
-          {error}
-        </p>
-      )}
     </section>
   );
 }

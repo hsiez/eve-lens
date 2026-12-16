@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { SpanWaterfall } from "../SpanWaterfall/SpanWaterfall";
 import { TraceObject } from "../TraceObject/TraceObject";
 import { classes } from "../presentation";
-import { OpenExecutionIcon } from "../icons";
+import { FailureIcon, OpenExecutionIcon } from "../icons";
 import { describeSpan, pathSpans } from "../../traces/traceModel";
 import { TraceRail } from "./TraceRail";
 
@@ -54,26 +54,19 @@ export function TracePath({
               label={label}
               className="even-trace-path-tree"
               getLabel={(span) => describeSpan(span).label}
-              renderToggle={() => (
-                <span className="even-trace-path-node" aria-hidden="true">
-                  <span className="even-trace-path-marker" />
-                </span>
-              )}
+              showFailureIcon={false}
+              renderToggle={marker}
               getDescription={(span) => {
                 const description = describeSpan(span);
                 const type = description.activation
                   ? "Subagent"
                   : description.kind;
-                return `${type}.${span.statusCode === 2 ? " Error." : ""}${description.activation && span.spanId !== currentActivationId ? " Press Enter to open this agent execution." : ""}`;
+                return `${type}.${description.activation && span.spanId !== currentActivationId ? " Press Enter to open this agent execution." : ""}`;
               }}
               renderLabel={(span, { hasChildren }) => {
                 return (
                   <>
-                    {!hasChildren && (
-                      <span className="even-trace-path-node" aria-hidden="true">
-                        <span className="even-trace-path-marker" />
-                      </span>
-                    )}
+                    {!hasChildren && marker(span)}
                     <TraceObject
                       span={span}
                       categoryAppearance={categoryAppearance}
@@ -97,5 +90,17 @@ export function TracePath({
         </div>
       )}
     </section>
+  );
+}
+
+function marker(span) {
+  return (
+    <span className="even-trace-path-node" aria-hidden="true">
+      {span.statusCode === 2 ? (
+        <FailureIcon />
+      ) : (
+        <span className="even-trace-path-marker" />
+      )}
+    </span>
   );
 }

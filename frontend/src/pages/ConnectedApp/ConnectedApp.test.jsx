@@ -199,7 +199,7 @@ test("retains a connection error and lets the user retry inventory", async () =>
     inventory: vi
       .fn()
       .mockRejectedValueOnce(new Error("Project temporarily unavailable"))
-      .mockResolvedValueOnce({ agents: [] }),
+      .mockResolvedValueOnce({ agents: [], projectPath: "/projects/example" }),
   };
   const factory = () => client;
   render(<ConnectedApp clientFactory={factory} />);
@@ -207,9 +207,12 @@ test("retains a connection error and lets the user retry inventory", async () =>
     "Project temporarily unavailable",
   );
   await user.click(screen.getByRole("button", { name: "Retry connection" }));
-  expect(
-    await screen.findByText("No agents were found in this project."),
-  ).toBeVisible();
+  expect(await screen.findByText("No agents in workspace")).toBeVisible();
+  expect(screen.getByText("/projects/example")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Eve setup guide" })).toHaveAttribute(
+    "href",
+    "https://eve.dev/docs/getting-started#create-a-project",
+  );
 });
 
 test("finishes automatic bootstrap before loading inventory and can retry a failed bootstrap", async () => {
@@ -226,9 +229,7 @@ test("finishes automatic bootstrap before loading inventory and can retry a fail
   );
   expect(inventory).not.toHaveBeenCalled();
   await user.click(screen.getByRole("button", { name: "Retry connection" }));
-  expect(
-    await screen.findByText("No agents were found in this project."),
-  ).toBeVisible();
+  expect(await screen.findByText("No agents in workspace")).toBeVisible();
   expect(initialize).toHaveBeenCalledTimes(2);
 });
 
@@ -307,9 +308,9 @@ test("reports an unavailable deep-linked trace before inventory finishes", async
   };
   try {
     render(<ConnectedApp clientFactory={() => client} browser={window} />);
-    expect(
-      (await screen.findAllByText("This trace is no longer available."))[0],
-    ).toBeVisible();
+    expect(await screen.findByText("Trace no longer available")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    expect(screen.queryByText("Status unavailable")).toBeNull();
     expect(client.trace).toHaveBeenCalledTimes(1);
   } finally {
     window.history.replaceState(null, "", "/");

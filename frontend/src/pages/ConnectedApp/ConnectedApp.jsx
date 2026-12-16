@@ -1,3 +1,5 @@
+import { TraceEmptyState } from "../../components/TraceEmptyState/TraceEmptyState";
+import { agentSetupUrl } from "../../components/agentSetup";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createApiClient } from "../../api/client";
 import { Button } from "../../components/Button/Button";
@@ -104,6 +106,7 @@ export function ConnectedApp({
       <main className="even-connection" aria-label="Even workspace">
         <h1>Even</h1>
         <Notice
+          variant="blocked"
           urgent
           action={
             <Button onClick={() => setAttempt((value) => value + 1)}>
@@ -117,9 +120,18 @@ export function ConnectedApp({
     );
   if (inventory && !inventory.agents.length)
     return (
-      <main className="even-connection">
+      <main className="even-empty-workspace">
         <h1>Even</h1>
-        <Notice>No agents were found in this project.</Notice>
+        <TraceEmptyState
+          action={
+            <a href={agentSetupUrl} target="_blank" rel="noopener noreferrer">
+              Eve setup guide <span aria-hidden="true">↗</span>
+            </a>
+          }
+        >
+          <span className="even-empty-title">No agents in workspace</span>
+          {inventory.projectPath && <code>{inventory.projectPath}</code>}
+        </TraceEmptyState>
       </main>
     );
   return (

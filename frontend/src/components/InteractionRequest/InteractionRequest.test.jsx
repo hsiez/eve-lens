@@ -162,3 +162,30 @@ test("unknown request kinds keep their supplied options and disconnected request
     screen.getByRole("region", { name: "A future request" }),
   ).toBeVisible();
 });
+
+test("a failed response describes only the action that was attempted", async () => {
+  const user = userEvent.setup();
+  render(
+    <InteractionRequest
+      interaction={{
+        ...fixtureInteraction,
+        request: { ...fixtureInteraction.request, allowFreeform: true },
+      }}
+      onRespond={async () => {
+        throw new Error("Offline.");
+      }}
+    />,
+  );
+  const allow = screen.getByRole("button", { name: "Allow" });
+  const submit = screen.getByRole("button", { name: "Submit response" });
+  await user.click(allow);
+  expect(allow).toHaveAccessibleDescription(/Offline. Reconnect and try again/);
+  expect(submit).not.toHaveAccessibleDescription(/Offline/);
+  await user.type(screen.getByRole("textbox"), "Later");
+  await user.click(submit);
+  expect(submit).toHaveAccessibleDescription(
+    "Offline. Reconnect and try again.",
+  );
+  expect(allow).not.toHaveAccessibleDescription(/Offline/);
+  expect(screen.getAllByRole("alert")).toHaveLength(1);
+});

@@ -1,0 +1,64 @@
+import { expect, test, vi } from "vitest";
+import { createTrail, geometry } from "./traceTrail";
+
+function grid() {
+  const gap = { left: 25, right: 45, top: 15, bottom: 25 };
+  let seed = 35;
+  const random = () =>
+    (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
+  return createTrail(
+    { columns: 80, rows: 40, left: 0, top: 0, pitch: 12, gap },
+    vi.fn(),
+    random,
+  );
+}
+
+test("a slow crossing keeps a continuous perimeter after the entry has started fading", () => {
+  const trail = grid();
+  trail.point(35 * 12, 20 * 12, 0);
+  expect(trail.advance(80)).toHaveLength(0);
+  trail.point(25 * 12, 20 * 12, 100);
+  for (let i = 1; i < 20; i++) {
+    const t = 100 + i * 40;
+    trail.point((25 + i) * 12, 20 * 12, t);
+    trail.advance(t);
+  }
+  trail.point(45 * 12, 20 * 12, 900);
+  const cells = trail.advance(1100);
+  expect(cells.every((n) => !trail.blocked(n.x, n.y))).toBe(true);
+  const exit = cells.find((n) => n.x === 45 && n.y === 20);
+  const connected = new Set([exit]);
+  for (const cell of connected)
+    for (const neighbor of geometry(cell)) connected.add(neighbor);
+  expect([...connected]).toContainEqual(
+    expect.objectContaining({ x: 25, y: 20 }),
+  );
+  expect(trail.advance(2000)).toHaveLength(0);
+});
+
+test("a fast swipe produces more side branches over the same distance", () => {
+  function branches(interval) {
+    const trail = grid();
+    const branchCells = new Set();
+    for (let i = 0; i < 60; i++) {
+      trail.point(60 + i * 12, 60, i * interval);
+      for (const cell of trail.advance(i * interval)) {
+        if (!cell.main) branchCells.add(cell.y * 80 + cell.x);
+      }
+    }
+    return branchCells.size;
+  }
+  expect(branches(5)).toBeGreaterThan(branches(60));
+});
+
+test("fading a diagonal does not convert straight segments into nodes", () => {
+  const trail = grid();
+  trail.point(12, 12, 0);
+  trail.point(240, 300, 30);
+  const lines = trail.advance(220).filter((n) => n.main && !n.isNode);
+  expect(lines.length).toBeGreaterThan(10);
+  for (let t = 280; t < 410; t += 10) trail.advance(t);
+  const fading = trail.advance(500);
+  for (const { x, y } of lines)
+    expect(fading.find((n) => n.x === x && n.y === y).isNode).toBe(false);
+});

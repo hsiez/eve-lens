@@ -103,3 +103,22 @@ test("an activation inside an ordinary operation is retained when no current act
     screen.getByRole("treeitem", { name: /^Subagent Research\b/ }),
   ).toBeVisible();
 });
+
+test("failed calls retain their error description and replace the marker, including on selection", () => {
+  render(
+    <TracePath
+      spans={rootPathSpans}
+      defaultSelectedSpanId="logs"
+      defaultExpandedSpanIds={["support", "step-0"]}
+    />,
+  );
+  const failed = screen.getByRole("treeitem", {
+    name: "Tool read_logs",
+    selected: true,
+  });
+  expect(failed).toHaveAccessibleDescription(/Error/);
+  expect(failed.querySelector(".even-trace-path-node svg")).not.toBeNull();
+  expect(
+    failed.querySelector(".even-trace-path-marker, .even-failure-icon"),
+  ).toBeNull();
+});

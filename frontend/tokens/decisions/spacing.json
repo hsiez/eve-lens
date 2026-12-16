@@ -10,6 +10,11 @@
           "$type": "dimension",
           "$value": "{options.dimension.8}"
         },
+        "grid": {
+          "$type": "dimension",
+          "$value": "{options.dimension.12}",
+          "$description": "Pitch between points in decorative background grids."
+        },
         "group": {
           "$type": "dimension",
           "$value": "{options.dimension.16}"

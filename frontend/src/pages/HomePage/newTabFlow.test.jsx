@@ -1,6 +1,6 @@
 import React from "react";
 import { expect, test, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HomePage } from "./HomePage";
 
@@ -25,7 +25,7 @@ const dataSource = () => ({
   }),
 });
 
-test("choosing a workspace root preserves the launcher identity and opens the selected agent", async () => {
+test("multi-agent New Chat opens directly in the launcher tab with no agent selected", async () => {
   const user = userEvent.setup(),
     source = dataSource();
   render(<HomePage agents={agents} dataSource={source} />);
@@ -37,13 +37,9 @@ test("choosing a workspace root preserves the launcher identity and opens the se
   await user.click(
     screen.getByRole("button", { name: "New Chat", exact: true }),
   );
-  const picker = await screen.findByRole("dialog", { name: "Choose an agent" });
-  await user.click(
-    within(picker).getByRole("button", { name: "Research", exact: true }),
-  );
   expect(
     await screen.findByRole("region", { name: "Selected chat" }),
-  ).toHaveTextContent("research");
+  ).toHaveTextContent(/^$/);
   const chat = screen.getByRole("tab", { name: "Playground 1", exact: true });
   expect(chat.id).toBe(id);
   expect(chat).toHaveFocus();

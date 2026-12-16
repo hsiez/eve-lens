@@ -300,6 +300,10 @@ export function ColorGrid({ theme = "light", style, label }) {
                       <span
                         className="even-color-grid__boundary"
                         style={{
+                          color:
+                            pair.background === "illustration.dark"
+                              ? "var(--even-illustration-light)"
+                              : undefined,
                           backgroundColor: `var(${semanticVariable(pair.background)})`,
                           borderColor: `var(${semanticVariable(pair.foreground)})`,
                         }}

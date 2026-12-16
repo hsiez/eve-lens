@@ -257,8 +257,8 @@ test("shares selection and navigation between the tree and timeline", async () =
   expect(
     screen.getByRole("separator", { name: "Resize timeline" }),
   ).toHaveAttribute("aria-orientation", "horizontal");
-  const operation = screen.getByRole("button", { name: "read_logs" });
-  const step = screen.getByRole("button", { name: "Step 0" });
+  const operation = screen.getByRole("button", { name: "read_logs 420 ms" });
+  const step = screen.getByRole("button", { name: /^Step 0 [0-9]/ });
   const depth = (row) =>
     row
       .querySelector(".even-span-timeline-label")
@@ -267,7 +267,9 @@ test("shares selection and navigation between the tree and timeline", async () =
   expect(operation).toHaveAccessibleDescription(/Tool\. In Step 0\./);
   expect(depth(operation)).toBe("1");
   expect(depth(step)).toBe("0");
-  const skill = screen.getByRole("button", { name: "deployment_debugging" });
+  const skill = screen.getByRole("button", {
+    name: "deployment_debugging 50 ms",
+  });
   await user.click(skill);
   expect(skill).toHaveAttribute("aria-pressed", "true");
   await user.click(tree);
@@ -282,26 +284,26 @@ test("shares selection and navigation between the tree and timeline", async () =
     timelineRegion().querySelector(".even-span-timeline-tick").textContent;
   const rootTick = firstTick();
   const subagent = screen.getByRole("button", {
-    name: "Research",
+    name: "Research 480 ms",
     exact: true,
   });
   expect(subagent).toHaveAccessibleDescription(/Opens agent execution/);
   expect(subagent.querySelector(".even-trace-open-icon")).toBeInTheDocument();
   expect(
     screen
-      .getByRole("button", { name: "Delegate to Research", exact: true })
+      .getByRole("button", { name: "Delegate to Research 500 ms", exact: true })
       .querySelector(".even-trace-open-icon"),
   ).toBeNull();
   await user.click(subagent);
   expect(firstTick()).toBe("960");
   expect(
-    screen.getByRole("button", { name: "Step 0" }),
+    screen.getByRole("button", { name: /^Step 0 [0-9]/ }),
   ).toHaveAccessibleDescription(/Starts at 960 ms/);
   const breadcrumbs = screen.getByRole("navigation", {
     name: "Agent execution ancestry",
   });
   expect(breadcrumbs).toHaveTextContent(/Support.*Research/);
-  expect(screen.getByRole("button", { name: "Step 0" })).toHaveFocus();
+  expect(screen.getByRole("button", { name: /^Step 0 [0-9]/ })).toHaveFocus();
 
   timelineRegion().focus();
   await user.keyboard("+");
@@ -310,11 +312,11 @@ test("shares selection and navigation between the tree and timeline", async () =
   expect(firstTick()).toBe("960");
 
   await user.click(
-    screen.getByRole("button", { name: "Source checking", exact: true }),
+    screen.getByRole("button", { name: /^Source checking [0-9]/ }),
   );
   expect(firstTick()).toBe("1080");
   expect(
-    screen.getByRole("button", { name: "Step 0" }),
+    screen.getByRole("button", { name: /^Step 0 [0-9]/ }),
   ).toHaveAccessibleDescription(/Starts at 1\.08 s/);
 
   await user.click(
@@ -322,7 +324,7 @@ test("shares selection and navigation between the tree and timeline", async () =
   );
   expect(firstTick()).toBe(rootTick);
   expect(
-    screen.getByRole("button", { name: "Step 0" }),
+    screen.getByRole("button", { name: /^Step 0 [0-9]/ }),
   ).toHaveAccessibleDescription(/Starts at 0 ms/);
 });
 
@@ -351,7 +353,7 @@ test("closes span details, restores focus, and reopens from the same operation",
   await user.click(
     screen.getByRole("button", { name: "Timeline", exact: true }),
   );
-  const logs = screen.getByRole("button", { name: "read_logs" });
+  const logs = screen.getByRole("button", { name: "read_logs 420 ms" });
   close().focus();
   await user.keyboard("{Enter}");
   expect(inspector()).toBeNull();
@@ -373,4 +375,45 @@ test("closes span details, restores focus, and reopens from the same operation",
   expect(inspector()).toBeNull();
   await user.click(screen.getByRole("treeitem", { name: "Tool read_logs" }));
   expect(raw().spanId).toBe("logs");
+});
+
+test("a failed trace replaces both panes with a single retry and restores the viewer on recovery", async () => {
+  const retry = vi.fn();
+  const user = userEvent.setup();
+  const { rerender } = render(
+    <TraceViewer
+      trace={viewerTrace}
+      error="Could not load trace."
+      onRetry={retry}
+      withTimeline
+    />,
+  );
+  expect(screen.getByRole("alert")).toHaveTextContent("Could not load trace.");
+  expect(screen.getByRole("alert")).toHaveAttribute("data-severity", "error");
+  expect(screen.queryByRole("tree")).toBeNull();
+  expect(screen.queryByRole("status")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Retry" }));
+  expect(retry).toHaveBeenCalledOnce();
+  rerender(<TraceViewer trace={viewerTrace} withTimeline />);
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.getByRole("tree")).toBeVisible();
+  expect(raw().spanId).toBe("step-0");
+});
+
+test("empty and activation-only traces keep the toolbar without an empty split pane", () => {
+  const header = <button>Open in tab</button>;
+  const { rerender } = render(
+    <TraceViewer header={header} trace={{ traceId: "empty", spans: [] }} />,
+  );
+  expect(screen.getByText("No spans recorded")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Open in tab" })).toBeVisible();
+  expect(screen.queryByRole("tree")).toBeNull();
+  const root = viewerTrace.spans.find((span) => span.spanId === "support");
+  rerender(
+    <TraceViewer header={header} trace={{ ...viewerTrace, spans: [root] }} />,
+  );
+  expect(raw().spanId).toBe("support");
+  expect(screen.queryByRole("tree")).toBeNull();
+  expect(screen.queryByRole("separator")).toBeNull();
+  expect(screen.getByRole("button", { name: "Open in tab" })).toBeVisible();
 });

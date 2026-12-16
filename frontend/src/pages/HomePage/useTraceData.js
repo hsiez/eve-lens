@@ -48,6 +48,8 @@ export function useTraceData(source, { agentId, agents = noAgents, query }) {
       source,
       loading: true,
       error: undefined,
+      notice: undefined,
+      pageError: undefined,
     };
     const publish = (next) => {
       current = next;
@@ -60,9 +62,10 @@ export function useTraceData(source, { agentId, agents = noAgents, query }) {
         publish({
           ...current,
           loading: true,
-          loadingMore: append || current.loadingMore,
+          loadingMore: append,
           error: undefined,
-          notice,
+          pageError: undefined,
+          notice: undefined,
         });
       try {
         const response = await source.search({
@@ -145,7 +148,10 @@ export function useTraceData(source, { agentId, agents = noAgents, query }) {
           ...current,
           loading: false,
           loadingMore: false,
-          error: error.message ?? "Could not load traces.",
+          error: append ? undefined : error.message || "Could not load traces.",
+          pageError: append
+            ? error.message || "Could not load more traces."
+            : undefined,
         });
       } finally {
         busy = false;
@@ -195,6 +201,8 @@ export function useTraceData(source, { agentId, agents = noAgents, query }) {
           ...state,
           loading: state.request !== request || state.loading,
           error: state.request === request ? state.error : undefined,
+          pageError: state.request === request ? state.pageError : undefined,
+          notice: state.request === request ? state.notice : undefined,
         }
       : {
           ...empty,
@@ -232,10 +240,11 @@ export function useTraceDetail(source, agentId, traceId) {
             key,
             request,
             source,
+            unavailable: error.status === 404,
             error:
               error.status === 404
-                ? "This trace is no longer available."
-                : error.message,
+                ? "Trace no longer available"
+                : error.message || "Could not load this trace.",
           });
       },
     );

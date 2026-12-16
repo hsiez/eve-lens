@@ -13,7 +13,7 @@ export async function preflightAttachments(adapter, metadata) {
     adapter.internal('public/channels/upload-policy.js'),
   ]);
   if (files.length + textParts > MAX_MESSAGE_PARTS)
-    throw Object.assign(new Error('Eve accepts at most ' + MAX_MESSAGE_PARTS + ' message parts, including text.'), { status: 400 });
+    throw Object.assign(new Error('Too many files. Attach up to ' + (MAX_MESSAGE_PARTS - textParts) + ' files.'), { status: 400 });
   const [{ readActiveDevelopmentRuntimeArtifactsSnapshot }, { loadCompiledManifest }, { createCompiledBindingNamespaceLoader }, { frameworkAgentSourceRegistry }, { normalizeChannelDefinition }] = await Promise.all([
     adapter.internal('internal/nitro/dev-runtime-artifacts.js'),
     adapter.internal('runtime/loaders/manifest.js'),
@@ -22,7 +22,7 @@ export async function preflightAttachments(adapter, metadata) {
     adapter.internal('internal/authored-definition/channel.js'),
   ]);
   const snapshot = readActiveDevelopmentRuntimeArtifactsSnapshot(adapter.project);
-  if (!snapshot) throw new Error('Eve upload policy is unavailable. Retry after the runtime is ready.');
+  if (!snapshot) throw new Error('Uploads unavailable. Retry when the agent is ready.');
   const manifest = await loadCompiledManifest({ compiledArtifactsSource: { kind: 'disk', appRoot: snapshot.runtimeAppRoot } });
   const route = manifest.channelRoutes.effective.find(route => route.method === 'POST' && route.urlPath === '/eve/v1/session');
   if (!route) throw new Error('The agent does not expose the Eve session channel.');

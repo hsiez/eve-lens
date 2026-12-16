@@ -424,7 +424,7 @@ export default defineSandbox(() => environment.open());
   await chat.getByRole("button", { name: "Send message", exact: true }).click();
   const rejection = chat
     .getByRole("alert")
-    .filter({ hasText: /exceeds.*upload limit/ })
+    .filter({ hasText: /Upload too large. Choose a smaller file/ })
     .first();
   await rejection.waitFor();
   assert.equal(

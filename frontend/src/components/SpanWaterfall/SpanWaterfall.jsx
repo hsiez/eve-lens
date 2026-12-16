@@ -11,6 +11,7 @@ import React, {
 import { useControllable } from "../state";
 import { formatDuration } from "../Duration/Duration";
 import { Button } from "../Button/Button";
+import { FailureIcon } from "../icons";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { ResizeHandle } from "../ResizeHandle/ResizeHandle";
 import { previewPaneSize } from "../ResizeHandle/paneSizing";
@@ -97,6 +98,7 @@ function Tree({
   getDescription,
   renderLabel,
   renderToggle,
+  showFailureIcon = true,
   onActivateSpan,
   ...props
 }) {
@@ -140,13 +142,18 @@ function Tree({
             role="treeitem"
             id={`${id}-${key}`}
             data-span-id={span.spanId}
+            data-error={span.statusCode === 2 || undefined}
             tabIndex={active === span.spanId ? 0 : -1}
             onFocus={(event) => {
               if (event.target === event.currentTarget)
                 setFocusedSpanId(span.spanId);
             }}
             aria-labelledby={`${id}-${key}-label`}
-            aria-description={getDescription?.(span)}
+            aria-description={
+              [getDescription?.(span), span.statusCode === 2 && "Error."]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
             aria-selected={selected === span.spanId}
             aria-expanded={children.length ? isExpanded : undefined}
             aria-owns={
@@ -190,6 +197,9 @@ function Tree({
                     expanded: isExpanded,
                   })
                 : getLabel(span)}
+              {showFailureIcon && span.statusCode === 2 && (
+                <FailureIcon className="even-failure-icon" aria-hidden="true" />
+              )}
             </span>
           </div>
           {children.length > 0 && isExpanded && (
@@ -788,7 +798,7 @@ function Timeline({
               durationLabels[index].split(" ");
             const failed = span.statusCode === 2;
             const timingText = timing
-              ? `Starts at ${formatDuration(timing.offsetMs)}. Duration ${formatDuration(timing.durationMs)}.`
+              ? `Starts at ${formatDuration(timing.offsetMs)}.`
               : "Timing unavailable.";
             const description = [
               failed && "Error.",
@@ -811,10 +821,12 @@ function Timeline({
                   className="even-span-timeline-row"
                   data-span-id={span.spanId}
                   data-error={failed || undefined}
-                  aria-label={label}
+                  aria-label={
+                    timing ? `${label} ${durationLabels[index]}` : label
+                  }
                   aria-description={description}
                   aria-pressed={selected === span.spanId}
-                  tooltip={`${label}. ${description}`}
+                  tooltip={`${label}. ${description}${timing ? ` Duration ${durationLabels[index]}.` : ""}`}
                   onClick={() => {
                     revealTiming(timing);
                     select(span.spanId);
@@ -827,11 +839,17 @@ function Timeline({
                       stepDepth={stepDepth}
                       Icon={getIcon?.(span)}
                       EndIcon={getEndIcon?.(span)}
-                    />
+                    />{" "}
                     <span
                       className="even-span-timeline-duration"
                       aria-hidden="true"
                     >
+                      {failed && (
+                        <FailureIcon
+                          className="even-failure-icon"
+                          aria-hidden="true"
+                        />
+                      )}
                       {durationValue}
                       {durationUnit && (
                         <>

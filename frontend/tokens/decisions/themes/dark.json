@@ -1,6 +1,29 @@
 {
   "decision": {
     "color": {
+      "status": {
+        "info": {
+          "notice-surface": {
+            "$type": "color",
+            "$value": "{options.color.blue.1}",
+            "$description": "Borderless feedback paired with matching status text and icons."
+          }
+        },
+        "warning": {
+          "notice-surface": {
+            "$type": "color",
+            "$value": "{options.color.amber.1}",
+            "$description": "Borderless feedback paired with matching status text and icons."
+          }
+        },
+        "error": {
+          "notice-surface": {
+            "$type": "color",
+            "$value": "{options.color.red.1}",
+            "$description": "Borderless feedback paired with matching status text and icons."
+          }
+        }
+      },
       "icon": {
         "muted": {
           "$type": "color",

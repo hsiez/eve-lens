@@ -5,14 +5,14 @@ import userEvent from "@testing-library/user-event";
 import { AgentSelector } from "./AgentSelector";
 import { agents } from "../../test/fixtures";
 
-test("displays agent names and reports the selected routing ID", async () => {
+test("replaces an unknown selection with the selected routing ID", async () => {
   const user = userEvent.setup();
   const change = vi.fn();
   render(
     <AgentSelector agents={agents} value="missing" onValueChange={change} />,
   );
   await user.click(screen.getByRole("combobox"));
-  await user.click(await screen.findByRole("option", { name: "Research" }));
+  await user.click(await screen.findByRole("option", { name: "research" }));
   expect(change).toHaveBeenCalledWith("research");
 });
 

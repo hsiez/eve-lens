@@ -4,7 +4,6 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 import { Conversation } from "./Conversation";
 import userEvent from "@testing-library/user-event";
 import { Disclosure } from "../Disclosure/Disclosure";
-import { ViewExecutionAction } from "../ViewExecutionAction/ViewExecutionAction";
 
 test("chat appearance keeps each author accessible without displaying raw role labels", () => {
   render(
@@ -131,13 +130,7 @@ test.each([true, false])(
     function DeferredExecution() {
       const [ready, setReady] = React.useState(false);
       finish = () => setReady(true);
-      return (
-        <ViewExecutionAction
-          pending={!ready}
-          traces={ready ? [{ traceId: "trace-1" }] : []}
-          hrefForTrace={(id) => `#${id}`}
-        />
-      );
+      return ready ? <a href="#trace-1">View execution</a> : null;
     }
     render(
       <Conversation

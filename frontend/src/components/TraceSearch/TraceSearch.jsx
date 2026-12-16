@@ -1,3 +1,4 @@
+import { Notice } from "../Notice/Notice";
 import React, { useId, useRef } from "react";
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Tooltip } from "../Tooltip/Tooltip";
@@ -25,6 +26,7 @@ export function TraceSearch({
   inputProps = {},
 }) {
   const id = useId();
+  const field = useRef(null);
   const actions = useRef(null);
   const showTokens =
     !error &&
@@ -44,6 +46,7 @@ export function TraceSearch({
   ].filter(({ items }) => items.length > 0);
   return (
     <form
+      ref={field}
       className={classes("even-trace-search even-field", className)}
       style={style}
       role="search"
@@ -142,6 +145,7 @@ export function TraceSearch({
         </div>
         <OverlayPortal portal={Autocomplete.Portal}>
           <Autocomplete.Positioner
+            anchor={field}
             className="even-positioner"
             sideOffset={4}
             align="start"
@@ -177,11 +181,13 @@ export function TraceSearch({
       <button type="submit" hidden>
         Search
       </button>
-      {error && (
-        <p className="even-field-error" id={`${id}-error`} role="alert">
-          {error}
-        </p>
-      )}
+      <div className="even-feedback-slot">
+        {error && (
+          <Notice variant="inline" aria-live="polite" id={`${id}-error`}>
+            {error}
+          </Notice>
+        )}
+      </div>
     </form>
   );
 }

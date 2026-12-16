@@ -15,11 +15,12 @@ const fields = new Set([
 const lower = (value) => String(value ?? '').toLowerCase();
 
 export function parseTraceQuery(query) {
-  if (typeof query !== 'string' || query.length > 2000 || query.includes('\0'))
-    return {
-      tokens: [],
-      error: 'Search must be a string of at most 2000 characters.',
-    };
+  if (typeof query !== 'string')
+    return { tokens: [], error: 'Invalid search. Enter text.' };
+  if (query.length > 2000)
+    return { tokens: [], error: 'Search too long. Use 2,000 characters or fewer.' };
+  if (query.includes('\0'))
+    return { tokens: [], error: 'Invalid character. Retype the search.' };
   const tokens = [];
   let index = 0;
   while (index < query.length) {
@@ -42,21 +43,26 @@ export function parseTraceQuery(query) {
       }
     }
     if (quoted)
-      return { tokens, error: 'Close the quote to finish this search.' };
+      return { tokens, error: 'Missing closing quote. Add " at the end.' };
     const field = colon < 0 ? 'text' : value.slice(0, colon).toLowerCase();
     const term = colon < 0 ? value : value.slice(colon + 1);
     if (field !== 'text' && !fields.has(field))
       return {
         tokens,
-        error: `Unknown field “${field}”. Try tool, agent, input, output, or duration.`,
+        error: field && field.length <= 32
+          ? `Unknown field “${field}”. Try tool:read_logs`
+          : 'Invalid field. Try tool:read_logs',
       };
-    if (!term.trim())
+    if (field === 'tool.status' || field === 'has') {
+      if (term !== 'error')
+        return { tokens, error: `Invalid filter. Use ${field}:error` };
+    } else if (!term.trim() && field !== 'duration')
       return {
         tokens,
-        error: `Add a value${field === 'text' ? '' : ` after ${field}:`}.`,
+        error: field === 'text'
+          ? 'Empty phrase. Add text between the quotes.'
+          : `Missing value. Try ${field}:${field === 'tool' ? 'read_logs' : 'example'}`,
       };
-    if ((field === 'tool.status' || field === 'has') && term !== 'error')
-      return { tokens, error: `${field}: supports “error”.` };
     let comparison;
     if (field === 'duration') {
       const match = /^(>=|<=|>|<|=)?(\d+(?:\.\d+)?)(ms|s)$/u.exec(term);
@@ -66,7 +72,7 @@ export function parseTraceQuery(query) {
       )
         return {
           tokens,
-          error: 'Use a duration such as duration:>3s or duration:>=500ms.',
+          error: 'Invalid duration. Try duration:>3s',
         };
       comparison = {
         operator: match[1] ?? '=',
@@ -74,7 +80,7 @@ export function parseTraceQuery(query) {
       };
     }
     if (tokens.length >= 32)
-      return { tokens, error: 'Use at most 32 search terms.' };
+      return { tokens, error: 'Too many terms. Use 32 or fewer.' };
     tokens.push({
       field,
       value: term,

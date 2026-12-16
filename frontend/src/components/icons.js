@@ -1,5 +1,9 @@
 export { LightThemeIcon, DarkThemeIcon } from "./ThemeHelmets";
 export {
+  CircleAlert as IssueIcon,
+  TriangleAlert as WarningIcon,
+  Info as InfoIcon,
+  CircleX as FailureIcon,
   ListTree as TraceIcon,
   Clock as TimelineIcon,
   MessageSquare as ChatIcon,

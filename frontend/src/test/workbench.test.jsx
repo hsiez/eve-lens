@@ -18,6 +18,9 @@ test("creates an isolated playground session and sends text through the composer
   expect(screen.getByRole("log")).toHaveTextContent("Inspect deployment");
   await user.click(screen.getByRole("button", { name: "New session" }));
   expect(screen.getByRole("log")).not.toHaveTextContent("Inspect deployment");
+  await user.click(screen.getByRole("combobox", { name: "Session" }));
+  await user.click(await screen.findByRole("option", { name: "fixture-1" }));
+  expect(screen.getByRole("log")).toHaveTextContent("Inspect deployment");
 });
 
 test("the simulated reload adds the newest occurrence to the fixture timeline", async () => {

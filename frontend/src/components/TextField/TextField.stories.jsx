@@ -24,8 +24,8 @@ export const Error = {
     return (
       <TextField
         label="Query"
-        error="Invalid expression"
-        defaultValue="status:"
+        error="Missing value. Try tool:read_logs"
+        defaultValue="tool:"
       />
     );
   },

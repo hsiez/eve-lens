@@ -10,3 +10,20 @@ test("announces urgent failures separately from ordinary status", () => {
   rerender(<Notice urgent>Read failed</Notice>);
   expect(screen.getByRole("alert")).toHaveTextContent("Read failed");
 });
+
+test.each([
+  ["info", "info"],
+  ["warning", "warning"],
+  ["inline", "error"],
+  ["issue", "error"],
+  ["blocked", "error"],
+])(
+  "%s communicates %s without forcing an interruption",
+  (variant, severity) => {
+    render(<Notice variant={variant}>Feedback</Notice>);
+    expect(screen.getByRole("status")).toHaveAttribute(
+      "data-severity",
+      severity,
+    );
+  },
+);
