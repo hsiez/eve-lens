@@ -27,6 +27,7 @@ export {
   GitFork as DelegationIcon,
   Database as MemoryIcon,
   ShieldQuestion as ApprovalIcon,
+  KeyRound as SignInIcon,
   CircleHelp as UnknownOperationIcon,
   Clipboard as ClipboardIcon,
   ClipboardCheck as ClipboardSuccessIcon,

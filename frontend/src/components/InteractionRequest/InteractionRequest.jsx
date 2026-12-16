@@ -4,7 +4,8 @@ import React, { useId, useRef, useState } from "react";
 import { signInEnding } from "eve/react";
 import { Button } from "../Button/Button";
 import { TextField } from "../TextField/TextField";
-import { ApprovalIcon, UnknownOperationIcon } from "../icons";
+import { RequestCard } from "../RequestCard/RequestCard";
+import { ApprovalIcon, SignInIcon, UnknownOperationIcon } from "../icons";
 import { classes } from "../presentation";
 
 function safeLink(value) {
@@ -23,7 +24,7 @@ export function InteractionRequest({
   className,
   ...props
 }) {
-  const titleId = useId();
+  const optionId = useId();
   const [text, setText] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
@@ -34,8 +35,13 @@ export function InteractionRequest({
     status === "open" && !answer && !!onRespond && request.kind !== "sign-in";
   const link = safeLink(request.signIn?.url ?? request.link?.url);
   const title = request.title ?? request.prompt;
-  const Icon =
-    request.kind === "question" ? UnknownOperationIcon : ApprovalIcon;
+  const signIn = request.kind === "sign-in";
+  const closedSignIn = signIn && status === "settled";
+  const Icon = signIn
+    ? SignInIcon
+    : request.kind === "question"
+      ? UnknownOperationIcon
+      : ApprovalIcon;
   const selected = request.options?.find(
     (option) => option.id === answer?.optionId,
   );
@@ -63,30 +69,34 @@ export function InteractionRequest({
   );
   const textError = error && error.optionId === undefined;
   return (
-    <section
-      aria-labelledby={titleId}
+    <RequestCard
       {...props}
       className={classes("even-interaction-request", className)}
       data-status={status}
+      icon={Icon}
+      title={title}
+      status={
+        closedSignIn
+          ? `Sign-in ${signInEnding(interaction.outcome ?? "withdrawn")}`
+          : status === "settled"
+            ? "Request closed"
+            : answer
+              ? "Response submitted"
+              : signIn
+                ? "Connection needed"
+                : canAnswer
+                  ? "Your response needed"
+                  : "Response paused"
+      }
+      tone={
+        closedSignIn && interaction.outcome === "failed"
+          ? "error"
+          : closedSignIn && interaction.outcome === "expired"
+            ? "warning"
+            : "neutral"
+      }
     >
-      <div className="even-interaction-request-heading">
-        <Icon aria-hidden="true" />
-        <div>
-          <p className="even-interaction-request-label">
-            {status === "settled"
-              ? "Request closed"
-              : answer
-                ? "Response submitted"
-                : request.kind === "sign-in"
-                  ? "Connection needed"
-                  : canAnswer
-                    ? "Your response needed"
-                    : "Response paused"}
-          </p>
-          <h3 id={titleId}>{title}</h3>
-        </div>
-      </div>
-      {request.title && request.prompt !== request.title && (
+      {!closedSignIn && request.title && request.prompt !== request.title && (
         <p>{request.prompt}</p>
       )}
       {status === "open" && request.signIn?.instructions && (
@@ -112,7 +122,7 @@ export function InteractionRequest({
                 variant={option.style === "primary" ? "primary" : "secondary"}
                 aria-describedby={
                   [
-                    option.description && `${titleId}-option-${index}`,
+                    option.description && `${optionId}-option-${index}`,
                     error?.optionId === option.id && errorId,
                   ]
                     .filter(Boolean)
@@ -125,7 +135,7 @@ export function InteractionRequest({
               </Button>
               {option.description && (
                 <p
-                  id={`${titleId}-option-${index}`}
+                  id={`${optionId}-option-${index}`}
                   className="even-interaction-request-note"
                 >
                   {option.description}
@@ -170,24 +180,13 @@ export function InteractionRequest({
           {selected?.label ?? answer.text ?? answer.optionId}
         </p>
       )}
-      {status === "settled" && (
-        <p className="even-interaction-request-note">
-          {request.kind === "sign-in" ? (
-            <>
-              Sign-in{" "}
-              <span>{signInEnding(interaction.outcome ?? "withdrawn")}</span>
-            </>
-          ) : (
-            (interaction.outcome ?? "Settled")
-          )}
-        </p>
+      {status === "settled" && !signIn && interaction.outcome && (
+        <p className="even-interaction-request-note">{interaction.outcome}</p>
       )}
       {status === "open" && answer && (
-        <p className="even-interaction-request-note">
-          Response submitted; waiting for the agent.
-        </p>
+        <p className="even-interaction-request-note">Waiting for the agent.</p>
       )}
       {pending && <p role="status">Submitting response…</p>}
-    </section>
+    </RequestCard>
   );
 }

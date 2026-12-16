@@ -3035,41 +3035,78 @@
   :where(.even-activity-panel[hidden]) {
     display: none;
   }
-  :where(.even-interaction-request) {
-    display: grid;
+  :where(.even-request-card) {
+    display: flex;
+    align-items: flex-start;
     gap: var(--even-space-gap-related);
     min-width: 0;
-    padding: var(--even-space-inset-compact);
-    border: var(--even-size-border-control) solid var(--even-border-control);
+    padding: var(--even-space-inset-default);
+    border: var(--even-size-border-control) solid var(--even-border-default);
     border-radius: var(--even-size-radius-control);
     background: var(--even-surface-control);
     color: var(--even-text-primary);
-    font-family: var(--even-font-ui);
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font: 400 var(--even-font-size-ui)/1.5 var(--even-font-ui);
+    overflow-wrap: anywhere;
   }
-  :where(.even-interaction-request-heading) {
-    display: flex;
-    align-items: start;
-    gap: var(--even-space-gap-related);
-  }
-  :where(.even-interaction-request-heading > svg) {
-    flex-shrink: 0;
+  :where(.even-request-card > svg) {
+    flex: none;
     width: var(--even-size-icon-default);
     height: var(--even-size-icon-default);
     margin-block-start: var(--even-space-gap-tight);
+    color: var(--even-text-secondary);
   }
-  :where(.even-interaction-request h3, .even-interaction-request p) {
+  :where(.even-request-content) {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--even-space-gap-related);
+  }
+  :where(.even-request-heading) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--even-space-gap-tight) var(--even-space-gap-related);
+  }
+  :where(
+    .even-request-heading h3,
+    .even-request-content > p,
+    .even-interaction-request-option p
+  ) {
     margin: 0;
   }
-  :where(.even-interaction-request h3) {
-    font-size: inherit;
-    overflow-wrap: anywhere;
+  :where(.even-request-heading h3) {
+    font: inherit;
+    font-weight: 500;
+    min-width: 0;
   }
-  :where(.even-interaction-request-label, .even-interaction-request-note) {
+  :where(.even-request-content > p, .even-interaction-request-note) {
     color: var(--even-text-secondary);
-    font-size: 0.75rem;
-    overflow-wrap: anywhere;
+  }
+  :where(.even-interaction-request-note) {
+    font-size: var(--even-font-size-caption);
+  }
+  :where(.even-request-status) {
+    min-width: 0;
+    font-size: var(--even-font-size-caption);
+    font-weight: 500;
+    color: var(--even-text-secondary);
+    background: var(--even-surface-active);
+    border-radius: var(--even-size-radius-pill);
+    padding-inline: var(--even-space-inset-compact);
+    line-height: 1.75;
+  }
+  :where(.even-request-status[data-tone="error"]) {
+    color: var(--even-status-error-text);
+    background: var(--even-status-error-notice-surface);
+  }
+  :where(.even-request-status[data-tone="warning"]) {
+    color: var(--even-status-warning-text);
+    background: var(--even-status-warning-notice-surface);
+  }
+  :where(.even-request-content > .even-button, .even-request-content > a) {
+    justify-self: start;
   }
   :where(.even-interaction-request a) {
     color: var(--even-text-link);

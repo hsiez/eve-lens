@@ -151,7 +151,11 @@ export async function checkTracePage(page, base, theme, axe) {
       Math.abs(frame.y + frame.height - results.y - results.height) <= 1,
     );
     assert.ok(controls.y + controls.height <= frame.y + 1);
-    assert.ok(Math.abs(controls.x + controls.width - viewport.width) <= 1);
+    const explorer = await page.locator(".even-home-explorer").boundingBox();
+    assert.ok(
+      Math.abs(controls.x + controls.width - explorer.x - explorer.width) <= 1,
+      "Controls span the inset explorer through the drawer edge",
+    );
     assert.equal(await preview.locator("header").count(), 1);
     const panelHeader = preview.locator("header");
     const heading = await panelHeader.boundingBox();

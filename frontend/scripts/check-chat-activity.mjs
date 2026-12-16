@@ -296,9 +296,7 @@ export async function checkChatActivity(page, base, theme, axe) {
   await audit();
   await open("workbench-interactionrequest--approval");
   await page.getByRole("button", { name: "Allow", exact: true }).click();
-  await page
-    .getByText("Response submitted; waiting for the agent.", { exact: true })
-    .waitFor();
+  await page.getByText("Waiting for the agent.", { exact: true }).waitFor();
   assert.equal(
     await page.getByText("Request closed", { exact: true }).count(),
     0,
@@ -447,9 +445,7 @@ export async function checkChatActivity(page, base, theme, axe) {
   );
   await audit();
   await page.getByRole("button", { name: "Allow", exact: true }).click();
-  await page
-    .getByText("Response submitted; waiting for the agent.", { exact: true })
-    .waitFor();
+  await page.getByText("Waiting for the agent.", { exact: true }).waitFor();
   await page
     .getByRole("button", { name: "Next checkpoint", exact: true })
     .click();

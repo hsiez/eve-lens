@@ -32,9 +32,7 @@ test("submits native IDs, prevents duplicate pending commands, and waits for Eve
     />,
   );
   expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
-  expect(
-    screen.getByText("Response submitted; waiting for the agent."),
-  ).toBeVisible();
+  expect(screen.getByText("Waiting for the agent.")).toBeVisible();
   rerender(
     <InteractionRequest
       interaction={{
@@ -132,7 +130,7 @@ test("uses safe sign-in links and Eve’s sign-in outcome labels without submitt
       onRespond={respond}
     />,
   );
-  expect(screen.getByText("timed out")).toBeVisible();
+  expect(screen.getByText("Sign-in timed out")).toBeVisible();
   expect(screen.queryByRole("link")).toBeNull();
   expect(screen.queryByText("CODE")).toBeNull();
   expect(respond).not.toHaveBeenCalled();
@@ -189,3 +187,35 @@ test("a failed response describes only the action that was attempted", async () 
   expect(allow).not.toHaveAccessibleDescription(/Offline/);
   expect(screen.getAllByRole("alert")).toHaveLength(1);
 });
+
+test.each([
+  ["failed", "Sign-in failed"],
+  ["expired", "Sign-in timed out"],
+  ["declined", "Sign-in declined"],
+  ["withdrawn", "Sign-in cancelled"],
+])(
+  "a closed sign-in shows one %s outcome and removes expired instructions",
+  (outcome, label) => {
+    render(
+      <InteractionRequest
+        interaction={{
+          status: "settled",
+          outcome,
+          request: {
+            kind: "sign-in",
+            title: "Connect your account",
+            prompt: "Sign in to continue.",
+            signIn: { url: "https://example.com/sign-in" },
+          },
+        }}
+      />,
+    );
+    expect(
+      screen.getByRole("region", { name: "Connect your account" }),
+    ).toHaveAccessibleDescription(label);
+    expect(screen.getByRole("status")).toHaveTextContent(label);
+    expect(screen.queryByText("Request closed")).toBeNull();
+    expect(screen.queryByText("Sign in to continue.")).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
+  },
+);
