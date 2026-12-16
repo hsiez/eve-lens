@@ -4724,12 +4724,6 @@
     font-weight: 500;
     text-underline-offset: 0.22em;
   }
-  :where(.even-sessions-hint) {
-    display: block;
-    color: var(--even-text-secondary);
-    font-size: var(--even-font-size-ui);
-    margin-top: var(--even-space-gap-tight);
-  }
   :where(.even-tab-home .even-trace-empty-state) {
     min-height: clamp(
       var(--even-size-panel-minimum),

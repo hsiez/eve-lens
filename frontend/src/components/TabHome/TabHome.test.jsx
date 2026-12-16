@@ -197,11 +197,31 @@ test("refreshing recent sessions keeps loaded rows in place without a visible lo
   ).toHaveAttribute("aria-busy", "true");
 });
 
-test("only a workspace with agents offers a start-chat hint for an empty history", () => {
-  const { rerender } = render(<TabHome agents={[{ id: "root" }]} />);
-  expect(screen.getByText("Start a chat to see it here.")).toBeVisible();
-  rerender(<TabHome agents={[]} onChoose={vi.fn()} />);
-  expect(screen.queryByText("Start a chat to see it here.")).toBeNull();
+test("Open chat follows New Chat routing only for an empty history with agents", async () => {
+  const user = userEvent.setup();
+  const choose = vi.fn();
+  const root = { id: "root" };
+  const { rerender } = render(<TabHome agents={[root]} onChoose={choose} />);
+  const action = () => screen.queryByRole("button", { name: "Open chat" });
+  expect(screen.getByText("No sessions yet")).toBeVisible();
+  action().focus();
+  await user.keyboard("{Enter}");
+  expect(choose).toHaveBeenCalledExactlyOnceWith("playground", {
+    agentId: "root",
+  });
+  rerender(<TabHome agents={[root, { id: "second" }]} onChoose={choose} />);
+  await user.click(action());
+  expect(choose).toHaveBeenLastCalledWith("playground");
+  rerender(
+    <TabHome
+      agents={[root]}
+      sessions={[{ agentId: "root", id: "saved" }]}
+      onChoose={choose}
+    />,
+  );
+  expect(action()).toBeNull();
+  rerender(<TabHome agents={[]} onChoose={choose} />);
+  expect(action()).toBeNull();
   expect(
     screen.getByRole("button", { name: "New Chat" }),
   ).toHaveAccessibleDescription("No agents in workspace.");

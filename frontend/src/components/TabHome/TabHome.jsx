@@ -25,6 +25,11 @@ export function TabHome({
   const id = useId();
   const labelledBy = (part) => `${label ? `${id}-context ` : ""}${id}-${part}`;
   const unavailable = !agents.length && !workspaceLoading;
+  const chatDisabled = !onChoose || !agents.length || workspaceLoading;
+  function openChat() {
+    if (agents.length === 1) onChoose("playground", { agentId: agents[0].id });
+    else onChoose("playground");
+  }
   const visibleSessions = sessions
     .filter((session) => agents.some((agent) => agent.id === session.agentId))
     .slice(0, 5);
@@ -58,12 +63,8 @@ export function TabHome({
               <Button
                 className="even-tab-home-choice"
                 aria-describedby={unavailable ? id + "-reason" : undefined}
-                disabled={!onChoose || !agents.length || workspaceLoading}
-                onClick={() =>
-                  agents.length === 1
-                    ? onChoose("playground", { agentId: agents[0].id })
-                    : onChoose("playground")
-                }
+                disabled={chatDisabled}
+                onClick={openChat}
               >
                 <NewChatIcon aria-hidden="true" focusable="false" />
                 <strong>New Chat</strong>
@@ -103,11 +104,14 @@ export function TabHome({
               !sessionsLoading &&
               !sessionsError &&
               !visibleSessions.length && (
-                <TraceEmptyState>
+                <TraceEmptyState
+                  action={
+                    <Button disabled={chatDisabled} onClick={openChat}>
+                      Open chat
+                    </Button>
+                  }
+                >
                   No sessions yet
-                  <span className="even-sessions-hint">
-                    Start a chat to see it here.
-                  </span>
                 </TraceEmptyState>
               )}
             <ul className="even-tab-home-sessions">
