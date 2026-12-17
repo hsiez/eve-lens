@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.2.0](https://github.com/hsiez/even/compare/v0.1.0...v0.2.0) (2026-12-17)
+
+
+### Features
+
+* **chat:** preview sent attachments and add a live Eve example ([#55](https://github.com/hsiez/even/issues/55)) ([63e6e64](https://github.com/hsiez/even/commit/63e6e64c3b7d5db1241be5fcc1f4eb43d0d6b187))
+* **installer:** choose the workbench release tested with local Eve ([70e359f](https://github.com/hsiez/even/commit/70e359fc4227e35a171413d0d7908301fe56a55d))
+* **installer:** choose the workbench release tested with local Eve ([9f2db2b](https://github.com/hsiez/even/commit/9f2db2bd5a20fde9b20b7fc9566bc970d6898252))
+* **installer:** choose the workbench release tested with local Eve ([#43](https://github.com/hsiez/even/issues/43)) ([70e359f](https://github.com/hsiez/even/commit/70e359fc4227e35a171413d0d7908301fe56a55d))
+* **release:** verify the workbench tarball before publishing ([b2b923d](https://github.com/hsiez/even/commit/b2b923dd2089fd1516cb6cd54fe160fd9fc622b6))
+* **release:** verify the workbench tarball before publishing ([76880f8](https://github.com/hsiez/even/commit/76880f89ffd45e5eac78463998b508c96d4dfd32))
+* **release:** verify the workbench tarball before publishing ([#42](https://github.com/hsiez/even/issues/42)) ([b2b923d](https://github.com/hsiez/even/commit/b2b923dd2089fd1516cb6cd54fe160fd9fc622b6))
+* **trace:** refine the tree and timeline views ([#46](https://github.com/hsiez/even/issues/46)) ([0bccd94](https://github.com/hsiez/even/commit/0bccd94735aaff97022a95f50565bbce5bfc2625))
+* **ui:** standardize feedback and empty states across the workbench ([#53](https://github.com/hsiez/even/issues/53)) ([005239b](https://github.com/hsiez/even/commit/005239bc14eeebfdd729eb7b428d03bc2ae4e42a))
+* **website:** explain what ships with eve-reader and align the architecture section ([#50](https://github.com/hsiez/even/issues/50)) ([e3bcc0f](https://github.com/hsiez/even/commit/e3bcc0f393c2a1a31e026566a02388fca2747b78))
+
+
+### Bug Fixes
+
+* **ci:** give the Eve credential check an authored fixture ([9afdfa6](https://github.com/hsiez/even/commit/9afdfa66a3e631b1023cd632c773cc9d7afab77e))
+* **ci:** use real test results for the Eve compatibility gate ([9ca295d](https://github.com/hsiez/even/commit/9ca295d057113ff3c35d0f1953ff7d20ef2f3609))
+* **installer:** check the Eve lock before changing the project ([d211aca](https://github.com/hsiez/even/commit/d211acac01923bfe820f1b2c8b9934e7194ddcf9))
+* **release:** test installed code and reject stale publish retries ([dce7926](https://github.com/hsiez/even/commit/dce7926ce1ca10f32a0a5369762e37dd6509f619))
+* **trace:** align clipped bars with timeline edges ([#47](https://github.com/hsiez/even/issues/47)) ([e0ef0fe](https://github.com/hsiez/even/commit/e0ef0fe5fca3c6053e39f43c783ba6b7b84fb7f0))
+* **traces:** polish workspace search and trace rows ([c7799fb](https://github.com/hsiez/even/commit/c7799fbb4e5f09dd07b6612d43cb12b44e28edc0))
+* **ui:** align trace headers and simplify chat navigation ([#52](https://github.com/hsiez/even/issues/52)) ([d5849cb](https://github.com/hsiez/even/commit/d5849cb96d3c55d31c9c943971d042b4c378672e))
+* **ui:** polish New Tab and trace metrics across the workbench and marketing demo ([#54](https://github.com/hsiez/even/issues/54)) ([6bc5ef0](https://github.com/hsiez/even/commit/6bc5ef005c29ca4feb31d5662abfad4b7563b8d7))
+* **ui:** standardize tooltips and reset copy feedback ([#51](https://github.com/hsiez/even/issues/51)) ([7374dec](https://github.com/hsiez/even/commit/7374dec6bfb07b250cdbd2c5fd9fe6eb8a112691))
+
+## Changelog
+
 ## Unreleased
 
 ### Added
