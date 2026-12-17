@@ -688,11 +688,8 @@ async function checkAttachmentConversation(page, open) {
   const chat = await page.locator(".even-playground").boundingBox();
   assert.ok(transcript.height >= 64, "The transcript retains a reading area");
   assert.ok(
-    Math.abs(
-      (await page.locator(".even-feedback-slot").boundingBox()).y -
-        (transcript.y + transcript.height),
-    ) < 1 && composer.y > transcript.y + transcript.height,
-    "The transcript meets the reserved feedback row above the composer as the draft grows",
+    Math.abs(composer.y - (transcript.y + transcript.height)) < 1,
+    "The transcript reaches the composer even when the draft grows",
   );
   assert.ok(controls.y + controls.height <= chat.y + chat.height);
   assert.equal(

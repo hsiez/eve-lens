@@ -9,6 +9,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { fixtureAttachments } from "../src/components/Playground/fixtures.js";
 import { chromium } from "playwright";
 import { loadEve } from "../../src/eve-adapter.js";
 import { startServer } from "../../src/server.js";
@@ -47,7 +48,7 @@ try {
     channelPath,
     (await readFile(channelPath, "utf8")).replace(
       "auth: localDev()",
-      "auth: localDev(), uploadPolicy: { maxBytes: 256 * 1024, allowedMediaTypes: ['text/*'] }",
+      "auth: localDev(), uploadPolicy: { maxBytes: 256 * 1024, allowedMediaTypes: ['text/*', 'application/pdf', 'image/png', 'application/zip', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'audio/wav', 'video/webm', 'application/octet-stream'] }",
     ),
   );
   await writeFile(
@@ -185,7 +186,7 @@ export default defineSandbox(() => environment.open());
   );
   await page
     .getByRole("tabpanel", { name: "Chat execution", exact: true })
-    .getByRole("heading", { name: "Chat execution", exact: true })
+    .getByRole("heading", { name: "Fixture prompt one", exact: true })
     .waitFor();
   await page
     .getByRole("button", { name: "Close Chat execution", exact: true })
@@ -380,7 +381,43 @@ export default defineSandbox(() => environment.open());
     await chat.getByRole("list", { name: "Attachments" }).count(),
     0,
   );
-  await chooser.setInputFiles(localReport);
+  const { pdf, image, document: word, code } = fixtureAttachments;
+  function localFile(part) {
+    return {
+      name: part.filename,
+      mimeType: part.mediaType,
+      buffer: Buffer.from(part.url.split(",")[1], "base64"),
+    };
+  }
+  const localPdf = localFile(pdf);
+  const archive = localFile(fixtureAttachments.archive);
+  const unknown = localFile(fixtureAttachments.unknown);
+  const audio = localFile(fixtureAttachments.audio);
+  const video = localFile(fixtureAttachments.video);
+  await chooser.setInputFiles([
+    localReport,
+    localPdf,
+    localFile(image),
+    localFile(word),
+    localFile(code),
+    archive,
+    audio,
+    video,
+    unknown,
+  ]);
+  const caption = "Inspect these attachments";
+  await chat
+    .getByRole("textbox", { name: "Message", exact: true })
+    .fill(caption);
+  const uploadGate = Promise.withResolvers();
+  await page.route(
+    "**/eve/v1/session/*",
+    async (route) => {
+      await uploadGate.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   const repliesBeforeFile = await chat
     .getByRole("article", { name: "assistant message" })
     .count();
@@ -389,6 +426,33 @@ export default defineSandbox(() => environment.open());
     name: "local-report.txt",
     exact: true,
   });
+  const sentMessage = chat
+    .getByRole("article", { name: "user message" })
+    .filter({ hasText: caption });
+  async function checkAttachmentOrder() {
+    await sentMessage
+      .getByText(caption, { exact: true })
+      .waitFor({ timeout: 5000 });
+    assert.equal(await sentMessage.getByText(/\[file:/).count(), 0);
+    const report = sentMessage.getByRole("button", {
+      name: localReport.name,
+      exact: true,
+    });
+    const pdfCard = sentMessage.getByRole("button", {
+      name: localPdf.name,
+      exact: true,
+    });
+    const bubble = sentMessage.getByText(caption, { exact: true });
+    const bounds = await Promise.all(
+      [report, pdfCard, bubble].map((item) => item.boundingBox()),
+    );
+    assert.ok(bounds[0].y < bounds[1].y && bounds[1].y < bounds[2].y);
+  }
+  try {
+    await checkAttachmentOrder();
+  } finally {
+    uploadGate.resolve();
+  }
   await reportCard.waitFor({ timeout: 60000 });
   await reportCard.click();
   const reportInspector = chat.getByRole("complementary", {
@@ -413,6 +477,48 @@ export default defineSandbox(() => environment.open());
     await chat.getByRole("list", { name: "Attachments" }).count(),
     0,
   );
+  await checkAttachmentOrder();
+  const pdfCard = chat.getByRole("button", { name: pdf.filename, exact: true });
+  const header = chat.locator(".even-playground-header");
+  const tracesLink = header.getByRole("button", {
+    name: "Traces",
+    exact: true,
+  });
+  const tracesPosition = await tracesLink.boundingBox();
+  await pdfCard.click();
+  const pdfInspector = chat.getByRole("complementary", { name: pdf.filename });
+  const preview = pdfInspector.getByRole("img", {
+    name: pdf.filename + ", page 1",
+  });
+  await preview.waitFor();
+  assert.deepEqual(
+    await tracesLink.boundingBox(),
+    tracesPosition,
+    "Opening a file leaves the chat header in place",
+  );
+  const headerBounds = await header.boundingBox();
+  assert.equal(
+    (await pdfInspector.boundingBox()).y,
+    headerBounds.y + headerBounds.height,
+    "Attachment drawer starts below the chat header",
+  );
+  assert.ok(
+    await preview.evaluate((canvas) => {
+      const context = canvas.getContext("2d");
+      const pixels = context.getImageData(
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      ).data;
+      return pixels.some(
+        (value, index) => index % 4 === 0 && value !== pixels[0],
+      );
+    }),
+    "The sent PDF renders visible content after Eve settles the message",
+  );
+  await page.keyboard.press("Escape");
+  await pdfInspector.waitFor({ state: "hidden" });
   await chooser.setInputFiles({
     name: "rejected-report.txt",
     mimeType: "text/plain",
@@ -421,12 +527,53 @@ export default defineSandbox(() => environment.open());
   await chat
     .getByRole("textbox", { name: "Message", exact: true })
     .fill("Keep this attachment draft");
+  const chatBounds = () =>
+    chat.evaluate((panel) => {
+      const log = panel.querySelector('[role="log"]');
+      const composer = panel.querySelector(".even-composer");
+      return [
+        log.getBoundingClientRect().bottom,
+        composer.getBoundingClientRect().top,
+        log.scrollTop,
+      ];
+    });
+  const beforeRejection = await chatBounds();
+  assert.equal(
+    beforeRejection[0],
+    beforeRejection[1],
+    "The conversation reaches the composer",
+  );
   await chat.getByRole("button", { name: "Send message", exact: true }).click();
   const rejection = chat
     .getByRole("alert")
     .filter({ hasText: /Upload too large. Choose a smaller file/ })
     .first();
   await rejection.waitFor();
+  assert.deepEqual(
+    await chatBounds(),
+    beforeRejection,
+    "Feedback leaves the transcript and composer in place",
+  );
+  assert.ok(
+    await rejection.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      const log = node
+        .closest(".even-playground-chat")
+        .querySelector('[role="log"]')
+        .getBoundingClientRect();
+      return (
+        box.top >= log.top &&
+        box.bottom <= log.bottom &&
+        node.contains(
+          document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2,
+          ),
+        )
+      );
+    }),
+    "The upload error is visible over the transcript",
+  );
   assert.equal(
     await page.evaluate(() =>
       window.attachmentReads.includes("rejected-report.txt"),
@@ -449,7 +596,7 @@ export default defineSandbox(() => environment.open());
       ).status;
     return {
       type: await check({
-        files: [{ filename: "blocked.png", mediaType: "image/png", size: 16 }],
+        files: [{ filename: "blocked.gif", mediaType: "image/gif", size: 16 }],
         textParts: 0,
       }),
       parts: await check({
@@ -499,8 +646,8 @@ export default defineSandbox(() => environment.open());
   assert.equal(new URL(page.url()).searchParams.get("view"), "chat");
   assert.ok(new URL(page.url()).searchParams.get("session"));
   const inventoryGate = Promise.withResolvers();
-  const chunkGate = Promise.withResolvers();
-  const chunkRequested = Promise.withResolvers();
+  const streamGate = Promise.withResolvers();
+  const sessionStream = "**/eve/v1/session/*/stream*";
   await page.route(
     "**/api/v1/agents",
     async (route) => {
@@ -510,10 +657,9 @@ export default defineSandbox(() => environment.open());
     { times: 1 },
   );
   await page.route(
-    "**/assets/ConnectedPlayground-*.js",
+    sessionStream,
     async (route) => {
-      chunkRequested.resolve();
-      await chunkGate.promise;
+      await streamGate.promise;
       await route.continue();
     },
     { times: 1 },
@@ -535,19 +681,85 @@ export default defineSandbox(() => environment.open());
     .locator('.even-loading-skeleton[data-appearance="chat"]:visible')
     .waitFor();
   const connectingGeometry = await chatGeometry();
+  const streamRequested = page.waitForRequest(sessionStream);
   inventoryGate.resolve();
-  await chunkRequested.promise;
+  await streamRequested;
   await page
     .locator(".even-playground-header .even-agent-path:visible")
     .waitFor();
   const loadingGeometry = await chatGeometry();
-  chunkGate.resolve();
+  streamGate.resolve();
   await page
     .getByRole("tabpanel", { name: "Playground 1", exact: true })
     .getByRole("article", { name: "assistant message" })
     .first()
     .waitFor();
   const readyGeometry = await chatGeometry();
+  await checkAttachmentOrder();
+  const pdfResponse = page.waitForResponse(
+    (response) =>
+      response.url().includes("/attachments/") &&
+      response.request().method() === "GET",
+  );
+  await pdfCard.click();
+  await preview.waitFor();
+  const cachedPdf = await pdfResponse;
+  assert.deepEqual(
+    await cachedPdf.body(),
+    localPdf.buffer,
+    "One click after reload opens the original PDF",
+  );
+  assert.equal(cachedPdf.headers()["cache-control"], "no-store");
+  assert.equal(await pdfInspector.locator("input[type=file]").count(), 0);
+  await page.keyboard.press("Escape");
+  await pdfInspector.waitFor({ state: "hidden" });
+  async function inspectFile(file, check) {
+    await chat.getByRole("button", { name: file.name, exact: true }).click();
+    const panel = chat.getByRole("complementary", { name: file.name });
+    await check(panel);
+    const link = panel.getByRole("button", { name: "Download file" });
+    await link.waitFor();
+    assert.equal(await link.getAttribute("download"), file.name);
+    await page.keyboard.press("Escape");
+    await panel.waitFor({ state: "hidden" });
+  }
+  await inspectFile(localReport, (panel) =>
+    panel.getByText(/^a{100}/).waitFor(),
+  );
+  await inspectFile(localFile(image), async (panel) => {
+    const img = panel.getByRole("img", { name: image.filename });
+    await img.evaluate((node) => node.decode());
+    assert.ok(await img.evaluate((node) => node.naturalWidth > 0));
+  });
+  await inspectFile(localFile(word), (panel) =>
+    panel.locator(".even-message-preview-text").waitFor(),
+  );
+  await inspectFile(localFile(code), (panel) =>
+    panel.getByText(/export const refresh/).waitFor(),
+  );
+  await inspectFile(archive, (panel) =>
+    panel.getByText(/reports\/summary.csv/).waitFor(),
+  );
+  for (const file of [audio, video]) {
+    await inspectFile(file, async (panel) => {
+      const player = panel.locator("audio[controls],video[controls]");
+      await player.waitFor();
+      await page.waitForFunction(
+        (node) => node.readyState >= 1,
+        await player.elementHandle(),
+        { timeout: 5000 },
+      );
+    });
+  }
+  await inspectFile(unknown, async (panel) => {
+    await panel.getByText("Preview unavailable for this file type.").waitFor();
+    const download = page.waitForEvent("download");
+    await panel.getByRole("button", { name: "Download file" }).click();
+    assert.deepEqual(
+      await readFile(await (await download).path()),
+      unknown.buffer,
+    );
+  });
   for (const geometry of [connectingGeometry, loadingGeometry]) {
     for (const [index, value] of geometry.entries()) {
       assert.ok(
@@ -644,7 +856,7 @@ export default defineSandbox(() => environment.open());
   );
   assert.deepEqual(errors, []);
   console.log(
-    "Real Eve hook, native streaming proxy, local attachments above 64 KiB, preflight of authored size/type and native part limits before reading files, rejection/retry, streamed messages, independent tabs, retained drafts and accessibility passed.",
+    "Real Eve hook, native streaming proxy, sent and reopened mixed attachments, local attachments above 64 KiB, preflight of authored size/type and native part limits before reading files, rejection/retry, streamed messages, independent tabs, retained drafts and accessibility passed.",
   );
 } finally {
   await browser?.close();

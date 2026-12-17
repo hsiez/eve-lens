@@ -215,7 +215,11 @@ try {
     name: "Trace inspector",
   });
   await inspector
-    .getByRole("treeitem", { name: "Recorded lookup 1" })
+    .getByRole("navigation", { name: "Agent execution ancestry" })
+    .getByText("Recorded lookup 1", { exact: true })
+    .waitFor();
+  await inspector
+    .getByRole("treeitem", { name: "Tool lookup", selected: true })
     .waitFor();
   assert.ok((await inspector.innerText()).includes("gen_ai.tool.call.result"));
   await page.evaluate(axe);
@@ -363,7 +367,12 @@ try {
   );
   await page.getByRole("button", { name: "Project menu" }).click();
   await page.getByRole("menuitemradio", { name: "Light", exact: true }).click();
+  await page.mouse.move(0, 0);
   await page.keyboard.press("Escape");
+  await page.getByRole("menu").waitFor({ state: "hidden" });
+  await page.locator('html[data-even-theme="light"]').waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator(".even-tooltip-popup").waitFor({ state: "hidden" });
   await page.screenshot({ path: "/tmp/even-live-workbench-light.png" });
   const write = await page.evaluate(async () => {
     const response = await fetch("/api/v1/sessions", {

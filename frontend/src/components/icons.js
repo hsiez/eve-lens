@@ -13,6 +13,7 @@ export {
   EllipsisVertical as MoreOptionsIcon,
   Check as SelectedIcon,
   X as CloseIcon,
+  Download as DownloadIcon,
   Plus as AddIcon,
   Dot as StepIcon,
   Hammer as ToolIcon,

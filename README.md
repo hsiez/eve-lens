@@ -4,6 +4,22 @@ Local browser workbench and backend adapter for a project's installed Eve. Requi
 
 See the [changelog](CHANGELOG.md) for recent changes.
 
+## Try a live agent
+
+The [live example](examples/live-agent) runs a real Eve agent with the local ChatGPT provider. Use Node.js 24 or later and a signed-in Codex CLI on your PATH. Check with `codex login status` and run `codex login` if needed. Messages and tool results go to the model and count toward your ChatGPT subscription usage.
+
+Install once from the repository root. Skip the first two commands if you already installed the workbench dependencies.
+
+```sh
+npm ci
+npm --prefix frontend ci
+npm --prefix examples/live-agent ci
+```
+
+Run `npm run dev:live` to build the UI and open the workbench on this project. Choose **New Chat** and ask “Use get_time to show the current time in UTC and Tokyo.” Open **View trace** on the reply to inspect the model calls and the clock result. The agent disables optional default tools and provides a read-only UTC clock.
+
+Use this private npm project for manual installer testing, too. It pins Eve independently of the workbench. Local sessions, traces and search data stay under the example’s ignored `.eve/` and `.even/` directories. The automated tests still use the deterministic fixture and need no provider sign-in.
+
 ## Launch
 
 From this checkout, install and build once, then launch:
@@ -53,9 +69,9 @@ Trace tabs retain their own query and recent searches, column widths, scroll pos
 
 The `list-tree` icon identifies trace tabs; `message-square` identifies chat playgrounds. **Playground tabs support live conversations through Eve’s `useEveAgent` hook.** Select an agent, then send a message to create the session and start execution. Opening a tab alone does not start Eve. Each tab owns an independent session and draft, retained while switching tabs. Agent selection locks after the first send; open another playground to talk to a different agent. Closing a tab stops reading its stream; it does not cancel the agent. Use **Stop** to request cancellation while keeping the stream open until Eve confirms the outcome.
 
-The conversation renders Eve text, optional reasoning, tool/skill/subagent call states, input/output details, approval choices, freeform questions, sign-in links, attachments as filenames, and structured results. Delegated agent activity stays inline in the main conversation. The chat does not open nested child transcripts or subscribe to their separate streams; answer relayed requests in the parent conversation. Unknown part types remain inspectable. The composer shows Stop during an active Eve turn and preserves the next draft until the turn ends. **Reconnect conversation** catches up the existing session without submitting the prompt again. No session/draft persistence across page reloads or TUI-session import is provided yet. Storybook previews use synthetic data and do not run agents.
+The conversation renders Eve text, optional reasoning, tool/skill/subagent call states, input/output details, approval choices, freeform questions, sign-in links, attachment cards, and structured results. Delegated agent activity stays inline in the main conversation. The chat does not open nested child transcripts or subscribe to their separate streams; answer relayed requests in the parent conversation. Unknown part types remain inspectable. The composer shows Stop during an active Eve turn and preserves the next draft until the turn ends. **Reconnect conversation** catches up the existing session without submitting the prompt again. Reloading the page restores sessions in the current launch. Unsent drafts stay in memory only. Storybook previews use synthetic data and do not run agents.
 
-The paperclip selects local files. Send submits text and file parts through `useEveAgent.send`; file-only messages are supported. Files are read only on Send, and rejected sends retain the draft and attachments. Eve owns encoding, its configured file-size/type policy, workspace staging and message projection. The bridge streams native bodies without imposing a separate upload policy or buffering/re-encoding attachment JSON. No external storage, URL upload or object URL is used.
+The paperclip selects local files. Send submits text and file parts through `useEveAgent.send`; file-only messages are supported. Files are read only on Send, and rejected sends retain the draft and attachments. Eve owns encoding, its configured file-size/type policy, workspace staging and message projection. The bridge forwards native bodies unchanged. For messages with attachments the bridge inspects a copy of requests up to 48 MiB and retains up to 24 MiB of file bytes in launch memory (8 MiB per file, oldest evicted first). Opening a card after reload looks up the original by agent, session, delivery and part index. The panel uses temporary browser object URLs for media and downloads.
 
 The same-origin bridge is mounted under `/api/v1/agents/:agentId/eve/v1/session`: POST creates a session; POST `/:sessionId` sends messages or interaction answers; POST `/:sessionId/{cancel,clear,compact,end}` forwards controls; GET `/:sessionId/stream` and `/:sessionId/descendants/stream` preserve Eve’s NDJSON protocol and replay headers. The hook uses `/api/v1/agents/:agentId` as its `baseUrl`. Even’s existing cookie authentication and origin checks apply, runtime credentials stay server-side, and session access remains scoped to the agent and current Even launch. The older `/sessions` SSE API remains available for programmatic clients.
 

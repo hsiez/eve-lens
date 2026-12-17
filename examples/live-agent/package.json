@@ -1,0 +1,11 @@
+{
+  "name": "even-live-agent",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "eve": "1.0.0-rc.6"
+  },
+  "devDependencies": {
+    "just-bash": "^3.6.4"
+  }
+}

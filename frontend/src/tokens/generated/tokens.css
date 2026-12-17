@@ -322,6 +322,7 @@
   --even-dimension-512: 32rem; /** 512px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-640: 40rem; /** 640px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-768: 48rem; /** 768px equivalent at a 16px root; do not fix the user's root font size. */
+  --even-dimension-864: 54rem; /** 864px equivalent at a 16px root. */
   --even-dimension-1088: 68rem; /** 1088px equivalent at a 16px root, for a desktop demo with tabular content. */
   --even-dimension-1152: 72rem; /** 1152px equivalent at a 16px root, for wide page content. */
   --even-dimension-1440: 90rem; /** 1440px equivalent at a 16px root, for wide embedded workspaces. */
@@ -769,6 +770,9 @@
   --even-size-panel-preferred: var(
     --even-dimension-384
   ); /** Preferred width, not a fixed or minimum viewport width. */
+  --even-size-panel-reading: var(
+    --even-dimension-864
+  ); /** Maximum width for a centered reading column and its aligned controls. */
   --even-size-panel-wide: var(
     --even-dimension-768
   ); /** Preferred width for broad structured inspection panes; allow narrower containers to constrain it. */
@@ -1237,6 +1241,7 @@
   --even-dimension-512: 32rem; /** 512px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-640: 40rem; /** 640px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-768: 48rem; /** 768px equivalent at a 16px root; do not fix the user's root font size. */
+  --even-dimension-864: 54rem; /** 864px equivalent at a 16px root. */
   --even-dimension-1088: 68rem; /** 1088px equivalent at a 16px root, for a desktop demo with tabular content. */
   --even-dimension-1152: 72rem; /** 1152px equivalent at a 16px root, for wide page content. */
   --even-dimension-1440: 90rem; /** 1440px equivalent at a 16px root, for wide embedded workspaces. */
@@ -1674,6 +1679,9 @@
   --even-size-panel-preferred: var(
     --even-dimension-384
   ); /** Preferred width, not a fixed or minimum viewport width. */
+  --even-size-panel-reading: var(
+    --even-dimension-864
+  ); /** Maximum width for a centered reading column and its aligned controls. */
   --even-size-panel-wide: var(
     --even-dimension-768
   ); /** Preferred width for broad structured inspection panes; allow narrower containers to constrain it. */

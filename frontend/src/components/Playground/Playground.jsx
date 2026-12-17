@@ -58,6 +58,7 @@ export function Playground({
   disabled = false,
   onSend,
   onValidateAttachments,
+  onLoadAttachment,
   onRespond,
   onCancel,
   onResume,
@@ -141,38 +142,38 @@ export function Playground({
       data-layout={welcome ? "welcome" : "conversation"}
       aria-label={props["aria-label"] ?? "Chat playground"}
     >
+      {hasConversation &&
+        (conversationHeader || showTraces || loadingHistory) && (
+          <header className="even-playground-header">
+            <div className="even-playground-header-row">
+              <div className="even-playground-header-context">
+                {conversationHeader ??
+                  (loadingHistory && (
+                    <span
+                      className="even-playground-path-placeholder"
+                      aria-hidden="true"
+                    />
+                  ))}
+              </div>
+              {showTraces && (
+                <Button
+                  className="even-playground-header-traces"
+                  variant="ghost"
+                  size="compact"
+                  onClick={() => onOpenSessionTraces(sessionId)}
+                >
+                  Traces
+                  <OpenExecutionIcon
+                    className="even-playground-header-trace-icon"
+                    aria-hidden="true"
+                  />
+                </Button>
+              )}
+            </div>
+          </header>
+        )}
       <div className="even-playground-layout">
         <div className="even-playground-chat">
-          {hasConversation &&
-            (conversationHeader || showTraces || loadingHistory) && (
-              <header className="even-playground-header">
-                <div className="even-playground-header-row">
-                  <div className="even-playground-header-context">
-                    {conversationHeader ??
-                      (loadingHistory && (
-                        <span
-                          className="even-playground-path-placeholder"
-                          aria-hidden="true"
-                        />
-                      ))}
-                  </div>
-                  {showTraces && (
-                    <Button
-                      className="even-playground-header-traces"
-                      variant="ghost"
-                      size="compact"
-                      onClick={() => onOpenSessionTraces(sessionId)}
-                    >
-                      Traces
-                      <OpenExecutionIcon
-                        className="even-playground-header-trace-icon"
-                        aria-hidden="true"
-                      />
-                    </Button>
-                  )}
-                </div>
-              </header>
-            )}
           <Conversation
             appearance="chat"
             headingLevel={2}
@@ -272,6 +273,8 @@ export function Playground({
             key={`${attachment.messageId}:${attachment.index}`}
             id={attachmentPanelId}
             part={attachmentPart}
+            attachment={attachment}
+            onLoadAttachment={onLoadAttachment}
             localBytes={
               attachmentMessage.attachmentPreviews?.[attachment.index]
             }
@@ -322,6 +325,11 @@ function MessageParts({
   const parts = message.parts ?? [];
   const hasAttachments =
     message.role === "user" && parts.some((part) => part.type === "file");
+  const orderedParts = [...parts.entries()];
+  if (hasAttachments)
+    orderedParts.sort(
+      ([, a], [, b]) => Number(b.type === "file") - Number(a.type === "file"),
+    );
   const background =
     message.role === "assistant"
       ? parts.filter(
@@ -349,7 +357,7 @@ function MessageParts({
           )}
         </WorkSummary>
       )}
-      {parts.map((part, index) => {
+      {orderedParts.map(([index, part]) => {
         const key =
           part.id ??
           part.callId ??

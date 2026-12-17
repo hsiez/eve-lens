@@ -6,6 +6,7 @@ import {
 } from "./attachmentData";
 
 import { Button } from "../Button/Button";
+import { IconButton } from "../IconButton/IconButton";
 import { InspectorPanel } from "../InspectorPanel/InspectorPanel";
 import {
   AttachmentIcon,
@@ -13,6 +14,7 @@ import {
   CloseIcon,
   CodeAttachmentIcon,
   DocumentAttachmentIcon,
+  DownloadIcon,
   ImageAttachmentIcon,
   VideoAttachmentIcon,
 } from "../icons";
@@ -25,7 +27,7 @@ const attachmentPresentation = new Map([
   ["code", [CodeAttachmentIcon, "Code", "code"]],
   ["audio", [AudioAttachmentIcon, "Audio", "audio"]],
   ["video", [VideoAttachmentIcon, "Video", "video"]],
-  ["application/zip", [AttachmentIcon, "ZIP archive", "archive"]],
+  ["archive", [AttachmentIcon, "ZIP archive", "archive"]],
 ]);
 
 export function UserText({ text }) {
@@ -67,7 +69,7 @@ export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
     [kind, source, part.mediaType],
   );
   const [failedImage, setFailedImage] = useState();
-  const attachImage = useImageSource(bytes, part.mediaType);
+  const attachImage = useBlobSource(bytes, part.mediaType);
   const showImage = bytes && failedImage !== bytes;
   return (
     <Button
@@ -114,10 +116,19 @@ export function AttachmentInspector({
   id,
   part,
   localBytes,
+  attachment,
+  onLoadAttachment,
   onClose,
   returnFocusRef,
 }) {
   const title = attachmentTitle(part);
+  const { bytes, loading, attach } = usePreviewBytes(
+    part,
+    localBytes,
+    attachment,
+    onLoadAttachment,
+  );
+  const download = useBlobSource(bytes, "application/octet-stream", "href");
   return (
     <InspectorPanel
       id={id}
@@ -132,74 +143,120 @@ export function AttachmentInspector({
         }
       }}
     >
-      <InspectorPanel.Header>
-        <h2>{title}</h2>
-        <InspectorPanel.Close
-          className="even-icon-button"
-          data-variant="ghost"
-          data-size="small"
-          aria-label="Close attachment"
-        >
-          <span aria-hidden="true">
-            <CloseIcon focusable="false" />
-          </span>
-        </InspectorPanel.Close>
-      </InspectorPanel.Header>
       <InspectorPanel.Body>
-        {part.filename && part.mediaType && (
-          <p className="even-attachment-type">{part.mediaType}</p>
+        <div className="even-attachment-details">
+          <span>{title}</span>
+          <div className="even-attachment-actions">
+            {bytes && (
+              <IconButton
+                label="Download file"
+                variant="ghost"
+                size="compact"
+                nativeButton={false}
+                render={<a ref={download} download={title} />}
+              >
+                <DownloadIcon focusable="false" />
+              </IconButton>
+            )}
+            <IconButton
+              label="Close attachment"
+              tooltip="Close drawer"
+              variant="ghost"
+              size="compact"
+              onClick={onClose}
+            >
+              <CloseIcon focusable="false" />
+            </IconButton>
+          </div>
+        </div>
+        {bytes ? (
+          <AttachmentContent part={part} bytes={bytes} />
+        ) : loading ? (
+          <p role="status" ref={attach}>
+            Loading preview…
+          </p>
+        ) : (
+          <p>Preview unavailable for this attachment.</p>
         )}
-        <FilePreview part={part} localBytes={localBytes} />
       </InspectorPanel.Body>
     </InspectorPanel>
   );
 }
 
-function FilePreview({ part, localBytes }) {
+function usePreviewBytes(part, localBytes, attachment, load) {
   const source = localBytes ?? part.data ?? part.url;
+  const local = useMemo(
+    () => attachmentBytes(source, part.mediaType),
+    [source, part.mediaType],
+  );
+  const [result, setResult] = useState();
+  const attach = useCallback(
+    (node) => {
+      if (!node) return;
+      const controller = new AbortController();
+      load(attachment, controller.signal)
+        .then((data) => attachmentBytes(data))
+        .catch(() => undefined)
+        .then((bytes) => {
+          if (!controller.signal.aborted) setResult({ bytes, attachment });
+        });
+      return () => controller.abort();
+    },
+    [attachment, load],
+  );
+  const stored = result?.attachment === attachment ? result : undefined;
+  return {
+    bytes: local ?? stored?.bytes,
+    loading: !source && load && attachment && part.size != null && !stored,
+    attach,
+  };
+}
+
+function AttachmentContent({ part, bytes }) {
   const label = attachmentTitle(part);
   const kind = attachmentKind(part);
-  const bytes = useMemo(
-    () => kind && attachmentBytes(source, part.mediaType),
-    [kind, source, part.mediaType],
+  return (
+    <>
+      {kind === "pdf" ? (
+        <PdfPreview bytes={bytes} label={label} />
+      ) : ["image", "audio", "video"].includes(kind) ? (
+        <MediaPreview
+          kind={kind}
+          bytes={bytes}
+          mediaType={part.mediaType}
+          label={label}
+        />
+      ) : kind === "word" || kind === "archive" ? (
+        <DocumentPreview bytes={bytes} kind={kind} />
+      ) : kind ? (
+        <TextPreview bytes={bytes} code={kind === "code"} />
+      ) : (
+        <p>Preview unavailable for this file type.</p>
+      )}
+    </>
   );
-  if (!kind) return <p>Preview unavailable for this file type.</p>;
-  if (!bytes) return <p>Preview unavailable for this attachment.</p>;
-  if (kind === "image") {
-    return (
-      <ImagePreview
-        bytes={bytes}
-        mediaType={part.mediaType}
-        label={label}
-        fallback={<p>Could not load the image preview.</p>}
-      />
-    );
-  }
-  if (kind === "pdf") return <PdfPreview bytes={bytes} label={label} />;
-  if (kind === "word") return <WordPreview bytes={bytes} />;
-  return <TextPreview bytes={bytes} code={kind === "code"} />;
 }
 
-function useImageSource(bytes, mediaType) {
+function useBlobSource(bytes, mediaType, attribute = "src") {
   return useCallback(
-    (image) => {
-      if (!image || typeof URL.createObjectURL !== "function") return;
+    (element) => {
+      if (!element || typeof URL.createObjectURL !== "function") return;
       const url = URL.createObjectURL(new Blob([bytes], { type: mediaType }));
-      image.src = url;
+      element[attribute] = url;
       return () => URL.revokeObjectURL(url);
     },
-    [bytes, mediaType],
+    [bytes, mediaType, attribute],
   );
 }
 
-function ImagePreview({ bytes, mediaType, label, fallback }) {
+function MediaPreview({ kind, bytes, mediaType, label }) {
   const [failed, setFailed] = useState();
-  const attach = useImageSource(bytes, mediaType);
-  return failed === bytes ? (
-    fallback
-  ) : (
-    <img ref={attach} alt={label} onError={() => setFailed(bytes)} />
-  );
+  const attach = useBlobSource(bytes, mediaType);
+  if (failed === bytes) return <p>Could not load the {kind} preview.</p>;
+  const props = { ref: attach, onError: () => setFailed(bytes) };
+  if (kind === "image") return <img {...props} alt={label} />;
+  const Player = kind;
+  return <Player {...props} controls preload="metadata" aria-label={label} />;
 }
 
 function PdfPreview({ bytes, label }) {
@@ -235,15 +292,20 @@ function PdfPreview({ bytes, label }) {
   );
 }
 
-function WordPreview({ bytes }) {
+function DocumentPreview({ bytes, kind }) {
   const [result, setResult] = useState();
   const attach = useCallback(
     (element) => {
       if (!element) return;
       let active = true;
       import("./wordPreview")
-        .then(({ wordExcerpt }) => {
-          if (active) setResult({ bytes, text: wordExcerpt(bytes) });
+        .then(({ wordExcerpt, archiveExcerpt }) => {
+          if (active)
+            setResult({
+              bytes,
+              text:
+                kind === "archive" ? archiveExcerpt(bytes) : wordExcerpt(bytes),
+            });
         })
         .catch(() => {
           if (active) setResult({ bytes });
@@ -252,7 +314,7 @@ function WordPreview({ bytes }) {
         active = false;
       };
     },
-    [bytes],
+    [bytes, kind],
   );
   return (
     <div ref={attach}>
