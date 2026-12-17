@@ -89,17 +89,29 @@ export const fixtureAttachments = {
     type: "file",
     filename: "archive.zip",
     mediaType: "application/zip",
+    url: "data:application/zip;base64,UEsDBBQAAAAAAAAAIQADolGhBwAAAAcAAAAJAAAAbm90ZXMudHh0RXhhbXBsZVBLAwQUAAAAAAAAACEAA6JRoQcAAAAHAAAAEwAAAHJlcG9ydHMvc3VtbWFyeS5jc3ZFeGFtcGxlUEsBAhQDFAAAAAAAAAAhAAOiUaEHAAAABwAAAAkAAAAAAAAAAAAAAIABAAAAAG5vdGVzLnR4dFBLAQIUAxQAAAAAAAAAIQADolGhBwAAAAcAAAATAAAAAAAAAAAAAACAAS4AAAByZXBvcnRzL3N1bW1hcnkuY3N2UEsFBgAAAAACAAIAeAAAAGYAAAAAAA==",
   },
   imageFallback: {
     type: "file",
     filename: "diagram.png",
     mediaType: "image/png",
   },
-  audio: { type: "file", filename: "interview.mp3", mediaType: "audio/mpeg" },
-  video: { type: "file", filename: "walkthrough.mp4", mediaType: "video/mp4" },
+  audio: {
+    type: "file",
+    filename: "interview.wav",
+    mediaType: "audio/wav",
+    url: "data:audio/wav;base64,UklGRmQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA",
+  },
+  video: {
+    type: "file",
+    filename: "walkthrough.webm",
+    mediaType: "video/webm",
+    url: "data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQRChYECGFOAZwEAAAAAAAJEEU2bdLlNu4tTq4QVSalmU6yBbk27i1OrhBZUrmtTrIGTTbuLU6uEH0O2dVOsgdRNu4xTq4QcU7trU6yCAjLsrgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmoCrXsYMPQkBEiYRCHnzuTYCGQ2hyb21lV0GGQ2hyb21lFlSua7yuuteBAXPFhx3HeYkVTl+DgQFV7oEBhoVWX1ZQOOCdsIFguoE2U8CBAVWwkFWxgQFVuYECVbqBDVW7gQEfQ7Z1AQAAAAAAAVLngQCgQIGhy4EAAABQBACdASpgADYAAAcIhYWImYSIASQQDsA/gD+gIHhJXDNFBoHoRo4xc1Z0AP76xD///k14a7Xv/Jsv//xzJuYYn/GxifykYHWhsaav7oEBpapwAwCdASpgADYAAAcIhYWImYSIASQQADJhPnTp06dOnTp06b4A/v+6gwCg0KGvgQAGAFECAAAQCSAAwE6eSckM3IABY8y5XP76xD//k14a7Xv/Jsv/xzJuYYn/Grh1oZmml+6BAaWS0QEAABAYABgAGFgv9AAIhSgA+4EAoLyhm4EAFwAxAgAAEAkgAMBmhknGjdyAAMoHAD7TMHWhmaaX7oEBpZLRAQAAEBAAGAAYWC/0AAiFKAD7gQaguaGXgQAnAPEBAAAQCSAAwADCwX+gAEQpQAB1oZqmmO6BAaWT8QEAABAJIADAAMLBf6AARClAAPuBFxxTu2uNu4uzgQC3hveBAfGB1A==",
+  },
   unknown: {
     type: "file",
     filename: "release-validation-snapshot-before-migration.bin",
     mediaType: "application/octet-stream",
+    url: "data:application/octet-stream;base64,AAECAw==",
   },
 };

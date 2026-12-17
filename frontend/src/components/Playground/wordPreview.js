@@ -21,3 +21,14 @@ export function wordExcerpt(bytes) {
   );
   return previewExcerpt(paragraphs.join("\n").trim()) || undefined;
 }
+
+export function archiveExcerpt(bytes) {
+  const names = [];
+  unzipSync(bytes, {
+    filter: ({ name }) => {
+      if (names.length < 100) names.push(name.slice(0, 256));
+      return false;
+    },
+  });
+  return previewExcerpt(names.join("\n")) || "Empty archive.";
+}

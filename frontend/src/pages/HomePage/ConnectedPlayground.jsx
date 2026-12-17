@@ -1,7 +1,10 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useEveAgent } from "eve/react";
-import { activity, activeTurn, turns } from "eve/events";
-import { cacheSentAttachments } from "../../components/Playground/attachmentData";
+import { activity, activeTurn, deliveries, turns } from "eve/events";
+import {
+  attachmentPreviewsByTurn,
+  cacheSentAttachments,
+} from "../../components/Playground/attachmentData";
 import { Playground } from "../../components/Playground/Playground";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { TraceIcon } from "../../components/icons";
@@ -17,12 +20,52 @@ export default function ConnectedPlayground({
   agentSelector,
   agentPath,
 }) {
+  const [upload, setUpload] = useState(null);
   const [sentAttachments, setSentAttachments] = useState(() => new Map());
   const agent = useEveAgent({
     baseUrl,
     ...(onSessionChange ? { onSessionChange } : {}),
     ...(initialSession ? { initialSession, resume: true } : {}),
   });
+  const submitted =
+    upload &&
+    agent.messages.find(
+      (message) =>
+        message.role === "user" &&
+        message.metadata?.optimistic &&
+        message.metadata.status === "submitted" &&
+        (upload.id ? message.id === upload.id : !upload.before.has(message.id)),
+    );
+  if (submitted && !upload.id)
+    setUpload({ id: submitted.id, parts: upload.parts });
+  if (upload && !submitted && (upload.id || upload.finished)) setUpload(null);
+  const sessionId = agent.session?.sessionId ?? initialSession?.sessionId;
+  const loadAttachment = useCallback(
+    async ({ messageId, index }, signal) => {
+      if (
+        !sessionId ||
+        !messageId.endsWith(":user") ||
+        messageId.startsWith("optimistic:")
+      )
+        return;
+      const deliveryId = messageId.slice(0, -":user".length);
+      const response = await fetch(
+        baseUrl +
+          "/attachments/" +
+          encodeURIComponent(sessionId) +
+          "/" +
+          encodeURIComponent(deliveryId) +
+          "/" +
+          index,
+        { signal, mode: "same-origin", redirect: "error" },
+      );
+      if (response.ok) return response.arrayBuffer();
+    },
+    [baseUrl, sessionId],
+  );
+  const previewsByTurn = sentAttachments.size
+    ? attachmentPreviewsByTurn(sentAttachments, deliveries(agent.view))
+    : null;
   const observedTurns = turns(agent.view);
   const settledTurns = new Set(
     observedTurns
@@ -48,15 +91,23 @@ export default function ConnectedPlayground({
     <Playground
       welcomeContext={agentSelector}
       conversationHeader={agentPath}
-      sessionId={agent.session?.sessionId ?? initialSession?.sessionId}
+      sessionId={sessionId}
+      onLoadAttachment={loadAttachment}
       onOpenSessionTraces={onOpenSessionTraces}
       sessionStarted={!!initialSession}
       turns={observedTurns}
       messages={agent.messages.map((message) => {
-        const attachmentPreviews = sentAttachments.get(message.id);
-        if (message.role === "user" && attachmentPreviews)
-          return { ...message, attachmentPreviews };
         const turnId = message.metadata?.turnId;
+        if (message.role === "user") {
+          if (message === submitted) return { ...message, parts: upload.parts };
+          const attachmentPreviews =
+            sentAttachments.get(message.id) ??
+            (message.metadata?.status === "complete" &&
+              message.id.startsWith("optimistic:") &&
+              previewsByTurn?.get(turnId));
+          if (attachmentPreviews) return { ...message, attachmentPreviews };
+          return message;
+        }
         const trace = traceByTurn.get(turnId);
         return trace &&
           settledTurns.has(turnId) &&
@@ -89,8 +140,26 @@ export default function ConnectedPlayground({
       canCancel={!!activeTurn(agent.view)}
       onSend={async (message) => {
         onStart();
-        const delivery = await agent.send(message);
-        if (delivery?.deliveryId && Array.isArray(message))
+        if (!Array.isArray(message)) return agent.send(message);
+        setUpload({
+          before: new Set(
+            agent.messages
+              .filter((item) => item.metadata?.optimistic)
+              .map((item) => item.id),
+          ),
+          parts: message,
+        });
+        let delivery;
+        try {
+          delivery = await agent.send(message, {
+            headers: { "x-even-preview": "attachment" },
+          });
+        } finally {
+          setUpload((current) =>
+            current && !current.id ? { ...current, finished: true } : current,
+          );
+        }
+        if (delivery?.deliveryId)
           setSentAttachments((previous) =>
             cacheSentAttachments(previous, delivery.deliveryId, message),
           );

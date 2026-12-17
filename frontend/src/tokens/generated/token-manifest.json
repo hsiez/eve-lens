@@ -954,6 +954,13 @@
           "description": "768px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.864": {
+          "value": "54rem",
+          "name": "even-dimension-864",
+          "reference": null,
+          "description": "864px equivalent at a 16px root.",
+          "type": "dimension"
+        },
         "options.dimension.1088": {
           "value": "68rem",
           "name": "even-dimension-1088",
@@ -2205,6 +2212,13 @@
           "name": "even-size-panel-preferred",
           "reference": "options.dimension.384",
           "description": "Preferred width, not a fixed or minimum viewport width.",
+          "type": "dimension"
+        },
+        "decision.size.panel.reading": {
+          "value": "54rem",
+          "name": "even-size-panel-reading",
+          "reference": "options.dimension.864",
+          "description": "Maximum width for a centered reading column and its aligned controls.",
           "type": "dimension"
         },
         "decision.size.panel.wide": {
@@ -3504,6 +3518,13 @@
           "description": "768px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.864": {
+          "value": "54rem",
+          "name": "even-dimension-864",
+          "reference": null,
+          "description": "864px equivalent at a 16px root.",
+          "type": "dimension"
+        },
         "options.dimension.1088": {
           "value": "68rem",
           "name": "even-dimension-1088",
@@ -4755,6 +4776,13 @@
           "name": "even-size-panel-preferred",
           "reference": "options.dimension.384",
           "description": "Preferred width, not a fixed or minimum viewport width.",
+          "type": "dimension"
+        },
+        "decision.size.panel.reading": {
+          "value": "54rem",
+          "name": "even-size-panel-reading",
+          "reference": "options.dimension.864",
+          "description": "Maximum width for a centered reading column and its aligned controls.",
           "type": "dimension"
         },
         "decision.size.panel.wide": {
@@ -6056,6 +6084,13 @@
           "description": "768px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.864": {
+          "value": "54rem",
+          "name": "even-dimension-864",
+          "reference": null,
+          "description": "864px equivalent at a 16px root.",
+          "type": "dimension"
+        },
         "options.dimension.1088": {
           "value": "68rem",
           "name": "even-dimension-1088",
@@ -7307,6 +7342,13 @@
           "name": "even-size-panel-preferred",
           "reference": "options.dimension.384",
           "description": "Preferred width, not a fixed or minimum viewport width.",
+          "type": "dimension"
+        },
+        "decision.size.panel.reading": {
+          "value": "54rem",
+          "name": "even-size-panel-reading",
+          "reference": "options.dimension.864",
+          "description": "Maximum width for a centered reading column and its aligned controls.",
           "type": "dimension"
         },
         "decision.size.panel.wide": {
@@ -8606,6 +8648,13 @@
           "description": "768px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.864": {
+          "value": "54rem",
+          "name": "even-dimension-864",
+          "reference": null,
+          "description": "864px equivalent at a 16px root.",
+          "type": "dimension"
+        },
         "options.dimension.1088": {
           "value": "68rem",
           "name": "even-dimension-1088",
@@ -9857,6 +9906,13 @@
           "name": "even-size-panel-preferred",
           "reference": "options.dimension.384",
           "description": "Preferred width, not a fixed or minimum viewport width.",
+          "type": "dimension"
+        },
+        "decision.size.panel.reading": {
+          "value": "54rem",
+          "name": "even-size-panel-reading",
+          "reference": "options.dimension.864",
+          "description": "Maximum width for a centered reading column and its aligned controls.",
           "type": "dimension"
         },
         "decision.size.panel.wide": {

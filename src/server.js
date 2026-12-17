@@ -1,3 +1,4 @@
+import { createAttachmentPreviews } from './attachment-previews.js';
 import { createSessions, parseCursor, replayEvents } from './sessions.js';
 import { createReloadMonitor } from './reloads.js';
 import { createTraceSearch } from './search/service.js';
@@ -8,7 +9,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
-export async function startServer(adapter, { port = 0, eveHeaders, traceSearch = createTraceSearch(adapter), browserDirectory, sessions = createSessions(adapter, { eveHeaders }) } = {}) {
+export async function startServer(adapter, { port = 0, eveHeaders, traceSearch = createTraceSearch(adapter), browserDirectory, sessions = createSessions(adapter, { eveHeaders }), previews = createAttachmentPreviews() } = {}) {
   const token = randomBytes(32).toString('hex');
   const expected = Buffer.from('Bearer ' + token);
   const browserSecret = randomBytes(32).toString('hex');
@@ -26,7 +27,7 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
     response.setHeader('x-content-type-options', 'nosniff');
     response.setHeader('referrer-policy', 'no-referrer');
     response.setHeader('x-frame-options', 'DENY');
-    response.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    response.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
 
     if (request.headers.host !== host || (request.headers.origin !== undefined && request.headers.origin !== origin)) {
       return json(response, 403, { error: 'Forbidden origin or host' });
@@ -145,6 +146,12 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
       request.removeListener('aborted', abort);
     }
   });
+  app.get('/api/v1/agents/:agentId/attachments/:sessionId/:deliveryId/:index', (request, response) => {
+    const bytes = previews.read(request.params);
+    if (!bytes) return json(response, 404, { error: 'Preview unavailable.' });
+    response.writeHead(200, { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' });
+    response.end(bytes);
+  });
   async function forwardEve(request, response, suffix) {
     const controller = new AbortController();
     const abort = () => controller.abort();
@@ -155,13 +162,16 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
         Number(request.headers['content-length']) > 0 || request.headers['transfer-encoding'] !== undefined
       );
       const query = new URL(request.url, 'http://localhost').search;
+      const input = hasBody ? Readable.toWeb(request) : undefined;
+      const preview = input && request.headers['x-even-preview'] === 'attachment' && !suffix.slice(1).includes('/') ? previews.capture(input) : undefined;
       const upstream = await sessions.forward(request.params.agentId, '/eve/v1/session' + suffix + query, {
         method: request.method,
-        body: hasBody ? Readable.toWeb(request) : undefined,
+        body: preview?.stream ?? input,
         duplex: hasBody ? 'half' : undefined,
         headers: request.headers['content-type'] ? { 'content-type': request.headers['content-type'] } : undefined,
         signal: controller.signal,
       });
+      await preview?.save(request.params.agentId, upstream, request.params.sessionId);
       if (upstream.status >= 300 && upstream.status < 400) {
         await upstream.body?.cancel();
         throw new Error('Eve redirected the playground request.');

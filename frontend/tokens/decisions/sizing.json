@@ -97,6 +97,11 @@
           "$value": "{options.dimension.384}",
           "$description": "Preferred width, not a fixed or minimum viewport width."
         },
+        "reading": {
+          "$type": "dimension",
+          "$value": "{options.dimension.864}",
+          "$description": "Maximum width for a centered reading column and its aligned controls."
+        },
         "wide": {
           "$type": "dimension",
           "$value": "{options.dimension.768}",

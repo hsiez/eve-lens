@@ -163,6 +163,10 @@
         },
         "$description": "768px equivalent at a 16px root; do not fix the user's root font size."
       },
+      "864": {
+        "$value": { "value": 54, "unit": "rem" },
+        "$description": "864px equivalent at a 16px root."
+      },
       "1088": {
         "$value": { "value": 68, "unit": "rem" },
         "$description": "1088px equivalent at a 16px root, for a desktop demo with tabular content."

@@ -47,7 +47,15 @@ export function attachmentKind({ mediaType, filename = "" }) {
   const type = mediaType?.toLowerCase().split(";")[0].trim() ?? "";
   const name = filename?.split(/[\\/]/).at(-1).toLowerCase() ?? "";
   const [, extension] = /\.([^.]+)$/.exec(name) ?? [];
-  if (/^image\/(?:avif|gif|jpeg|png|webp)$/.test(type)) return "image";
+  if (/^image\/(?:avif|bmp|gif|jpeg|png|webp)$/.test(type)) return "image";
+  if (!type || type === "application/octet-stream") {
+    if (/^(?:avif|bmp|gif|jpe?g|png|webp)$/.test(extension)) return "image";
+    if (/^(?:mp3|wav|m4a|flac|ogg)$/.test(extension)) return "audio";
+    if (/^(?:mp4|mov|webm|m4v)$/.test(extension)) return "video";
+  }
+  if (type.startsWith("audio/")) return "audio";
+  if (type.startsWith("video/")) return "video";
+  if (type === "application/zip" || extension === "zip") return "archive";
   if (type === "application/pdf" || extension === "pdf") return "pdf";
   if (type === wordType || extension === "docx") return "word";
   if (
@@ -90,28 +98,44 @@ export function attachmentBytes(data, mediaType) {
 
 export function cacheSentAttachments(cache, deliveryId, message) {
   const files = message.map((part) =>
-    part.type === "file" && attachmentKind(part)
+    part.type === "file"
       ? attachmentBytes(part.data, part.mediaType)
       : undefined,
   );
   if (!files.some(Boolean)) return cache;
 
-  let remaining = cacheByteLimit;
-  const bounded = files.map((bytes) => {
-    if (!bytes || bytes.byteLength > remaining) return undefined;
-    remaining -= bytes.byteLength;
-    return bytes;
-  });
   const next = new Map(cache);
-  next.set(deliveryId + ":user", bounded);
-  for (const [key, previous] of [...cache].reverse()) {
-    remaining -= previous.reduce(
-      (size, bytes) => size + (bytes?.byteLength ?? 0),
-      0,
-    );
-    if (remaining < 0) next.delete(key);
+  next.set(deliveryId + ":user", files);
+  let remaining = cacheByteLimit;
+  for (const [key, entries] of [...next].reverse()) {
+    if (!remaining) {
+      next.delete(key);
+      continue;
+    }
+    for (let index = entries.length - 1; index >= 0; index--) {
+      const size = entries[index]?.byteLength ?? 0;
+      if (size > remaining) {
+        remaining = 0;
+        if (index === entries.findLastIndex(Boolean)) next.delete(key);
+        else next.set(key, entries.slice().fill(undefined, 0, index + 1));
+        break;
+      }
+      remaining -= size;
+    }
   }
   return next;
+}
+
+export function attachmentPreviewsByTurn(cache, deliveries) {
+  const byTurn = new Map();
+  for (const { turnId, deliveryId, parts } of deliveries) {
+    if (!turnId || !parts?.length) continue;
+    byTurn.set(
+      turnId,
+      byTurn.has(turnId) ? undefined : cache.get(deliveryId + ":user"),
+    );
+  }
+  return byTurn;
 }
 
 export function previewExcerpt(text) {

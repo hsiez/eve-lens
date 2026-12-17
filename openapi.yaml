@@ -467,6 +467,23 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /agents/{agentId}/attachments/{sessionId}/{deliveryId}/{index}:
+    get:
+      operationId: getAttachmentPreview
+      description: Returns the original attachment bytes cached in memory during this launch for a zero-based message part.
+      parameters:
+        - {name: agentId, in: path, required: true, schema: {type: string}}
+        - {name: sessionId, in: path, required: true, schema: {type: string}}
+        - {name: deliveryId, in: path, required: true, schema: {type: string}}
+        - {name: index, in: path, required: true, schema: {type: integer, minimum: 0}}
+      responses:
+        '200':
+          description: attachment preview bytes
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        '404':
+          description: Preview unavailable
   /agents/{agentId}/attachments/preflight:
     post:
       operationId: preflightPlaygroundAttachments

@@ -13,6 +13,7 @@ export default [
       "**/.next/**",
       "**/generated/**",
       "**/.even/**",
+      "examples/live-agent/.eve/**",
       "**/coverage/**",
     ],
   },
