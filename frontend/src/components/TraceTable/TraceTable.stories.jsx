@@ -157,7 +157,7 @@ export const HierarchyMockup = {
           appearance={appearance}
           density={compact ? "compact" : "comfortable"}
           typography={monospace ? "mono" : "mixed"}
-          selectedTraceId={selected}
+          selectedTrace={selected}
           onSelectTrace={setSelected}
         />
       </div>
@@ -175,11 +175,11 @@ export const Default = {
     },
   },
   render: function Example() {
-    const [value, setValue] = useState("");
+    const [value, setValue] = useState();
     return (
       <TraceTable
         traces={[trace, { traceId: "b", label: "Unknown execution" }]}
-        selectedTraceId={value}
+        selectedTrace={value}
         onSelectTrace={setValue}
         onSortChange={() => {}}
       />
@@ -240,7 +240,7 @@ export const RecordedMetrics = {
           },
           { traceId: "missing", label: "Usage not recorded" },
         ]}
-        selectedTraceId={selected}
+        selectedTrace={selected}
         onSelectTrace={setSelected}
       />
     );
@@ -249,14 +249,14 @@ export const RecordedMetrics = {
 
 export const SelectedOperationTarget = {
   render: function Example() {
-    const [selectedTraceId, setSelectedTraceId] = useState(trace.traceId);
+    const [selectedTrace, setSelectedTrace] = useState(trace);
     const selectedOperationRef = useRef(null);
     return (
       <>
         <TraceTable
           traces={[trace, { traceId: "second", label: "Another execution" }]}
-          selectedTraceId={selectedTraceId}
-          onSelectTrace={setSelectedTraceId}
+          selectedTrace={selectedTrace}
+          onSelectTrace={setSelectedTrace}
           selectedOperationRef={selectedOperationRef}
         />
         <Button onClick={() => selectedOperationRef.current?.focus()}>
@@ -277,11 +277,11 @@ export const SelectedRow = {
     },
   },
   render: function Example() {
-    const [selected, setSelected] = useState(trace.traceId);
+    const [selected, setSelected] = useState(trace);
     return (
       <TraceTable
         traces={traceHistory}
-        selectedTraceId={selected}
+        selectedTrace={selected}
         onSelectTrace={setSelected}
       />
     );
@@ -309,7 +309,7 @@ export const ReloadTimeline = {
           ...reload,
           agentName: "Support",
         }))}
-        selectedTraceId={selected}
+        selectedTrace={selected}
         onSelectTrace={setSelected}
         sort={sort}
         onSortChange={setSort}
@@ -334,7 +334,7 @@ export const ControlledColumnWidths = {
           reloads={observedReloads}
           columnWidths={widths}
           onColumnWidthsChange={setWidths}
-          selectedTraceId={selected}
+          selectedTrace={selected}
           onSelectTrace={setSelected}
         />
         <pre aria-label="Controlled column widths">
@@ -367,7 +367,7 @@ export const NarrowWithLongContent = {
             session: 128,
             inputTokens: 112,
           }}
-          selectedTraceId={selected}
+          selectedTrace={selected}
           onSelectTrace={setSelected}
         />
       </div>
@@ -419,7 +419,7 @@ export const CharacterEllipsis = {
           reloads={observedReloads}
           columnWidths={widths}
           onColumnWidthsChange={setWidths}
-          selectedTraceId={selected}
+          selectedTrace={selected}
           onSelectTrace={setSelected}
         />
       </>

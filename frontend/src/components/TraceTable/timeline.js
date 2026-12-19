@@ -19,7 +19,6 @@ export function traceTimeline(traces, reloads, sort) {
             seen.add(item.id);
             return true;
           })
-          .slice()
           .sort(
             (a, b) =>
               direction * (timestamp(a.observedAt) - timestamp(b.observedAt)),

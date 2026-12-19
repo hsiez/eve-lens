@@ -618,9 +618,7 @@ export async function checkDenseRemoval(page, base, theme) {
         .elementFromPoint(point.x, point.y)
         ?.closest("[data-tab-column]");
       const tab = track.querySelector(".eve-lens-workbench-tab[data-hovered]");
-      const close = track.querySelector(
-        ".eve-lens-workbench-tab-close[data-close-hovered]",
-      );
+      const close = track.querySelector(".eve-lens-workbench-tab-close:hover");
       return (
         tab?.dataset.tabColumn === hit?.dataset.tabColumn &&
         close?.dataset.tabColumn ===
@@ -634,9 +632,7 @@ export async function checkDenseRemoval(page, base, theme) {
         .elementFromPoint(point.x, point.y)
         ?.closest("[data-tab-column]");
       const tab = node.querySelector(".eve-lens-workbench-tab[data-hovered]");
-      const close = node.querySelector(
-        ".eve-lens-workbench-tab-close[data-close-hovered]",
-      );
+      const close = node.querySelector(".eve-lens-workbench-tab-close:hover");
       return {
         hit: hit?.dataset.tabColumn,
         tab: tab?.dataset.tabColumn,

@@ -1,3 +1,4 @@
+import { createTraceSearch } from '../src/search/service.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -659,4 +660,18 @@ test('all tool payload terms must belong to one invocation and event errors pres
   assert.ok(
     errors.results.every((row) => row.matches.some((match) => match.spanId))
   );
+});
+
+test('a disconnected queued search releases its slot before the worker responds', async () => {
+  const search = createTraceSearch({ project: tmpdir(), traceSources() {} });
+  const running = search.search({}).catch(() => {});
+  try {
+    const controller = new AbortController();
+    const queued = search.search({}, controller.signal);
+    controller.abort();
+    await assert.rejects(queued, { name: 'AbortError' });
+  } finally {
+    await search.close();
+    await running;
+  }
 });

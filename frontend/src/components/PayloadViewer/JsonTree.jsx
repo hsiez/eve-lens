@@ -20,14 +20,22 @@ function JsonBranch({ value, name, path, depth = 0, comma = false }) {
   if (value === null || typeof value !== "object") {
     return (
       <JsonLine depth={depth}>
-        <JsonText text={prefix + JSON.stringify(value) + suffix} />
+        <JsonText
+          text={
+            prefix +
+            JSON.stringify(typeof value === "bigint" ? String(value) : value) +
+            suffix
+          }
+        />
       </JsonLine>
     );
   }
 
   const array = Array.isArray(value);
   const delimiters = array ? ["[", "]"] : ["{", "}"];
-  const entries = Object.entries(value);
+  const entries = array
+    ? Array.from(value, (item, i) => [String(i), item ?? null])
+    : Object.entries(value).filter(([, item]) => item !== undefined);
   if (!entries.length)
     return (
       <JsonLine depth={depth}>

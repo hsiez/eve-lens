@@ -47,8 +47,8 @@
   },
   "frontend/src/pages/HomePage/useTraceData.js#useTraceData.useEffect": {
     "count": 1,
-    "system": "Search, pagination, reload metadata and text-query debounce",
-    "cleanup": "Clear debounce timeout, abort request controller and invalidate stale result delivery."
+    "system": "Trace search and pagination",
+    "cleanup": "Abort the current request and ignore late responses."
   },
   "frontend/src/pages/HomePage/useTraceData.js#useTraceDetail.useEffect": {
     "count": 1,
@@ -60,5 +60,16 @@
     "system": "Browser intersection observer, visibility and motion preference listeners, and playback clock for the architecture diagram",
     "cleanup": "Disconnect the observer and remove both listeners on unmount. Clear playback timeouts between beats and when autoplay stops. Ignore callbacks from superseded playback.",
     "timedStateReason": "The playback clock advances the opening beats and gives each toast a reading window after its entrance animation completes."
+  },
+  "frontend/src/pages/HomePage/useTraceData.js#useReloads.useEffect": {
+    "count": 1,
+    "system": "Agent reload marker requests",
+    "cleanup": "Abort requests and ignore superseded responses."
+  },
+  "frontend/src/pages/HomePage/useTraceData.js#useSearchDraft.useEffect": {
+    "count": 1,
+    "system": "Commit remote query after idle, navigation or page hide",
+    "cleanup": "Cancel the debounce and remove the pagehide listener when the draft changes or unmounts.",
+    "timedStateReason": "Wait 200ms for typing to stop before persisting and searching."
   }
 }

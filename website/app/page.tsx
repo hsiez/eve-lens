@@ -1,4 +1,3 @@
-import { InstallActions } from "./components/InstallActions";
 import { EveLensSite } from "./components/EveLensSite";
 import { WorkbenchArchitecture } from "./components/WorkbenchArchitecture";
 
@@ -14,10 +13,9 @@ export default function Home() {
               interact with your Eve agents.
             </p>
           </header>
-          <div className="eve-lens-install" id="install">
-            <p>Install with npm from your Eve project root, or fork on GitHub.</p>
-            <InstallActions />
-          </div>
+          <a className="eve-lens-source-link" href="https://github.com/hsiez/eve-lens#readme">
+            Run from source on GitHub ↗
+          </a>
         </div>
       }
     >

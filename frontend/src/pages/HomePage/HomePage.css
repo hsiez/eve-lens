@@ -52,20 +52,6 @@ html[data-eve-lens-theme="light"]
 .eve-lens-home .eve-lens-home-header {
   flex: 0 0 auto;
 }
-.eve-lens-home-explorer {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  align-items: flex-start;
-}
-.eve-lens-home-explorer-content {
-  flex: 1;
-  min-width: 0;
-}
-.eve-lens-home-explorer > .eve-lens-inspector {
-  min-height: 100%;
-}
 .eve-lens-home-playground {
   display: grid;
   gap: var(--eve-lens-space-gap-section);
@@ -84,17 +70,6 @@ html[data-eve-lens-theme="light"]
 }
 .eve-lens-home-live-playground > .eve-lens-playground {
   flex: 1;
-}
-@media (max-width: 85rem) {
-  .eve-lens-home-explorer {
-    display: block;
-  }
-  .eve-lens-home-explorer > .eve-lens-inspector {
-    border-inline-start: 0;
-    border-top: var(--eve-lens-size-border-control) solid
-      var(--eve-lens-border-default);
-    min-height: 0;
-  }
 }
 .eve-lens-home-control-area {
   background: var(--eve-lens-surface-secondary);
@@ -126,32 +101,17 @@ html[data-eve-lens-theme="light"]
     var(--eve-lens-space-inset-tight);
 }
 .eve-lens-home-results {
-  padding: var(--eve-lens-space-inset-default) 0
-    var(--eve-lens-space-inset-spacious);
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+  min-width: var(--eve-lens-size-panel-minimum);
+  overflow: auto;
+  padding-block-end: var(--eve-lens-space-inset-spacious);
   background: var(--eve-lens-surface-row-subtle-alternate);
 }
-.eve-lens-home-results:has(> .eve-lens-banner) {
-  padding-block-start: 0;
-}
-.eve-lens-home-explorer:not(.eve-lens-home-explorer-drawer-layout)
-  > .eve-lens-home-explorer-content:has(
-    > .eve-lens-home-results > .eve-lens-trace-empty-state
-  ) {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-}
 .eve-lens-home-results:has(> .eve-lens-trace-empty-state),
-.eve-lens-home-explorer-drawer-layout .eve-lens-home-results {
-  display: flex;
-  flex-direction: column;
-  padding-block-start: 0;
-}
-.eve-lens-home-results:has(> .eve-lens-trace-empty-state) {
-  flex: 1;
-  padding-block: 0;
-}
 .eve-lens-home-results:has(
   > .eve-lens-home-results-pagination,
   > .eve-lens-table-scroll tr[data-row-kind="empty"]
@@ -196,12 +156,6 @@ html[data-eve-lens-theme="light"]
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-.eve-lens-home-inspector-title {
-  margin: 0 0 var(--eve-lens-space-gap-group);
-  font-size: 1rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
 }
 .eve-lens-home-trace-page {
   display: flex;
@@ -309,42 +263,6 @@ html[data-eve-lens-theme="light"]
   align-items: start;
   margin-bottom: 0;
 }
-.eve-lens-home mark {
-  color: var(--eve-lens-selection-foreground);
-  background: var(--eve-lens-selection-background);
-}
-.eve-lens-home-match-evidence {
-  margin-block: var(--eve-lens-space-gap-group);
-  padding: var(--eve-lens-space-inset-compact);
-  background: var(--eve-lens-surface-secondary);
-  border: var(--eve-lens-size-border-control) solid
-    var(--eve-lens-border-default);
-  border-radius: var(--eve-lens-size-radius-control);
-}
-.eve-lens-home-match-evidence h3 {
-  margin-top: 0;
-}
-.eve-lens-home-match-evidence ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.eve-lens-home-match-evidence li + li {
-  margin-top: var(--eve-lens-space-gap-group);
-}
-.eve-lens-home-match-evidence .eve-lens-button {
-  text-align: start;
-  justify-content: start;
-  white-space: normal;
-}
-.eve-lens-home-match-evidence p {
-  margin-block: var(--eve-lens-space-gap-tight);
-  overflow-wrap: anywhere;
-}
-.eve-lens-home-match-evidence small {
-  overflow-wrap: anywhere;
-  color: var(--eve-lens-text-secondary);
-}
 @media (max-width: 48rem) {
   .eve-lens-home-controls .eve-lens-trace-toolbar {
     flex-direction: column;
@@ -358,7 +276,9 @@ html[data-eve-lens-theme="light"]
   }
 }
 
-.eve-lens-home .eve-lens-home-explorer-drawer-layout {
+.eve-lens-home .eve-lens-home-explorer {
+  flex: 1;
+  min-height: 0;
   position: relative;
   display: grid;
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
@@ -366,43 +286,34 @@ html[data-eve-lens-theme="light"]
   overflow: hidden;
   container-type: inline-size;
 }
-.eve-lens-home-explorer-drawer-layout[data-drawer-open] {
+.eve-lens-home-explorer[data-drawer-open] {
   grid-template-columns: minmax(0, 1fr) clamp(
       var(--eve-lens-size-panel-minimum),
       var(--trace-drawer-width, min(var(--eve-lens-size-panel-wide), 60%)),
       calc(100% - var(--eve-lens-size-panel-minimum))
     );
 }
-.eve-lens-home-explorer-drawer-layout > .eve-lens-home-explorer-content {
+.eve-lens-home-explorer > .eve-lens-home-explorer-content {
   display: contents;
 }
-.eve-lens-home-explorer-drawer-layout .eve-lens-home-control-area {
+.eve-lens-home-explorer .eve-lens-home-control-area {
   grid-column: 1 / -1;
   grid-row: 1;
 }
-.eve-lens-home-explorer-drawer-layout .eve-lens-home-results {
-  grid-column: 1;
-  grid-row: 2;
-  min-height: 0;
-  overflow: auto;
-  min-width: var(--eve-lens-size-panel-minimum);
-}
-.eve-lens-home-explorer-drawer-layout .eve-lens-table-scroll {
+.eve-lens-home-explorer .eve-lens-table-scroll {
   --trace-workspace-inline-size: 100cqi;
   flex: 1;
   min-height: 0;
 }
-.eve-lens-home-explorer-drawer-layout .eve-lens-trace-table {
+.eve-lens-home-explorer .eve-lens-trace-table {
   min-width: var(--trace-workspace-inline-size);
 }
-.eve-lens-home-explorer-drawer-layout .eve-lens-trace-table th {
+.eve-lens-home-explorer .eve-lens-trace-table th {
   box-sizing: border-box;
   height: var(--eve-lens-size-control-default);
   vertical-align: middle;
 }
-.eve-lens-home
-  .eve-lens-home-explorer-drawer-layout
-  > .eve-lens-home-trace-drawer {
+.eve-lens-home .eve-lens-home-explorer > .eve-lens-home-trace-drawer {
   position: relative;
   grid-column: 2;
   grid-row: 2;
@@ -451,7 +362,7 @@ html[data-eve-lens-theme="light"]
 }
 [data-eve-lens-motion-input="keyboard"]
   .eve-lens-home
-  .eve-lens-home-explorer-drawer-layout
+  .eve-lens-home-explorer
   > .eve-lens-home-trace-drawer {
   transition: none;
 }
@@ -512,12 +423,10 @@ html[data-eve-lens-theme="light"]
   background: var(--eve-lens-surface-page);
 }
 @media (max-width: 48rem) {
-  .eve-lens-home-explorer-drawer-layout[data-drawer-open] {
+  .eve-lens-home-explorer[data-drawer-open] {
     grid-template-columns: minmax(0, 1fr);
   }
-  .eve-lens-home
-    .eve-lens-home-explorer-drawer-layout
-    > .eve-lens-home-trace-drawer {
+  .eve-lens-home .eve-lens-home-explorer > .eve-lens-home-trace-drawer {
     grid-column: 1;
     border-inline-start: 0;
     min-width: 0;
@@ -525,15 +434,12 @@ html[data-eve-lens-theme="light"]
   .eve-lens-home-drawer-resizer {
     display: none;
   }
-  .eve-lens-home-explorer-drawer-layout[data-drawer-open]
-    .eve-lens-home-results {
+  .eve-lens-home-explorer[data-drawer-open] .eve-lens-home-results {
     visibility: hidden;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .eve-lens-home
-    .eve-lens-home-explorer-drawer-layout
-    > .eve-lens-home-trace-drawer {
+  .eve-lens-home .eve-lens-home-explorer > .eve-lens-home-trace-drawer {
     transition-duration: var(--eve-lens-motion-duration-reduced);
     transition-timing-function: var(--eve-lens-motion-easing-reduced);
   }
@@ -545,4 +451,8 @@ html[data-eve-lens-theme="light"]
 }
 .eve-lens-home-trace-drawer-viewer > .eve-lens-single-execution {
   grid-template-rows: minmax(0, 1fr);
+}
+
+.eve-lens-home-results .eve-lens-table-scroll[aria-busy="true"] {
+  opacity: 0.55;
 }

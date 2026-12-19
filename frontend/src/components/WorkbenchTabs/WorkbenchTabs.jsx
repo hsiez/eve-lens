@@ -17,8 +17,6 @@ function Tab({
   closeLabel,
   column,
   hovered,
-  onHoverEnter,
-  onHoverLeave,
   onKeyDown,
   ...props
 }) {
@@ -30,8 +28,6 @@ function Tab({
       data-closable={!!onClose || undefined}
       data-tab-column={column}
       data-hovered={hovered || undefined}
-      onPointerEnter={onHoverEnter}
-      onPointerLeave={onHoverLeave}
       style={{ gridColumn: column, gridRow: 1 }}
     >
       <Tabs.Trigger
@@ -88,27 +84,17 @@ function List({ children, className, ...props }) {
       track &&
       !track.matches("[data-creating], [data-removing], [data-scrolling]")
     ) {
-      const hit =
-        viewport.ownerDocument.elementFromPoint?.(
-          pointer.current.x,
-          pointer.current.y,
-        ) ??
-        (event?.type === "pointerleave" ? event.relatedTarget : event?.target);
+      const hit = event
+        ? event.target
+        : viewport.ownerDocument.elementFromPoint?.(
+            pointer.current.x,
+            pointer.current.y,
+          );
       const part = hit?.closest?.("[data-tab-column]");
-      if (part?.closest(".eve-lens-workbench-tab-track") === track) {
-        const column = Number(part.dataset.tabColumn);
-        if (column > 0)
-          next = {
-            column,
-            close: part.classList.contains("eve-lens-workbench-tab-close"),
-          };
-      }
+      if (part?.closest(".eve-lens-workbench-tab-track") === track)
+        next = Number(part.dataset.tabColumn);
     }
-    setHovered((current) =>
-      current?.column === next?.column && current?.close === next?.close
-        ? current
-        : next,
-    );
+    setHovered(next);
   }, []);
   const updateOverflow = useCallback(() => {
     const viewport = scrollRef.current;
@@ -152,8 +138,15 @@ function List({ children, className, ...props }) {
         onWheelCapture={(event) => controller.current?.prepareScroll(event)}
         onTouchMoveCapture={(event) => controller.current?.prepareScroll(event)}
         onFocusCapture={(event) => controller.current?.revealClose(event)}
-        onPointerMoveCapture={updateHover}
-        onPointerLeave={updateHover}
+        onPointerOver={updateHover}
+        onPointerMoveCapture={(event) => {
+          if (event.pointerType !== "touch")
+            pointer.current = { x: event.clientX, y: event.clientY };
+        }}
+        onPointerLeave={() => {
+          pointer.current = null;
+          setHovered(undefined);
+        }}
       >
         <TabMotion
           values={tabs.map((tab) => tab.props.value)}
@@ -169,9 +162,7 @@ function List({ children, className, ...props }) {
             {tabs.map((tab, index) =>
               React.cloneElement(tab, {
                 column: index + 1,
-                hovered: hovered?.column === index + 1,
-                onHoverEnter: updateHover,
-                onHoverLeave: updateHover,
+                hovered: hovered === index + 1,
               }),
             )}
             <StickyIndicator viewportRef={scrollRef} />
@@ -188,13 +179,7 @@ function List({ children, className, ...props }) {
                   variant="ghost"
                   size="compact"
                   data-tab-column={index + 1}
-                  data-tab-hovered={hovered?.column === index + 1 || undefined}
-                  data-close-hovered={
-                    (hovered?.column === index + 1 && hovered.close) ||
-                    undefined
-                  }
-                  onPointerEnter={updateHover}
-                  onPointerLeave={updateHover}
+                  data-tab-hovered={hovered === index + 1 || undefined}
                   onClick={(event) => {
                     setHovered(undefined);
                     tab.props.onClose(event);

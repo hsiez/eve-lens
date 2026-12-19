@@ -982,6 +982,20 @@
           "description": "1440px equivalent at a 16px root, for wide embedded workspaces.",
           "type": "dimension"
         },
+        "options.radius.small": {
+          "value": "0.25rem",
+          "name": "eve-lens-radius-small",
+          "reference": "options.dimension.4",
+          "description": "Small fixed corners on the shared dimension scale.",
+          "type": "dimension"
+        },
+        "options.radius.medium": {
+          "value": "0.5rem",
+          "name": "eve-lens-radius-medium",
+          "reference": "options.dimension.8",
+          "description": "Medium fixed corners on the shared dimension scale.",
+          "type": "dimension"
+        },
         "options.radius.full": {
           "value": "9999px",
           "name": "eve-lens-radius-full",
@@ -2280,14 +2294,14 @@
         "decision.size.radius.control": {
           "value": "0.25rem",
           "name": "eve-lens-size-radius-control",
-          "reference": "options.dimension.4",
+          "reference": "options.radius.small",
           "description": "Corner radius for controls and small surfaces.",
           "type": "dimension"
         },
         "decision.size.radius.panel": {
           "value": "0.5rem",
           "name": "eve-lens-size-radius-panel",
-          "reference": "options.dimension.8",
+          "reference": "options.radius.medium",
           "description": "Corner radius for floating panels.",
           "type": "dimension"
         },
@@ -3544,6 +3558,20 @@
           "name": "eve-lens-dimension-1440",
           "reference": null,
           "description": "1440px equivalent at a 16px root, for wide embedded workspaces.",
+          "type": "dimension"
+        },
+        "options.radius.small": {
+          "value": "0.25rem",
+          "name": "eve-lens-radius-small",
+          "reference": "options.dimension.4",
+          "description": "Small fixed corners on the shared dimension scale.",
+          "type": "dimension"
+        },
+        "options.radius.medium": {
+          "value": "0.5rem",
+          "name": "eve-lens-radius-medium",
+          "reference": "options.dimension.8",
+          "description": "Medium fixed corners on the shared dimension scale.",
           "type": "dimension"
         },
         "options.radius.full": {
@@ -4844,14 +4872,14 @@
         "decision.size.radius.control": {
           "value": "0.25rem",
           "name": "eve-lens-size-radius-control",
-          "reference": "options.dimension.4",
+          "reference": "options.radius.small",
           "description": "Corner radius for controls and small surfaces.",
           "type": "dimension"
         },
         "decision.size.radius.panel": {
           "value": "0.5rem",
           "name": "eve-lens-size-radius-panel",
-          "reference": "options.dimension.8",
+          "reference": "options.radius.medium",
           "description": "Corner radius for floating panels.",
           "type": "dimension"
         },
@@ -6112,6 +6140,20 @@
           "description": "1440px equivalent at a 16px root, for wide embedded workspaces.",
           "type": "dimension"
         },
+        "options.radius.small": {
+          "value": "0.25rem",
+          "name": "eve-lens-radius-small",
+          "reference": "options.dimension.4",
+          "description": "Small fixed corners on the shared dimension scale.",
+          "type": "dimension"
+        },
+        "options.radius.medium": {
+          "value": "0.5rem",
+          "name": "eve-lens-radius-medium",
+          "reference": "options.dimension.8",
+          "description": "Medium fixed corners on the shared dimension scale.",
+          "type": "dimension"
+        },
         "options.radius.full": {
           "value": "9999px",
           "name": "eve-lens-radius-full",
@@ -7410,14 +7452,14 @@
         "decision.size.radius.control": {
           "value": "0.25rem",
           "name": "eve-lens-size-radius-control",
-          "reference": "options.dimension.4",
+          "reference": "options.radius.small",
           "description": "Corner radius for controls and small surfaces.",
           "type": "dimension"
         },
         "decision.size.radius.panel": {
           "value": "0.5rem",
           "name": "eve-lens-size-radius-panel",
-          "reference": "options.dimension.8",
+          "reference": "options.radius.medium",
           "description": "Corner radius for floating panels.",
           "type": "dimension"
         },
@@ -8674,6 +8716,20 @@
           "name": "eve-lens-dimension-1440",
           "reference": null,
           "description": "1440px equivalent at a 16px root, for wide embedded workspaces.",
+          "type": "dimension"
+        },
+        "options.radius.small": {
+          "value": "0.25rem",
+          "name": "eve-lens-radius-small",
+          "reference": "options.dimension.4",
+          "description": "Small fixed corners on the shared dimension scale.",
+          "type": "dimension"
+        },
+        "options.radius.medium": {
+          "value": "0.5rem",
+          "name": "eve-lens-radius-medium",
+          "reference": "options.dimension.8",
+          "description": "Medium fixed corners on the shared dimension scale.",
           "type": "dimension"
         },
         "options.radius.full": {
@@ -9974,14 +10030,14 @@
         "decision.size.radius.control": {
           "value": "0.25rem",
           "name": "eve-lens-size-radius-control",
-          "reference": "options.dimension.4",
+          "reference": "options.radius.small",
           "description": "Corner radius for controls and small surfaces.",
           "type": "dimension"
         },
         "decision.size.radius.panel": {
           "value": "0.5rem",
           "name": "eve-lens-size-radius-panel",
-          "reference": "options.dimension.8",
+          "reference": "options.radius.medium",
           "description": "Corner radius for floating panels.",
           "type": "dimension"
         },

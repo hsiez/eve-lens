@@ -108,7 +108,6 @@ export const ProjectWorkbench = {
       {...data}
       {...args}
       traces={[tracePageTrace, ...previewTraces.slice(1)]}
-      tracePresentation="tab"
     />
   ),
 };
@@ -127,7 +126,6 @@ export const FullTraceWalkthrough = {
       {...data}
       {...args}
       traces={[tracePageTrace, ...previewTraces.slice(1)]}
-      tracePresentation="tab"
       initialTraceAgentId="support"
     />
   ),
@@ -173,7 +171,6 @@ export const NewTabFlow = {
     <HomePage
       {...data}
       {...args}
-      tracePresentation="tab"
       sessions={[
         {
           id: "session-support-001",

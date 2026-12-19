@@ -1,3 +1,4 @@
+import { traceKey } from "../../search/traceKey";
 import "../components.css";
 import React, { useId, useRef } from "react";
 import { Timestamp } from "../Timestamp/Timestamp";
@@ -16,7 +17,8 @@ export function TraceTable({
   traces,
   reloads = [],
   emptyMessage,
-  selectedTraceId,
+  updating = false,
+  selectedTrace,
   selectedOperationRef,
   scrollRef,
   onScroll,
@@ -44,6 +46,8 @@ export function TraceTable({
   return (
     <div
       ref={scrollRef}
+      aria-busy={updating || undefined}
+      inert={updating}
       onScroll={onScroll}
       className="eve-lens-table-scroll"
       tabIndex={0}
@@ -162,19 +166,23 @@ export function TraceTable({
                 </tr>
               );
             const { trace, stripe } = row;
+            const selected =
+              selectedTrace?.traceId === trace.traceId &&
+              selectedTrace?.agentId === trace.agentId;
             const hasErrors =
               Number.isFinite(trace.errorSpanCount) && trace.errorSpanCount > 0;
             return (
               <tr
-                key={`trace-${trace.traceId}`}
+                key={traceKey(trace)}
                 data-row-kind="trace"
                 data-stripe={stripe}
-                data-selected={selectedTraceId === trace.traceId || undefined}
+                data-selected={selected || undefined}
                 data-has-errors={hasErrors || undefined}
                 onClick={(event) => {
-                  if (!event.currentTarget.contains(event.target)) return;
+                  if (updating || !event.currentTarget.contains(event.target))
+                    return;
                   if (!event.target.closest("button, a, input, [role=button]"))
-                    onSelectTrace?.(trace.traceId);
+                    onSelectTrace?.(trace);
                 }}
               >
                 <td data-column-id="startedAt">
@@ -199,17 +207,13 @@ export function TraceTable({
                   className="eve-lens-trace-operation"
                 >
                   <Button
-                    ref={
-                      selectedTraceId === trace.traceId
-                        ? selectedOperationRef
-                        : undefined
-                    }
+                    ref={selected ? selectedOperationRef : undefined}
                     className="eve-lens-trace-operation-action"
                     variant="ghost"
                     size="compact"
                     data-has-detail={!!renderOperationDetail || undefined}
-                    aria-pressed={selectedTraceId === trace.traceId}
-                    onClick={() => onSelectTrace?.(trace.traceId)}
+                    aria-pressed={selected}
+                    onClick={() => !updating && onSelectTrace?.(trace)}
                   >
                     <span className="eve-lens-trace-operation-label">
                       <CellOverflow>
@@ -225,7 +229,7 @@ export function TraceTable({
                     {renderOperationDetail && (
                       <span
                         className="eve-lens-trace-operation-detail"
-                        id={`${tableId}-${trace.traceId}-detail`}
+                        id={`${tableId}-${encodeURIComponent(traceKey(trace))}-detail`}
                       >
                         {renderOperationDetail(trace)}
                       </span>

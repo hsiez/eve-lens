@@ -93,82 +93,13 @@
   text-wrap: pretty;
 }
 
-.eve-lens-install {
-  display: grid;
-  gap: var(--eve-lens-space-gap-related);
-}
-
-.eve-lens-install > p {
-  margin: 0;
-  color: var(--eve-lens-text-muted);
-  font-size: var(--eve-lens-font-size-ui);
-  line-height: var(--eve-lens-font-line-height-body);
-}
-
-.eve-lens-install-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  justify-self: center;
-  align-items: start;
-  gap: var(--eve-lens-space-gap-related);
-}
-
-.eve-lens-command-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  justify-self: start;
-  align-items: center;
-  column-gap: var(--eve-lens-space-gap-tight);
-  padding: var(--eve-lens-space-inset-tight) var(--eve-lens-space-inset-compact);
-  border: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
-  border-radius: var(--eve-lens-size-radius-panel);
-  background: var(--eve-lens-surface-secondary);
-}
-
-.eve-lens-command-card::after {
-  content: "";
-  grid-area: 1 / 2;
-  align-self: stretch;
-  margin-block: calc(-1 * var(--eve-lens-space-inset-tight));
-  margin-inline-start: calc(
-    (var(--eve-lens-size-control-small) - var(--eve-lens-size-icon-compact)) / 2
-  );
-  border-inline-start: var(--eve-lens-size-border-control) dotted var(--eve-lens-border-default);
-}
-
-.eve-lens-command-card code {
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--eve-lens-space-gap-tight) var(--eve-lens-space-gap-related);
-  font-family: var(--eve-lens-font-data);
-  font-size: var(--eve-lens-font-size-ui);
-  line-height: var(--eve-lens-font-line-height-body);
-  text-align: start;
-}
-
-.eve-lens-command-path {
-  color: var(--eve-lens-text-muted);
-  white-space: nowrap;
-}
-
-.eve-lens-command-program {
-  color: var(--eve-lens-syntax-command);
-}
-
-.eve-lens-command-arguments {
-  color: var(--eve-lens-syntax-argument);
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-
-.eve-lens-fork-link:focus-visible {
+.eve-lens-source-link:focus-visible {
   outline: var(--eve-lens-size-focus-outline) solid var(--eve-lens-focus-ring);
   outline-offset: var(--eve-lens-size-border-control);
 }
 
-.eve-lens-fork-link {
+.eve-lens-source-link {
+  justify-self: center;
   display: grid;
   place-items: center;
   padding: var(--eve-lens-space-inset-compact);
@@ -178,18 +109,8 @@
   color: var(--eve-lens-text-primary);
 }
 
-.eve-lens-fork-link:hover {
+.eve-lens-source-link:hover {
   background: var(--eve-lens-surface-hover);
-}
-
-.eve-lens-fork-link > svg {
-  inline-size: var(--eve-lens-size-icon-default);
-  block-size: var(--eve-lens-size-icon-default);
-}
-
-.eve-lens-command-card > .eve-lens-copy-error {
-  grid-column: 1 / -1;
-  margin-block-start: var(--eve-lens-space-gap-related);
 }
 
 .eve-lens-details {

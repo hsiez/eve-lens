@@ -1,5 +1,5 @@
 import React from "react";
-import { test, expect } from "vitest";
+import { test, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Timestamp } from "./Timestamp";
@@ -197,3 +197,30 @@ test.each([
     expect(time.getAttribute("aria-label")).toContain("UTC:");
   },
 );
+
+test("additional timestamp rows reuse the same formatters", () => {
+  const constructors = vi.spyOn(Intl, "DateTimeFormat");
+  try {
+    const row = (day) => (
+      <Timestamp
+        key={day}
+        format="compact"
+        locale="fr-CA"
+        timeZone="Europe/Paris"
+        value={Date.UTC(2026, 0, day)}
+      />
+    );
+    const { rerender } = render(<>{row(1)}</>);
+    const initial = constructors.mock.calls.length;
+    rerender(
+      <>
+        {row(1)}
+        {row(2)}
+        {row(3)}
+      </>,
+    );
+    expect(constructors).toHaveBeenCalledTimes(initial);
+  } finally {
+    constructors.mockRestore();
+  }
+});

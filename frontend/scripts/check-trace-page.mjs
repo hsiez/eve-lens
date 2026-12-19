@@ -275,9 +275,7 @@ export async function checkTracePage(page, base, theme, axe) {
   assert.ok(await traceTab.evaluate((node) => node === document.activeElement));
   assert.equal(await page.getByRole("table").count(), 0);
   assert.equal(
-    await page
-      .getByRole("complementary", { name: "Execution inspector" })
-      .count(),
+    await page.getByRole("complementary", { name: "Trace inspector" }).count(),
     0,
   );
   assert.equal(
@@ -349,10 +347,8 @@ export async function checkTracePage(page, base, theme, axe) {
   await page.getByRole("tab", { name: "Traces", exact: true }).click();
   await search.waitFor();
   assert.equal(
-    await page
-      .getByRole("complementary", { name: "Execution inspector" })
-      .count(),
-    0,
+    await page.getByRole("complementary", { name: "Trace inspector" }).count(),
+    1,
   );
   assert.equal(await search.inputValue(), "deployment");
   assert.equal(await resize.getAttribute("aria-valuenow"), width);

@@ -1,6 +1,6 @@
 import { test, expect, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { useTraceData, useTraceDetail } from "./useTraceData";
+import { useSearchDraft, useTraceData, useTraceDetail } from "./useTraceData";
 
 const page = (id, nextCursor = null) => ({
   results: [
@@ -47,9 +47,10 @@ test("unmount cancels a pending query debounce before it starts a request", () =
   vi.useFakeTimers();
   try {
     const source = { search: vi.fn() };
-    const { unmount } = renderHook(() =>
-      useTraceData(source, { agentId: "support", query: "query" }),
+    const { unmount, result } = renderHook(() =>
+      useSearchDraft("", source.search, true, true),
     );
+    act(() => result.current.change("query"));
     expect(source.search).not.toHaveBeenCalled();
     unmount();
     act(() => vi.runAllTimers());
@@ -329,4 +330,72 @@ test("a failed stale-cursor recovery never claims the results were refreshed", a
   expect(result.current.notice).toBeUndefined();
   expect(result.current.error).toBe("Offline");
   expect(result.current.results[0].trace.traceId).toBe("first");
+});
+
+test("pagination keeps agent-scoped matches and query changes leave reload markers alone", async () => {
+  const second = page("shared");
+  second.results[0].trace.agentId = "research";
+  second.results[0].matches[0].spanId = "research-span";
+  const source = {
+    search: vi
+      .fn()
+      .mockResolvedValueOnce(page("shared", "next"))
+      .mockResolvedValue(second),
+    reloads: vi.fn().mockResolvedValue({ reloads: [] }),
+  };
+  const agents = [{ id: "support" }, { id: "research" }];
+  const { result, rerender } = renderHook(
+    (query) => useTraceData(source, { agents, query }),
+    { initialProps: "" },
+  );
+  await waitFor(() => expect(result.current.nextCursor).toBe("next"));
+  await act(async () => result.current.loadMore());
+  expect(
+    result.current.results.map(({ trace, matches }) => [
+      trace.agentId,
+      matches[0].spanId,
+    ]),
+  ).toEqual([
+    ["support", undefined],
+    ["research", "research-span"],
+  ]);
+  rerender("lookup");
+  expect(result.current.updating).toBe(true);
+  await waitFor(() => expect(result.current.results).toHaveLength(1));
+  expect(source.reloads).toHaveBeenCalledTimes(2);
+});
+
+test("typing commits once and navigation flushes the latest query", () => {
+  vi.useFakeTimers();
+  try {
+    const commit = vi.fn();
+    const { result, rerender } = renderHook(
+      (active) => useSearchDraft("", commit, active, true),
+      { initialProps: true },
+    );
+    act(() => result.current.change("a"));
+    act(() => result.current.change("ab"));
+    expect(commit).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(200));
+    expect(commit).toHaveBeenCalledExactlyOnceWith("ab");
+    act(() => result.current.change("abc"));
+    rerender(false);
+    expect(commit).toHaveBeenLastCalledWith("abc");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("page hide flushes the draft without a second delayed commit", () => {
+  vi.useFakeTimers();
+  try {
+    const commit = vi.fn();
+    const { result } = renderHook(() => useSearchDraft("", commit, true, true));
+    act(() => result.current.change("lookup"));
+    act(() => window.dispatchEvent(new Event("pagehide")));
+    act(() => vi.runAllTimers());
+    expect(commit).toHaveBeenCalledExactlyOnceWith("lookup");
+  } finally {
+    vi.useRealTimers();
+  }
 });

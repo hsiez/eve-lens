@@ -116,7 +116,7 @@ export async function checkHomePage(page, base, theme, axe) {
   await operation.focus();
   await page.keyboard.press("Enter");
   const inspector = page.getByRole("complementary", {
-    name: "Execution inspector",
+    name: "Trace inspector",
   });
   await inspector.waitFor();
   assert.equal(
@@ -124,10 +124,10 @@ export async function checkHomePage(page, base, theme, axe) {
     true,
     "Inspector receives focus on opening",
   );
-  await inspector.getByRole("treeitem", { name: "Read configuration" }).click();
+  await inspector.getByRole("treeitem", { name: /read_config/i }).click();
   await inspector
-    .getByRole("region", { name: "Span details" })
-    .getByText("tool.name", { exact: true })
+    .getByRole("region", { name: "raw span JSON content" })
+    .filter({ hasText: "tool.name" })
     .waitFor();
   await page.addScriptTag({ content: axe });
   const violations = await page.evaluate(async () =>
@@ -145,7 +145,9 @@ export async function checkHomePage(page, base, theme, axe) {
     [],
     `${theme}: open home-page inspector accessibility`,
   );
-  await inspector.getByRole("button", { name: "Close inspector" }).click();
+  await inspector
+    .getByRole("button", { name: "Close trace inspector" })
+    .click();
   assert.equal(
     await operation.evaluate((node) => node === document.activeElement),
     true,
@@ -200,7 +202,9 @@ export async function checkHomePage(page, base, theme, axe) {
       true,
       `${theme}, ${width}px: open inspector fits`,
     );
-    await inspector.getByRole("button", { name: "Close inspector" }).click();
+    await inspector
+      .getByRole("button", { name: "Close trace inspector" })
+      .click();
   }
 
   await page.goto(
@@ -347,12 +351,12 @@ async function checkTabbedExplorers(page, base, theme, axe) {
     .getByRole("button", { name: /Investigate deployment failure/ })
     .click();
   const inspector = page.getByRole("complementary", {
-    name: "Execution inspector",
+    name: "Trace inspector",
   });
+  await inspector.getByRole("treeitem", { name: /read_logs/i }).click();
   await inspector
-    .getByRole("treeitem", { name: "Read deployment logs" })
-    .click();
-  await inspector.getByRole("tab", { name: "Summary" }).click();
+    .getByRole("region", { name: "raw span JSON content" })
+    .waitFor();
   const resizer = page.getByRole("separator", {
     name: "Resize Session column",
   });
@@ -408,7 +412,7 @@ async function checkTabbedExplorers(page, base, theme, axe) {
   assert.equal(await tableScroll.evaluate((node) => node.scrollLeft), left);
   assert.equal(
     await inspector
-      .getByRole("tab", { name: "Summary" })
+      .getByRole("treeitem", { name: /read_logs/i })
       .getAttribute("aria-selected"),
     "true",
   );
@@ -488,18 +492,18 @@ async function checkSearchPrototype(page, base, theme, axe) {
   });
   await operation.click();
   const inspector = page.getByRole("complementary", {
-    name: "Execution inspector",
+    name: "Trace inspector",
   });
   await inspector.waitFor();
   assert.equal(
     await inspector
-      .getByRole("treeitem", { name: "Read deployment status", exact: true })
+      .getByRole("treeitem", { name: /read_logs/i, exact: true })
       .getAttribute("aria-selected"),
     "true",
   );
   await inspector
-    .getByRole("region", { name: "Search match evidence" })
-    .getByText("gen_ai.tool.call.result", { exact: true })
+    .getByRole("region", { name: "raw span JSON content" })
+    .filter({ hasText: "gen_ai.tool.call.result" })
     .waitFor();
   await page.addScriptTag({ content: axe });
   assert.deepEqual(
@@ -516,7 +520,9 @@ async function checkSearchPrototype(page, base, theme, axe) {
     [],
     `${theme}: matched span accessibility`,
   );
-  await inspector.getByRole("button", { name: "Close inspector" }).click();
+  await inspector
+    .getByRole("button", { name: "Close trace inspector" })
+    .click();
   assert.equal(
     await operation.evaluate((node) => node === document.activeElement),
     true,

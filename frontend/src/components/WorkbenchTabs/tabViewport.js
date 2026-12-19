@@ -14,22 +14,25 @@ export function observeTabViewport(viewport, updateOverflow, onScrollIdle) {
   function sync() {
     if (!alive) return;
     updateOverflow();
-    if (!viewport.clientWidth) return;
+    const viewportWidth = viewport.clientWidth;
+    if (!viewportWidth) return;
     let trackBox = track.getBoundingClientRect();
-
-    if (bar)
-      set(bar, "--eve-lens-tab-row-height", getComputedStyle(track).height);
+    const initialLeft = trackBox.left;
+    const trackWidth = track.clientWidth;
+    const height = bar && getComputedStyle(track).height;
+    if (bar) set(bar, "--eve-lens-tab-row-height", height);
     if (track.hasAttribute("data-creating")) return;
     const row = track.querySelector(
       ".eve-lens-workbench-tab:has(.eve-lens-tab[data-active])",
     );
     const viewBox = viewport.getBoundingClientRect();
+    const rowBox = row?.getBoundingClientRect();
     set(
       track,
       "--eve-lens-tab-viewport-start",
       `${viewBox.left - trackBox.left}px`,
     );
-    set(track, "--eve-lens-tab-viewport-width", `${viewport.clientWidth}px`);
+    set(track, "--eve-lens-tab-viewport-width", `${viewportWidth}px`);
     if (!row) {
       selectedId = null;
       for (const close of track.querySelectorAll("[data-active-tab]")) {
@@ -42,7 +45,7 @@ export function observeTabViewport(viewport, updateOverflow, onScrollIdle) {
     const count =
       Number(track.style.getPropertyValue("--eve-lens-tab-count")) || 1;
     const column = Number(row.dataset.tabColumn);
-    const width = track.clientWidth / count;
+    const width = trackWidth / count;
 
     if (selectedId !== trigger.id) {
       selectedId = trigger.id;
@@ -64,7 +67,9 @@ export function observeTabViewport(viewport, updateOverflow, onScrollIdle) {
         );
       }
     }
-    const box = row.getBoundingClientRect();
+    const box =
+      trackBox.left === initialLeft ? rowBox : row.getBoundingClientRect();
+
     set(track, "--eve-lens-active-tab-width", `${box.width}px`);
     const shift = box.left - (trackBox.left + (column - 1) * width);
     for (const close of track.querySelectorAll(

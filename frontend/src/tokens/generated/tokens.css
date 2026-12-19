@@ -406,6 +406,12 @@
   --eve-lens-shadow-subtle: var(--eve-lens-dimension-0)
     var(--eve-lens-dimension-4) var(--eve-lens-dimension-16)
     var(--eve-lens-dimension-0) var(--eve-lens-shadow-subtle-ink); /** Soft cast-shadow geometry with lighter ink. */
+  --eve-lens-radius-small: var(
+    --eve-lens-dimension-4
+  ); /** Small fixed corners on the shared dimension scale. */
+  --eve-lens-radius-medium: var(
+    --eve-lens-dimension-8
+  ); /** Medium fixed corners on the shared dimension scale. */
   --eve-lens-illustration-light: var(
     --eve-lens-monochrome-white
   ); /** Fixed white for artwork whose light and dark regions encode meaning across themes. */
@@ -815,12 +821,6 @@
   --eve-lens-size-radius-pill: var(
     --eve-lens-radius-full
   ); /** Fully rounded ends for capsule-shaped labels, pills and circular controls, independent of control and floating-panel corners. */
-  --eve-lens-size-radius-control: var(
-    --eve-lens-dimension-4
-  ); /** Corner radius for controls and small surfaces. */
-  --eve-lens-size-radius-panel: var(
-    --eve-lens-dimension-8
-  ); /** Corner radius for floating panels. */
   --eve-lens-size-field-preferred: var(
     --eve-lens-dimension-256
   ); /** Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width. */
@@ -930,6 +930,12 @@
   --eve-lens-shadow-floating-subtle: var(
     --eve-lens-shadow-subtle
   ); /** Lower-emphasis cast shadow for inline callouts that float over an illustration. */
+  --eve-lens-size-radius-control: var(
+    --eve-lens-radius-small
+  ); /** Corner radius for controls and small surfaces. */
+  --eve-lens-size-radius-panel: var(
+    --eve-lens-radius-medium
+  ); /** Corner radius for floating panels. */
   --eve-lens-selection-neutral-border: var(
     --eve-lens-selection-neutral-background
   ); /** Edge of the selected option in a neutral grouped control. */
@@ -1350,6 +1356,12 @@
   --eve-lens-shadow-subtle: var(--eve-lens-dimension-0)
     var(--eve-lens-dimension-4) var(--eve-lens-dimension-16)
     var(--eve-lens-dimension-0) var(--eve-lens-shadow-subtle-ink); /** Soft cast-shadow geometry with lighter ink. */
+  --eve-lens-radius-small: var(
+    --eve-lens-dimension-4
+  ); /** Small fixed corners on the shared dimension scale. */
+  --eve-lens-radius-medium: var(
+    --eve-lens-dimension-8
+  ); /** Medium fixed corners on the shared dimension scale. */
   --eve-lens-illustration-light: var(
     --eve-lens-monochrome-white
   ); /** Fixed white for artwork whose light and dark regions encode meaning across themes. */
@@ -1750,12 +1762,6 @@
   --eve-lens-size-radius-pill: var(
     --eve-lens-radius-full
   ); /** Fully rounded ends for capsule-shaped labels, pills and circular controls, independent of control and floating-panel corners. */
-  --eve-lens-size-radius-control: var(
-    --eve-lens-dimension-4
-  ); /** Corner radius for controls and small surfaces. */
-  --eve-lens-size-radius-panel: var(
-    --eve-lens-dimension-8
-  ); /** Corner radius for floating panels. */
   --eve-lens-size-field-preferred: var(
     --eve-lens-dimension-256
   ); /** Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width. */
@@ -1877,6 +1883,12 @@
   --eve-lens-shadow-floating-subtle: var(
     --eve-lens-shadow-subtle
   ); /** Lower-emphasis cast shadow for inline callouts that float over an illustration. */
+  --eve-lens-size-radius-control: var(
+    --eve-lens-radius-small
+  ); /** Corner radius for controls and small surfaces. */
+  --eve-lens-size-radius-panel: var(
+    --eve-lens-radius-medium
+  ); /** Corner radius for floating panels. */
 }
 
 @media (color-gamut: p3) {

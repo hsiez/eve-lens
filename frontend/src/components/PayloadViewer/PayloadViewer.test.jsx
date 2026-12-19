@@ -86,3 +86,20 @@ test("foldable JSON accepts encoded scalars without treating their text as anoth
     screen.getByRole("region", { name: "Record content" }),
   ).toHaveTextContent('"literal { text"');
 });
+
+test("tree-only spans keep large integers and skip undefined fields", () => {
+  render(
+    <PayloadViewer
+      value={{ id: 9007199254740993n, missing: undefined, array: [undefined] }}
+      label="Tree"
+      collapsibleJson
+      highlightJson
+      showCopyButton={false}
+    />,
+  );
+  expect(
+    JSON.parse(
+      screen.getByRole("region", { name: "Tree content" }).textContent,
+    ),
+  ).toEqual({ id: "9007199254740993", array: [null] });
+});

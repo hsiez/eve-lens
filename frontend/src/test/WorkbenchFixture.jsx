@@ -5,9 +5,7 @@ import { TraceToolbar } from "../components/TraceToolbar/TraceToolbar";
 import { ResultsState } from "../components/ResultsState/ResultsState";
 import { TraceTable } from "../components/TraceTable/TraceTable";
 import { InspectorPanel } from "../components/InspectorPanel/InspectorPanel";
-import { TraceSummary } from "../components/TraceSummary/TraceSummary";
-import { SpanWaterfall } from "../components/SpanWaterfall/SpanWaterfall";
-import { SpanDetails } from "../components/SpanDetails/SpanDetails";
+import { TraceViewer } from "../components/TraceViewer/TraceViewer";
 import { Tabs } from "../components/Tabs/Tabs";
 import { Select } from "../components/Select/Select";
 import { MessageComposer } from "../components/MessageComposer/MessageComposer";
@@ -19,7 +17,6 @@ export function WorkbenchFixture() {
   const [agent, setAgent] = useState("support");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState();
-  const [spanId, setSpanId] = useState();
   const [sort, setSort] = useState({
     key: "startedAt",
     direction: "descending",
@@ -58,21 +55,10 @@ export function WorkbenchFixture() {
           </InspectorPanel.Header>
           <InspectorPanel.Body>
             {selected && (
-              <>
-                <TraceSummary trace={selected} />
-                <SpanWaterfall
-                  spans={selected.spans}
-                  selectedSpanId={spanId}
-                  onSelectSpan={setSpanId}
-                  defaultExpandedSpanIds={["root"]}
-                >
-                  <SpanWaterfall.Tree />
-                  <SpanWaterfall.Timeline />
-                </SpanWaterfall>
-                <SpanDetails
-                  span={selected.spans.find((span) => span.spanId === spanId)}
-                />
-              </>
+              <TraceViewer trace={selected} key={selected.traceId}>
+                <TraceViewer.Path />
+                <TraceViewer.Raw />
+              </TraceViewer>
             )}
           </InspectorPanel.Body>
         </InspectorPanel>
@@ -86,7 +72,6 @@ export function WorkbenchFixture() {
         onValueChange={(id) => {
           setAgent(id);
           setSelected(undefined);
-          setSpanId(undefined);
           setSessionId("");
         }}
       />
@@ -132,11 +117,8 @@ export function WorkbenchFixture() {
               reloads={agent === "support" ? reloads : []}
               sort={sort}
               onSortChange={setSort}
-              selectedTraceId={selected?.traceId}
-              onSelectTrace={(id) => {
-                setSpanId(undefined);
-                setSelected(traceHistory.find((item) => item.traceId === id));
-              }}
+              selectedTrace={selected}
+              onSelectTrace={setSelected}
             />
           </ResultsState>
         </Tabs.Panel>

@@ -150,12 +150,12 @@
         },
         "control": {
           "$type": "dimension",
-          "$value": "{options.dimension.4}",
+          "$value": "{options.radius.small}",
           "$description": "Corner radius for controls and small surfaces."
         },
         "panel": {
           "$type": "dimension",
-          "$value": "{options.dimension.8}",
+          "$value": "{options.radius.medium}",
           "$description": "Corner radius for floating panels."
         }
       },

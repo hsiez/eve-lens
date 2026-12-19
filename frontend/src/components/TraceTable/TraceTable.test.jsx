@@ -26,26 +26,26 @@ test("exposes the scrolling element and reports its own scroll events", () => {
 test("the selected operation ref follows selection, clears on removal and registers a restored row", () => {
   const selectedOperationRef = React.createRef();
   const second = { traceId: "second", label: "Second trace" };
-  const view = (traces, selectedTraceId) => (
+  const view = (traces, selectedTrace) => (
     <TraceTable
       traces={traces}
-      selectedTraceId={selectedTraceId}
+      selectedTrace={selectedTrace}
       selectedOperationRef={selectedOperationRef}
       onSelectTrace={() => {}}
     />
   );
-  const { rerender, unmount } = render(view([trace, second], trace.traceId));
+  const { rerender, unmount } = render(view([trace, second], trace));
   const original = screen.getByRole("button", {
     name: "Investigate deployment",
   });
   expect(selectedOperationRef.current).toBe(original);
-  rerender(view([trace, second], second.traceId));
+  rerender(view([trace, second], second));
   expect(selectedOperationRef.current).toBe(
     screen.getByRole("button", { name: "Second trace" }),
   );
-  rerender(view([], second.traceId));
+  rerender(view([], second));
   expect(selectedOperationRef.current).toBeNull();
-  rerender(view([trace], trace.traceId));
+  rerender(view([trace], trace));
   expect(selectedOperationRef.current).toBe(
     screen.getByRole("button", { name: "Investigate deployment" }),
   );
@@ -68,7 +68,7 @@ test("selects a trace and requests sort changes with semantic headers", async ()
   await user.click(
     screen.getByRole("button", { name: "Investigate deployment" }),
   );
-  expect(select).toHaveBeenCalledWith(trace.traceId);
+  expect(select).toHaveBeenCalledWith(trace);
   await user.click(screen.getByRole("button", { name: "Time" }));
   expect(sort).toHaveBeenCalledWith({
     key: "startedAt",
@@ -196,7 +196,7 @@ test("places reloads by observation time and keeps selection on trace rows", asy
   await user.click(
     screen.getByRole("button", { name: "Read deployment status", exact: true }),
   );
-  expect(select).toHaveBeenCalledWith(traceHistory[2].traceId);
+  expect(select).toHaveBeenCalledWith(traceHistory[2]);
 });
 
 test("reload dividers match neighboring stripes without shifting trace stripes", () => {
@@ -304,7 +304,9 @@ test("search evidence stays part of the trace title action and its accessible na
     expect.stringContaining("Matched tool output: ECONNRESET"),
   );
   await user.click(action);
-  expect(select).toHaveBeenCalledWith("example");
+  expect(select).toHaveBeenCalledWith(
+    expect.objectContaining({ traceId: "example" }),
+  );
 });
 
 test("shows recorded metrics in ten columns and opens a trace from row text or its keyboard title action", async () => {
@@ -362,11 +364,15 @@ test("shows recorded metrics in ten columns and opens a trace from row text or i
     ),
   ).toBeVisible();
   await user.click(screen.getByText("Owner"));
-  expect(select).toHaveBeenCalledExactlyOnceWith(trace.traceId);
+  expect(select).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ traceId: trace.traceId }),
+  );
   select.mockClear();
   screen.getByRole("button", { name: trace.label }).focus();
   await user.keyboard("{Enter}");
-  expect(select).toHaveBeenCalledExactlyOnceWith(trace.traceId);
+  expect(select).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ traceId: trace.traceId }),
+  );
 });
 
 test("the quiet appearance preserves recorded status, metrics, local timestamp details and keyboard selection", async () => {
@@ -394,7 +400,9 @@ test("the quiet appearance preserves recorded status, metrics, local timestamp d
   const operation = screen.getByRole("button", { name: trace.label });
   operation.focus();
   await user.keyboard("{Enter}");
-  expect(select).toHaveBeenCalledExactlyOnceWith(trace.traceId);
+  expect(select).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ traceId: trace.traceId }),
+  );
 });
 
 test("partial token counts explain coverage while tiny and partial costs stay fully visible without hints", async () => {
@@ -432,4 +440,25 @@ test("partial token counts explain coverage while tiny and partial costs stay fu
   await user.keyboard("{Escape}");
   expect(screen.getByText("$0.000078+")).toBeVisible();
   expect(screen.getByText("$0.00000078")).toBeVisible();
+});
+
+test("a shared trace ID selects only the matching agent", async () => {
+  const first = { agentId: "a", traceId: "same", label: "First" };
+  const second = { agentId: "b", traceId: "same", label: "Second" };
+  const select = vi.fn();
+  render(
+    <TraceTable
+      traces={[first, second]}
+      selectedTrace={second}
+      onSelectTrace={select}
+    />,
+  );
+  expect(screen.getByRole("button", { name: "First" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  const button = screen.getByRole("button", { name: "Second" });
+  expect(button).toHaveAttribute("aria-pressed", "true");
+  await userEvent.setup().click(button);
+  expect(select).toHaveBeenCalledWith(second);
 });

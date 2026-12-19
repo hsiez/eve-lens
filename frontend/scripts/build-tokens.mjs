@@ -5,6 +5,29 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { createTokenConfig } from "../style-dictionary.config.js";
 
+export function runtimeMotion(tokens) {
+  const runtime = {};
+  for (const [path, { name, value, reference }] of Object.entries(tokens)) {
+    if (
+      path.startsWith("decision.size.radius.") &&
+      !reference?.startsWith("options.radius.")
+    )
+      throw new Error(`${path} must reference a radius option`);
+    if (
+      !path.startsWith("decision.motion.") &&
+      !path.startsWith("decision.interaction.delay.")
+    )
+      continue;
+    const category = path.startsWith("decision.motion.easing.")
+      ? "easing"
+      : "duration";
+    if (!reference?.startsWith(`options.${category}.`))
+      throw new Error(`${path} must reference a ${category} option`);
+    runtime[path] = { name, value };
+  }
+  return runtime;
+}
+
 export async function compileTokens() {
   const manifest = {
     themes: {},
@@ -56,6 +79,10 @@ export async function compileTokens() {
   );
   return {
     "tokens.css": await format(css.join("\n"), { parser: "css" }),
+    "motion-runtime.json": await format(
+      JSON.stringify(runtimeMotion(manifest.themes.light.srgb)),
+      { parser: "json" },
+    ),
     "token-manifest.json": await format(JSON.stringify(manifest), {
       parser: "json",
     }),

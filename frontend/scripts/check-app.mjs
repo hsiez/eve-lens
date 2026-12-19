@@ -209,8 +209,29 @@ try {
       52,
   );
   const search = page.getByRole("combobox", { name: "Search traces" });
+  const pendingSearch = Promise.withResolvers();
+  const requested = Promise.withResolvers();
+  await page.route(
+    "**/api/v1/traces/search?**",
+    async (route) => {
+      requested.resolve();
+      await pendingSearch.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await search.fill("output:1234567890123456789");
+  await requested.promise;
+  const retainedTable = page.locator(".eve-lens-table-scroll");
+  assert.equal(await retainedTable.getAttribute("aria-busy"), "true");
+  assert.equal(await retainedTable.evaluate((node) => node.inert), true);
+  assert.equal(
+    await page.locator(".eve-lens-trace-operation-action").count(),
+    52,
+  );
   await search.press("Escape");
+  pendingSearch.resolve();
+  await page.locator(".eve-lens-table-scroll:not([inert])").waitFor();
   const operation = page.getByRole("button", { name: /Recorded lookup 1\b/ });
   await operation.waitFor();
   assert.equal(

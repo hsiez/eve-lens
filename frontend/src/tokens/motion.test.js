@@ -1,9 +1,6 @@
+import { motionDecisions } from "./motionCatalog";
 import { expect, test } from "vitest";
-import {
-  readInteractionDelay,
-  readMotionTiming,
-  motionDecisions,
-} from "./motion";
+import { readInteractionDelay, readMotionTiming } from "./motion";
 
 test("removal gap and reflow use independent decisions without changing ordinary movement or exit", () => {
   const element = document.createElement("div");
