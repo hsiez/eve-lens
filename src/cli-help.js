@@ -42,7 +42,7 @@ export function showHelp(output, command) {
     output.line('\n' + output.bold('Options'));
     output.fields(shared);
     output.line('\n' + output.bold('Get started'));
-    output.line('  ' + output.command('npx eve-lens install'));
+    output.line('  Requires Eve 1.21.0 and a local eve-lens installation.');
     output.line('  ' + output.command('npx eve-lens start'));
   }
 }

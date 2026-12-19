@@ -183,6 +183,16 @@
       "$description": "Curated dimension options: mainly 4px multiples, a 2px fine adjustment, and progressively larger gaps. Shared by spacing and sizing decisions."
     },
     "radius": {
+      "small": {
+        "$type": "dimension",
+        "$value": "{options.dimension.4}",
+        "$description": "Small fixed corners on the shared dimension scale."
+      },
+      "medium": {
+        "$type": "dimension",
+        "$value": "{options.dimension.8}",
+        "$description": "Medium fixed corners on the shared dimension scale."
+      },
       "full": {
         "$type": "dimension",
         "$value": { "value": 9999, "unit": "px" },

@@ -51,6 +51,8 @@ jobs:
         run: npm run lint:design
       - name: Reviewed effect inventory
         run: npm run lint:effects
+      - name: Documentation links and generated design tokens
+        run: npm run lint:contracts
       - name: Linter regression tests
         run: npm run test:lint
   checks:

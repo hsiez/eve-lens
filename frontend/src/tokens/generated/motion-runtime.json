@@ -1,0 +1,118 @@
+{
+  "decision.interaction.delay.removal": {
+    "name": "eve-lens-interaction-delay-removal",
+    "value": "0.075s"
+  },
+  "decision.interaction.delay.repeat": {
+    "name": "eve-lens-interaction-delay-repeat",
+    "value": "0.5s"
+  },
+  "decision.interaction.delay.scroll-idle": {
+    "name": "eve-lens-interaction-delay-scroll-idle",
+    "value": "0.12s"
+  },
+  "decision.motion.duration.instant": {
+    "name": "eve-lens-motion-duration-instant",
+    "value": "0s"
+  },
+  "decision.motion.duration.feedback": {
+    "name": "eve-lens-motion-duration-feedback",
+    "value": "0.15s"
+  },
+  "decision.motion.duration.press": {
+    "name": "eve-lens-motion-duration-press",
+    "value": "0.15s"
+  },
+  "decision.motion.duration.enter": {
+    "name": "eve-lens-motion-duration-enter",
+    "value": "0.2s"
+  },
+  "decision.motion.duration.exit": {
+    "name": "eve-lens-motion-duration-exit",
+    "value": "0.15s"
+  },
+  "decision.motion.duration.move": {
+    "name": "eve-lens-motion-duration-move",
+    "value": "0.2s"
+  },
+  "decision.motion.duration.reduced": {
+    "name": "eve-lens-motion-duration-reduced",
+    "value": "0.1s"
+  },
+  "decision.motion.duration.enter-large": {
+    "name": "eve-lens-motion-duration-enter-large",
+    "value": "0.35s"
+  },
+  "decision.motion.duration.exit-large": {
+    "name": "eve-lens-motion-duration-exit-large",
+    "value": "0.3s"
+  },
+  "decision.motion.duration.move-large": {
+    "name": "eve-lens-motion-duration-move-large",
+    "value": "0.35s"
+  },
+  "decision.motion.duration.reflow": {
+    "name": "eve-lens-motion-duration-reflow",
+    "value": "0.15s"
+  },
+  "decision.motion.duration.reflow-rapid": {
+    "name": "eve-lens-motion-duration-reflow-rapid",
+    "value": "0.1s"
+  },
+  "decision.motion.duration.activity": {
+    "name": "eve-lens-motion-duration-activity",
+    "value": "2s"
+  },
+  "decision.motion.easing.feedback": {
+    "name": "eve-lens-motion-easing-feedback",
+    "value": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+  },
+  "decision.motion.easing.press": {
+    "name": "eve-lens-motion-easing-press",
+    "value": "cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+  },
+  "decision.motion.easing.enter": {
+    "name": "eve-lens-motion-easing-enter",
+    "value": "cubic-bezier(0.19, 1, 0.22, 1)"
+  },
+  "decision.motion.easing.exit": {
+    "name": "eve-lens-motion-easing-exit",
+    "value": "cubic-bezier(0.19, 1, 0.22, 1)"
+  },
+  "decision.motion.easing.move": {
+    "name": "eve-lens-motion-easing-move",
+    "value": "cubic-bezier(0.645, 0.045, 0.355, 1)"
+  },
+  "decision.motion.easing.reduced": {
+    "name": "eve-lens-motion-easing-reduced",
+    "value": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+  },
+  "decision.motion.easing.enter-large": {
+    "name": "eve-lens-motion-easing-enter-large",
+    "value": "cubic-bezier(0.19, 1, 0.22, 1)"
+  },
+  "decision.motion.easing.exit-large": {
+    "name": "eve-lens-motion-easing-exit-large",
+    "value": "cubic-bezier(0.19, 1, 0.22, 1)"
+  },
+  "decision.motion.easing.move-large": {
+    "name": "eve-lens-motion-easing-move-large",
+    "value": "cubic-bezier(0.645, 0.045, 0.355, 1)"
+  },
+  "decision.motion.easing.reflow": {
+    "name": "eve-lens-motion-easing-reflow",
+    "value": "cubic-bezier(0.645, 0.045, 0.355, 1)"
+  },
+  "decision.motion.easing.reflow-rapid": {
+    "name": "eve-lens-motion-easing-reflow-rapid",
+    "value": "cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+  },
+  "decision.motion.easing.activity": {
+    "name": "eve-lens-motion-easing-activity",
+    "value": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+  },
+  "decision.motion.easing.loading": {
+    "name": "eve-lens-motion-easing-loading",
+    "value": "cubic-bezier(0, 0, 1, 1)"
+  }
+}

@@ -171,6 +171,17 @@ export class TraceSearchIndex {
       this.db.exec(
         "INSERT INTO document_fts(document_fts,rank) VALUES('secure-delete',1)"
       );
+      this.statements = {
+        remove: this.db.prepare('DELETE FROM traces WHERE pk=?'),
+        previous: this.db.prepare('SELECT * FROM traces WHERE agent_id=? AND trace_id=?'),
+        trace: this.db.prepare('INSERT INTO traces(agent_id,trace_id,fingerprint,projection_hash,retry,summary,started_ms,duration_ms,errors,input_tokens) VALUES(?,?,?,?,?,?,?,?,?,?)'),
+        name: this.db.prepare('INSERT INTO names VALUES(?,?,?,?)'),
+        operation: this.db.prepare('INSERT INTO operations VALUES(?,?,?,?,?,?)'),
+        document: this.db.prepare('INSERT INTO documents(trace_pk,field,operation_span_id,folded,data) VALUES(?,?,?,?,?)'),
+        list: this.db.prepare('SELECT pk,trace_id FROM traces WHERE agent_id=?'),
+        fingerprint: this.db.prepare('SELECT pk,fingerprint,retry FROM traces WHERE agent_id=? AND trace_id=?'),
+        exists: this.db.prepare('SELECT 1 FROM traces WHERE pk=?'),
+      };
     } catch (error) {
       this.db.close();
       throw error;
@@ -190,13 +201,12 @@ export class TraceSearchIndex {
     }
   }
   remove(pk) {
-    this.change(() => this.db.prepare('DELETE FROM traces WHERE pk=?').run(pk));
+    this.change(() => this.statements.remove.run(pk));
   }
   put(agentId, traceId, fingerprint, projection, retry) {
     const payload = JSON.stringify(projection),
       digest = hash(payload);
-    const previous = this.db
-      .prepare('SELECT * FROM traces WHERE agent_id=? AND trace_id=?')
+    const previous = this.statements.previous
       .get(agentId, traceId);
     if (
       previous?.fingerprint === fingerprint &&
@@ -206,12 +216,9 @@ export class TraceSearchIndex {
       return;
     this.change(() => {
       if (previous)
-        this.db.prepare('DELETE FROM traces WHERE pk=?').run(previous.pk);
+        this.statements.remove.run(previous.pk);
       const summary = projection.summary;
-      const { lastInsertRowid: pk } = this.db
-        .prepare(
-          'INSERT INTO traces(agent_id,trace_id,fingerprint,projection_hash,retry,summary,started_ms,duration_ms,errors,input_tokens) VALUES(?,?,?,?,?,?,?,?,?,?)'
-        )
+      const { lastInsertRowid: pk } = this.statements.trace
         .run(
           agentId,
           traceId,
@@ -224,10 +231,10 @@ export class TraceSearchIndex {
           summary.errorSpanCount,
           summary.inputTokens
         );
-      const name = this.db.prepare('INSERT INTO names VALUES(?,?,?,?)');
+      const name = this.statements.name;
       for (const [kind, value] of projection.names)
         name.run(pk, kind, value, fold(value));
-      const op = this.db.prepare('INSERT INTO operations VALUES(?,?,?,?,?,?)');
+      const op = this.statements.operation;
       for (const value of projection.operations)
         op.run(
           pk,
@@ -237,9 +244,7 @@ export class TraceSearchIndex {
           value.status,
           JSON.stringify(value)
         );
-      const doc = this.db.prepare(
-        'INSERT INTO documents(trace_pk,field,operation_span_id,folded,data) VALUES(?,?,?,?,?)'
-      );
+      const doc = this.statements.document;
       for (const value of projection.documents)
         doc.run(
           pk,
@@ -307,16 +312,12 @@ export class TraceSearchIndex {
       available.push(source.id);
       coverage.discoveredTraces += ids.length;
       const present = new Set(ids);
-      const stale = this.db
-        .prepare('SELECT pk,trace_id FROM traces WHERE agent_id=?')
+      const stale = this.statements.list
         .all(source.id)
         .filter((row) => !present.has(row.trace_id));
       for (const row of stale) this.remove(row.pk);
       for (const traceId of ids) {
-        const previous = this.db
-          .prepare(
-            'SELECT pk,fingerprint,retry FROM traces WHERE agent_id=? AND trace_id=?'
-          )
+        const previous = this.statements.fingerprint
           .get(source.id, traceId);
         try {
           const files = await this.files(source, traceId);
@@ -375,7 +376,7 @@ export class TraceSearchIndex {
 
           if (
             previous &&
-            this.db.prepare('SELECT 1 FROM traces WHERE pk=?').get(previous.pk)
+            this.statements.exists.get(previous.pk)
           )
             this.remove(previous.pk);
           coverage.skippedTraces++;

@@ -1,5 +1,7 @@
 # eve-lens in the terminal
 
+See the [installer guide](../../installer/README.md) for private setup, registry availability and recovery.
+
 Use `eve-lens` for the product name throughout terminal output, including headings, prompts, errors and help. Use `Eve` for the agent framework.
 
 Use the [product feedback rules](../../frontend/README.md#feedback-without-color) and the [color decisions](../../frontend/tokens/decisions/colors.json). The terminal owns the typeface, palette, line height and background. The [terminal renderer](../../src/terminal.js) translates those roles to the host’s ANSI styles. Command handlers supply content, outcomes and actions.

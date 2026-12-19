@@ -9,6 +9,26 @@ const clockFormat = {
   hourCycle: "h23",
 };
 
+const formats = {
+  compact: { month: "short", day: "numeric" },
+  time: { timeStyle: "medium" },
+  clock: clockFormat,
+  detail: { dateStyle: "medium", timeStyle: "long" },
+  full: { dateStyle: "medium", timeStyle: "medium" },
+};
+const formatters = new Map();
+function dateFormat(format, locale, timeZone) {
+  const key = JSON.stringify([format, locale, timeZone]);
+  if (!formatters.has(key)) {
+    const formatter = new Intl.DateTimeFormat(locale, {
+      ...(formats[format] ?? formats.full),
+      timeZone,
+    });
+    if (formatters.size >= 32) formatters.clear();
+    formatters.set(key, formatter);
+  }
+  return formatters.get(key);
+}
 export function Timestamp({
   value,
   timeZone,
@@ -22,26 +42,7 @@ export function Timestamp({
   const date = value == null ? null : new Date(value);
   if (!date || !Number.isFinite(date.getTime()))
     return <span>Unknown time</span>;
-  const formatter = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "long",
-    timeZone,
-  });
-  const zone = formatter.resolvedOptions().timeZone;
-  const local = formatter.format(date);
-  const utc = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "long",
-    timeZone: "UTC",
-  }).format(date);
-  const displayOptions = {
-    compact: { month: "short", day: "numeric" },
-    time: { timeStyle: "medium" },
-  };
-  const displayFormatter = new Intl.DateTimeFormat(locale, {
-    ...(displayOptions[format] ?? { dateStyle: "medium", timeStyle: "medium" }),
-    timeZone,
-  });
+  const displayFormatter = dateFormat(format, locale, timeZone);
   const displayParts =
     format === "compact"
       ? [
@@ -49,10 +50,7 @@ export function Timestamp({
           { type: "literal", value: " " },
           {
             type: "hour",
-            value: new Intl.DateTimeFormat(locale, {
-              ...clockFormat,
-              timeZone,
-            }).format(date),
+            value: dateFormat("clock", locale, timeZone).format(date),
           },
         ]
       : emphasis === "time"
@@ -63,6 +61,16 @@ export function Timestamp({
     (format === "compact"
       ? displayParts.map(({ value }) => value).join("")
       : displayFormatter.format(date));
+  if (!interactive)
+    return (
+      <time className="eve-lens-timestamp" dateTime={date.toISOString()}>
+        {display}
+      </time>
+    );
+  const formatter = dateFormat("detail", locale, timeZone);
+  const zone = formatter.resolvedOptions().timeZone;
+  const local = formatter.format(date);
+  const utc = dateFormat("detail", locale, "UTC").format(date);
   const label = timeZone ? zone : `Local (${zone})`;
   const accessibleLabel = [
     tooltipDetail && `${tooltipDetail.label}: ${tooltipDetail.value}`,
@@ -72,12 +80,6 @@ export function Timestamp({
   ]
     .filter(Boolean)
     .join("; ");
-  if (!interactive)
-    return (
-      <time className="eve-lens-timestamp" dateTime={date.toISOString()}>
-        {display}
-      </time>
-    );
   return (
     <Tooltip>
       <Tooltip.Trigger

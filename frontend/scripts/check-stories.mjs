@@ -154,8 +154,8 @@ try {
     .getByRole("treeitem", { name: "Read deployment logs" })
     .click();
   await inspector
-    .getByRole("region", { name: "Span details" })
-    .getByText("Permission denied", { exact: true })
+    .getByRole("region", { name: "raw span JSON content" })
+    .filter({ hasText: "Permission denied" })
     .waitFor();
   await waitForFiniteMotion(page);
   await page.addScriptTag({ content: axe });

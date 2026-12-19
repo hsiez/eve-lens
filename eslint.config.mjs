@@ -47,6 +47,36 @@ export default [
     },
   },
   {
+    files: ["frontend/src/**/*.{js,jsx}"],
+    ignores: [
+      "frontend/src/tokens/{dimensions,colors,motionCatalog}.js",
+      "frontend/src/tokens/**/*Grid.jsx",
+      "**/*.test.*",
+      "**/*.stories.*",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "**/token-manifest.json",
+                "**/tokens/motionCatalog*",
+                "**/tokens/colors",
+                "**/tokens/colors.js",
+                "**/tokens/dimensions",
+                "**/tokens/dimensions.js",
+              ],
+              message:
+                "Keep design catalogs in Storybook. Use CSS decisions or tokens/motion for runtime timing.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["frontend/**/*.{js,jsx,mjs}"],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },

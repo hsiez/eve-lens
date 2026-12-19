@@ -246,3 +246,12 @@ test("render-time ref access is rejected by the actual React configuration", asy
     result.messages.some((message) => message.ruleId === "react-hooks/refs"),
   );
 });
+
+test("component imports keep the full design catalog out of the app", async () => {
+  const eslint = new ESLint();
+  const source = 'import "../tokens/generated/token-manifest.json";';
+  for (const [file, forbidden] of [["Panel.jsx", true], ["Panel.stories.jsx", false]]) {
+    const [result] = await eslint.lintText(source, { filePath: "frontend/src/components/" + file });
+    assert.equal(result.messages.some((message) => message.ruleId === "no-restricted-imports"), forbidden);
+  }
+});

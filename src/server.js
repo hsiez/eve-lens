@@ -84,8 +84,13 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
         if (!/^[1-9]\d*$/.test(input.limit)) throw Object.assign(new Error('limit must be an integer from 1 to 100.'), { status: 400 });
         input.limit = Number(input.limit);
       }
-      json(response, 200, await traceSearch.search(input));
-    } catch (error) { json(response, error.status ?? 503, { error: error.message }); }
+      const controller = new AbortController();
+      response.once('close', () => controller.abort());
+      const result = await traceSearch.search(input, controller.signal);
+      if (!response.destroyed) json(response, 200, result);
+    } catch (error) {
+      if (!response.destroyed) json(response, error.status ?? 503, { error: error.message });
+    }
   });
   app.get('/api/v1/agents/:agentId/traces', async (request, response) => {
     try {

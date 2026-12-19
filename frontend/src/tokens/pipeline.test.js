@@ -1,3 +1,4 @@
+import { runtimeMotion } from "../../scripts/build-tokens.mjs";
 import { test, expect } from "vitest";
 import { readFile } from "node:fs/promises";
 import Color from "colorjs.io";
@@ -67,10 +68,12 @@ test("layout dimensions stay on the rem scale while pill geometry uses a separat
   for (const token of dimensionOptions)
     expect(parseFloat(token.value) * 16).toBe(Number(token.key));
   for (const token of dimensionDecisions) {
-    if (token.name === "size.radius.pill") {
-      expect(token.reference).toBe("options.radius.full");
+    if (token.name.startsWith("size.radius.")) {
+      expect(token.reference).toMatch(/^options\.radius\./);
       expect(token.value).toBe(
-        radiusOptions.find((option) => option.key === "radius.full").value,
+        radiusOptions.find(
+          (option) => "options." + option.key === token.reference,
+        ).value,
       );
       continue;
     }
@@ -151,4 +154,27 @@ test("floating shadow ink follows gray-alpha opacity and stays black in both the
       );
     }
   }
+});
+
+test("motion output includes only runtime fallback values and enforces option categories", () => {
+  const tokens = manifest.themes.light.srgb;
+  const runtime = runtimeMotion(tokens);
+  expect(Object.keys(runtime)).toEqual(
+    Object.keys(tokens).filter((path) =>
+      /^decision\.(motion|interaction\.delay)\./.test(path),
+    ),
+  );
+  for (const [path, token] of Object.entries(runtime))
+    expect(token).toEqual({
+      name: tokens[path].name,
+      value: tokens[path].value,
+    });
+  for (const path of [
+    "decision.motion.duration.enter",
+    "decision.motion.easing.enter",
+    "decision.size.radius.control",
+  ])
+    expect(() =>
+      runtimeMotion({ [path]: { reference: "options.dimension.4" } }),
+    ).toThrow(path);
 });

@@ -29,19 +29,18 @@ export function rootFontSize() {
     : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 }
 
-export function columnLimits(column) {
-  const root = rootFontSize();
+export function columnLimits(column, root = rootFontSize()) {
   return { min: column.minRem * root, max: 96 * root };
 }
 
-export function normalizeColumnWidths(widths) {
+export function normalizeColumnWidths(widths, root = rootFontSize()) {
   return Object.fromEntries(
     traceColumns
       .filter((column) => column.preferredRem !== undefined)
       .flatMap((column) => {
         const width = widths?.[column.id];
         if (typeof width !== "number" || !Number.isFinite(width)) return [];
-        const { min, max } = columnLimits(column);
+        const { min, max } = columnLimits(column, root);
         return [[column.id, Math.min(max, Math.max(min, width))]];
       }),
   );

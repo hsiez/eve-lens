@@ -14,24 +14,24 @@ export const PayloadViewer = memo(function PayloadViewer({
   copyKind,
   contentRef,
 }) {
-  const { raw, text, json } = useMemo(() => {
-    const raw = serializeValue(value);
+  const { raw, text, json, tree } = useMemo(() => {
+    const raw =
+      showCopyButton || !collapsibleJson ? serializeValue(value) : undefined;
+    let parsed = value;
     if (typeof value === "string") {
       try {
-        return { raw, text: serializeValue(JSON.parse(value)), json: true };
+        parsed = JSON.parse(value);
       } catch {
-        return { raw, text: raw, json: false };
+        return { raw, text: value, json: false };
       }
     }
-    return { raw, text: raw, json: true };
-  }, [value]);
-  const tree = useMemo(
-    () =>
-      collapsibleJson && json && typeof raw === "string"
-        ? JSON.parse(raw)
-        : undefined,
-    [collapsibleJson, json, raw],
-  );
+    if (collapsibleJson) return { raw, tree: parsed, json: true };
+    return {
+      raw,
+      text: typeof value === "string" ? serializeValue(parsed) : raw,
+      json: true,
+    };
+  }, [value, showCopyButton, collapsibleJson]);
   if (value === undefined)
     return (
       <section className="eve-lens-payload" aria-label={label}>

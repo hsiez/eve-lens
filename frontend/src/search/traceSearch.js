@@ -3,7 +3,6 @@ import { searchContent } from "../../../src/search/content.js";
 export {
   parseTraceQuery,
   removeQueryToken,
-  matchExcerpt,
 } from "../../../src/search/query.js";
 
 const textFields = new Set(["input", "output", "context", "reply", "error"]);

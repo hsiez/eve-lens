@@ -20,25 +20,12 @@ export default function ConnectedPlayground({
   agentSelector,
   agentPath,
 }) {
-  const [upload, setUpload] = useState(null);
   const [sentAttachments, setSentAttachments] = useState(() => new Map());
   const agent = useEveAgent({
     baseUrl,
     ...(onSessionChange ? { onSessionChange } : {}),
     ...(initialSession ? { initialSession, resume: true } : {}),
   });
-  const submitted =
-    upload &&
-    agent.messages.find(
-      (message) =>
-        message.role === "user" &&
-        message.metadata?.optimistic &&
-        message.metadata.status === "submitted" &&
-        (upload.id ? message.id === upload.id : !upload.before.has(message.id)),
-    );
-  if (submitted && !upload.id)
-    setUpload({ id: submitted.id, parts: upload.parts });
-  if (upload && !submitted && (upload.id || upload.finished)) setUpload(null);
   const sessionId = agent.session?.sessionId ?? initialSession?.sessionId;
   const loadAttachment = useCallback(
     async ({ messageId, index }, signal) => {
@@ -67,26 +54,55 @@ export default function ConnectedPlayground({
     ? attachmentPreviewsByTurn(sentAttachments, deliveries(agent.view))
     : null;
   const observedTurns = turns(agent.view);
-  const settledTurns = new Set(
-    observedTurns
-      .filter((turn) => turn.status === "settled")
-      .map((turn) => turn.turnId),
-  );
-  const traceByTurn = new Map(
-    agent.events
-      .filter(
-        (event) =>
-          event.type === "turn.started" &&
-          /^[a-f0-9]{32}$/.test(event.data.trace?.traceId) &&
-          (event.data.trace.traceFlags & 1) === 1,
+  const traceByTurn = new Map();
+  if (onOpenTrace) {
+    for (const turn of observedTurns)
+      if (turn.status === "settled") traceByTurn.set(turn.turnId, null);
+    for (const { type, data } of agent.events) {
+      if (
+        type === "turn.started" &&
+        traceByTurn.has(data.turnId) &&
+        /^[a-f0-9]{32}$/.test(data.trace?.traceId) &&
+        (data.trace.traceFlags & 1) === 1
       )
-      .map((event) => [event.data.turnId, event.data.trace]),
-  );
-  const lastMessageByTurn = new Map(
-    agent.messages
-      .filter((message) => message.role === "assistant")
-      .map((message) => [message.metadata?.turnId, message.id]),
-  );
+        traceByTurn.set(data.turnId, data.trace);
+    }
+  }
+  const messages = agent.messages.slice();
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i];
+    const turnId = message.metadata?.turnId;
+    if (message.role === "user") {
+      const attachmentPreviews =
+        sentAttachments.get(message.id) ??
+        (message.metadata?.status === "complete" &&
+          message.id.startsWith("optimistic:") &&
+          previewsByTurn?.get(turnId));
+      if (attachmentPreviews) messages[i] = { ...message, attachmentPreviews };
+      continue;
+    }
+    const trace = traceByTurn.get(turnId);
+    if (!trace || message.role !== "assistant") continue;
+    traceByTurn.delete(turnId);
+    messages[i] = {
+      ...message,
+      executionAction: (
+        <IconButton
+          label="View trace"
+          variant="ghost"
+          size="small"
+          onClick={() =>
+            onOpenTrace(
+              { traceId: trace.traceId, label: "Chat execution" },
+              { spanId: trace.spanId },
+            )
+          }
+        >
+          <TraceIcon aria-hidden="true" />
+        </IconButton>
+      ),
+    };
+  }
   return (
     <Playground
       welcomeContext={agentSelector}
@@ -96,44 +112,7 @@ export default function ConnectedPlayground({
       onOpenSessionTraces={onOpenSessionTraces}
       sessionStarted={!!initialSession}
       turns={observedTurns}
-      messages={agent.messages.map((message) => {
-        const turnId = message.metadata?.turnId;
-        if (message.role === "user") {
-          if (message === submitted) return { ...message, parts: upload.parts };
-          const attachmentPreviews =
-            sentAttachments.get(message.id) ??
-            (message.metadata?.status === "complete" &&
-              message.id.startsWith("optimistic:") &&
-              previewsByTurn?.get(turnId));
-          if (attachmentPreviews) return { ...message, attachmentPreviews };
-          return message;
-        }
-        const trace = traceByTurn.get(turnId);
-        return trace &&
-          settledTurns.has(turnId) &&
-          onOpenTrace &&
-          message.role === "assistant" &&
-          lastMessageByTurn.get(turnId) === message.id
-          ? {
-              ...message,
-              executionAction: (
-                <IconButton
-                  label="View trace"
-                  variant="ghost"
-                  size="small"
-                  onClick={() =>
-                    onOpenTrace(
-                      { traceId: trace.traceId, label: "Chat execution" },
-                      { spanId: trace.spanId },
-                    )
-                  }
-                >
-                  <TraceIcon aria-hidden="true" />
-                </IconButton>
-              ),
-            }
-          : message;
-      })}
+      messages={messages}
       activity={activity(agent.view)}
       status={agent.status}
       error={agent.error}
@@ -141,24 +120,9 @@ export default function ConnectedPlayground({
       onSend={async (message) => {
         onStart();
         if (!Array.isArray(message)) return agent.send(message);
-        setUpload({
-          before: new Set(
-            agent.messages
-              .filter((item) => item.metadata?.optimistic)
-              .map((item) => item.id),
-          ),
-          parts: message,
+        const delivery = await agent.send(message, {
+          headers: { "x-eve-lens-preview": "attachment" },
         });
-        let delivery;
-        try {
-          delivery = await agent.send(message, {
-            headers: { "x-eve-lens-preview": "attachment" },
-          });
-        } finally {
-          setUpload((current) =>
-            current && !current.id ? { ...current, finished: true } : current,
-          );
-        }
         if (delivery?.deliveryId)
           setSentAttachments((previous) =>
             cacheSentAttachments(previous, delivery.deliveryId, message),

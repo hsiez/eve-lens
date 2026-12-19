@@ -33,18 +33,14 @@ async function initialize() {
     Object.assign({}, ...modules)
   );
 }
-let queue = Promise.resolve();
-parentPort.on('message', ({ id, options }) => {
-  queue = queue.then(async () => {
-    try {
-
-      index ??= await initialize();
-      parentPort.postMessage({ id, result: await index.search(options) });
-    } catch (error) {
-      parentPort.postMessage({
-        id,
-        error: { message: error.message, status: error.status ?? 503 },
-      });
-    }
-  });
+parentPort.on('message', async ({ id, options }) => {
+  try {
+    index ??= await initialize();
+    parentPort.postMessage({ id, result: await index.search(options) });
+  } catch (error) {
+    parentPort.postMessage({
+      id,
+      error: { message: error.message, status: error.status ?? 503 },
+    });
+  }
 });

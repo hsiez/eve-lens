@@ -95,14 +95,11 @@ export class ScopeMotion extends React.Component {
     const timing = readMotionTiming(root, reduced ? "reduced" : "move-large");
     if (!timing.duration) return;
 
-    const probe = root.ownerDocument.createElement("div");
-    probe.style.cssText =
-      "position:absolute;width:var(--eve-lens-space-gap-group);visibility:hidden";
-    root.append(probe);
-    const distance = reduced ? 0 : probe.getBoundingClientRect().width;
-    probe.remove();
     const forward = this.props.depth > previous.depth;
-    const travel = forward ? distance : -distance;
+    const distance = reduced ? "0px" : "var(--eve-lens-space-gap-group)";
+    const reverse = `calc(-1 * ${distance})`;
+    const enter = `translateX(${forward ? distance : reverse})`;
+    const exit = `translateX(${forward ? reverse : distance})`;
     root.setAttribute("data-scope-transition", forward ? "forward" : "back");
     for (const { clone, scroll } of snapshot) {
       this.overlay.current.append(clone);
@@ -113,8 +110,8 @@ export class ScopeMotion extends React.Component {
         clone.animate(
           [
             { opacity: 1, transform: "translateX(0px)" },
-            { opacity: 0, transform: `translateX(${-travel}px)`, offset: 0.35 },
-            { opacity: 0, transform: `translateX(${-travel}px)` },
+            { opacity: 0, transform: exit, offset: 0.35 },
+            { opacity: 0, transform: exit },
           ],
           { ...timing, fill: "both" },
         ),
@@ -124,8 +121,8 @@ export class ScopeMotion extends React.Component {
       this.animations.push(
         panel.animate(
           [
-            { opacity: 0, transform: `translateX(${travel}px)` },
-            { opacity: 0, transform: `translateX(${travel}px)`, offset: 0.35 },
+            { opacity: 0, transform: enter },
+            { opacity: 0, transform: enter, offset: 0.35 },
             { opacity: 1, transform: "translateX(0px)" },
           ],
           { ...timing, fill: "both" },

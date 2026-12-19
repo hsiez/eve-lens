@@ -32,7 +32,10 @@ function formatSpan(span) {
 }
 
 function SpanPayload({ span, usage, contentRef, onClose }) {
-  const formatted = useMemo(() => formatSpan(span), [span]);
+  const { formatted, raw } = useMemo(
+    () => ({ formatted: formatSpan(span), raw: serializeValue(span) }),
+    [span],
+  );
   return (
     <PayloadViewer
       contentRef={contentRef}
@@ -65,7 +68,7 @@ function SpanPayload({ span, usage, contentRef, onClose }) {
               iconOnly
               variant="secondary"
               size="small"
-              value={serializeValue(span)}
+              value={raw}
               label="Copy raw span JSON"
               tooltip="Copy span"
             />

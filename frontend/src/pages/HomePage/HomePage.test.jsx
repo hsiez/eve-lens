@@ -97,7 +97,6 @@ test("keeps the table beside the trace drawer before promoting its location into
       {...props}
       traces={[tracePageTrace, ...previewTraces.slice(1)]}
       initialTraceAgentId="support"
-      tracePresentation="tab"
     />,
   );
   const search = screen.getByRole("combobox", { name: "Search traces" });
@@ -239,7 +238,7 @@ test("evicts the oldest trace panel and restores its view state on revisit", asy
       traces.find((trace) => trace.traceId === traceId),
     ),
   };
-  render(<HomePage {...props} dataSource={source} tracePresentation="tab" />);
+  render(<HomePage {...props} dataSource={source} />);
 
   const tab = (trace) => screen.getByRole("tab", { name: trace.label });
   const panel = (trace) =>
@@ -332,7 +331,6 @@ test("closing the drawer returns focus to its table row and selecting another ro
       {...props}
       traces={[tracePageTrace, ...previewTraces.slice(1)]}
       initialTraceAgentId="support"
-      tracePresentation="tab"
     />,
   );
   const first = screen.getByRole("button", {
@@ -376,7 +374,6 @@ test("trace tabs share the project strip and do not consume explorer numbering",
       {...props}
       traces={[tracePageTrace, ...previewTraces.slice(1)]}
       initialTraceAgentId="support"
-      tracePresentation="tab"
     />,
   );
   await user.click(
@@ -437,9 +434,7 @@ test("tabs retain independent explorers and restore inspector state without stea
   await user.click(
     screen.getByRole("button", { name: /^Investigate deployment failure/ }),
   );
-  await user.click(
-    screen.getByRole("treeitem", { name: "Read deployment logs" }),
-  );
+  await user.click(screen.getByRole("treeitem", { name: /read_logs/i }));
   const resize = screen.getByRole("separator", {
     name: "Resize Session column",
   });
@@ -466,9 +461,10 @@ test("tabs retain independent explorers and restore inspector state without stea
   expect(
     screen.getByRole("separator", { name: "Resize Session column" }),
   ).toHaveAttribute("aria-valuenow", "128");
-  expect(
-    screen.getByRole("treeitem", { name: "Read deployment logs" }),
-  ).toHaveAttribute("aria-selected", "true");
+  expect(screen.getByRole("treeitem", { name: /read_logs/i })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await newTab(user, "New Chat");
   expect(
     screen.getByRole("region", { name: "Playground preview" }),
@@ -478,9 +474,10 @@ test("tabs retain independent explorers and restore inspector state without stea
     within(list).getByRole("tab", { name: "Traces", exact: true }),
   );
   expect(screen.getByRole("tab", { name: "Traces 2" })).toBeVisible();
-  expect(
-    screen.getByRole("treeitem", { name: "Read deployment logs" }),
-  ).toHaveAttribute("aria-selected", "true");
+  expect(screen.getByRole("treeitem", { name: /read_logs/i })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 });
 
 test("tab closure picks the right then left neighbor, preserves inactive selection and never closes the pinned tab", async () => {
@@ -650,22 +647,18 @@ test("opens captured spans without leaving the results and restores focus on clo
   });
   await user.click(trigger);
   const inspector = screen.getByRole("complementary", {
-    name: "Execution inspector",
+    name: "Trace inspector",
   });
   expect(inspector).toHaveFocus();
   expect(screen.getByRole("table", { name: "Recorded traces" })).toBeVisible();
   await user.click(
-    within(inspector).getByRole("treeitem", { name: "Read deployment logs" }),
+    within(inspector).getByRole("treeitem", { name: /read_logs/i }),
   );
   expect(
-    within(inspector).getByRole("region", { name: "Span details" }),
+    within(inspector).getByRole("region", { name: "raw span JSON content" }),
   ).toHaveTextContent("Permission denied (sample).");
-  await user.click(within(inspector).getByRole("tab", { name: "Summary" }));
-  expect(
-    within(inspector).getByRole("region", { name: "Trace summary" }),
-  ).toHaveTextContent(previewTraces[0].traceId);
   await user.click(
-    within(inspector).getByRole("button", { name: "Close inspector" }),
+    within(inspector).getByRole("button", { name: "Close trace inspector" }),
   );
   expect(screen.queryByRole("complementary")).toBeNull();
   expect(trigger).toHaveFocus();
@@ -766,15 +759,15 @@ test("structured results use the standard operation title and open the matching 
   await user.click(operation);
   const inspector = screen.getByRole("complementary");
   expect(
-    within(inspector).getByRole("treeitem", { name: "Read deployment status" }),
+    within(inspector).getByRole("treeitem", { name: /read_logs/i }),
   ).toHaveAttribute("aria-selected", "true");
   const evidence = within(inspector).getByRole("region", {
-    name: "Search match evidence",
+    name: "raw span JSON content",
   });
   expect(evidence).toHaveTextContent("gen_ai.tool.call.result");
-  expect(evidence.querySelector("mark")).toHaveTextContent("ECONNRESET");
+  expect(evidence).toHaveTextContent("ECONNRESET");
   await user.click(
-    within(inspector).getByRole("button", { name: "Close inspector" }),
+    within(inspector).getByRole("button", { name: "Close trace inspector" }),
   );
   expect(operation).toHaveFocus();
   await user.click(
@@ -844,10 +837,10 @@ test("live refresh preserves the mounted table, column widths, focus and inspect
   );
   await user.click(await screen.findByRole("button", { name: trace.label }));
   const inspector = screen.getByRole("complementary", {
-    name: "Execution inspector",
+    name: "Trace inspector",
   });
   const child = await within(inspector).findByRole("treeitem", {
-    name: "Read deployment logs",
+    name: /read_logs/i,
   });
   await user.click(child);
   const table = screen.getByRole("table", { name: "Recorded traces" });
@@ -975,7 +968,6 @@ test("the Dashboard action returns from a missing trace to the trace search", as
   render(
     <HomePage
       {...props}
-      tracePresentation="tab"
       startupTrace={{
         route: { view: "trace", agent: "support", trace: "a".repeat(32) },
         detail: {
@@ -1006,13 +998,7 @@ test("a missing trace drawer can close or refresh the dashboard without retrying
       .fn()
       .mockRejectedValue(Object.assign(new Error("Missing"), { status: 404 })),
   };
-  render(
-    <HomePage
-      agents={previewAgents}
-      dataSource={dataSource}
-      tracePresentation="tab"
-    />,
-  );
+  render(<HomePage agents={previewAgents} dataSource={dataSource} />);
   const operation = await screen.findByRole("button", { name: trace.label });
   await user.click(operation);
   expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -1068,4 +1054,41 @@ test("pagination retries the same cursor once without losing existing traces", a
     "next",
   ]);
   expect(screen.queryByText("Could not load more traces.")).toBeNull();
+});
+
+test("same trace ID under two agents opens each agent's own matching span", async () => {
+  const user = userEvent.setup();
+  const { spans, ...summary } = previewTraces[0];
+  const source = {
+    search: vi.fn().mockResolvedValue({
+      results: [
+        {
+          trace: { ...summary, agentId: "support", label: "First copy" },
+          matches: [{ spanId: "tool" }],
+        },
+        {
+          trace: { ...summary, agentId: "research", label: "Second copy" },
+          matches: [{ spanId: "model" }],
+        },
+      ],
+      total: 2,
+      nextCursor: null,
+    }),
+    trace: vi.fn().mockResolvedValue({ spans }),
+  };
+  render(<HomePage {...props} dataSource={source} />);
+  for (const [label, agentId, spanId] of [
+    ["First copy", "support", "tool"],
+    ["Second copy", "research", "model"],
+  ]) {
+    await user.click(await screen.findByRole("button", { name: label }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("region", { name: "raw span JSON content" }),
+      ).toHaveTextContent(`"spanId": "${spanId}"`),
+    );
+    expect(source.trace).toHaveBeenLastCalledWith(
+      expect.objectContaining({ agentId, traceId: summary.traceId }),
+    );
+  }
 });

@@ -42,8 +42,65 @@ export function activityLabel(activity, status = "idle") {
   }
 }
 
+function useMessageDeliveries(history, onSend) {
+  const [pendingUpload, setPendingUpload] = useState(null);
+  const [uploads, setUploads] = useState(() => new Map());
+  const messages = [];
+  const deliveryIds = new Set();
+  let failedMessage;
+  for (const message of history) {
+    if (message.role === "user") {
+      const failed = message.metadata?.status === "failed";
+      if (
+        failed ||
+        (message.metadata?.optimistic && message.metadata.status !== "complete")
+      )
+        deliveryIds.add(message.id);
+      if (failed) {
+        failedMessage = message;
+        continue;
+      }
+      const upload = uploads.get(message.id);
+      if (upload && message.metadata?.status === "submitted") {
+        messages.push({ ...message, parts: upload.parts });
+        continue;
+      }
+    }
+    messages.push(message);
+  }
+  const added = pendingUpload
+    ? [...deliveryIds].filter((id) => !pendingUpload.before.has(id))
+    : [];
+  if (added.length || [...uploads.keys()].some((id) => !deliveryIds.has(id))) {
+    const retained = new Map(
+      [...uploads].filter(([id]) => deliveryIds.has(id)),
+    );
+    if (added.length === 1)
+      retained.set(added[0], {
+        parts: pendingUpload.parts,
+        draft: pendingUpload.draft,
+      });
+    if (added.length) setPendingUpload(null);
+    setUploads(retained);
+  }
+  async function sendFiles(parts, draft) {
+    setPendingUpload({ before: deliveryIds, parts, draft });
+    try {
+      return await onSend(parts);
+    } finally {
+      setPendingUpload(null);
+    }
+  }
+  return {
+    messages,
+    failedMessage,
+    sendFiles,
+    retryUpload: uploads.get(failedMessage?.id)?.draft,
+  };
+}
+
 export function Playground({
-  messages = [],
+  messages: history = [],
   turns = [],
   activity,
   status = "idle",
@@ -65,9 +122,8 @@ export function Playground({
   className,
   ...props
 }) {
-  const failedDelivery = (message) =>
-    message.role === "user" && message.metadata?.status === "failed";
-  const failedMessage = messages.findLast(failedDelivery);
+  const { messages, failedMessage, sendFiles, retryUpload } =
+    useMessageDeliveries(history, onSend);
   const [responseError, setResponseError] = useState(null);
   const openResponse =
     responseError &&
@@ -109,11 +165,11 @@ export function Playground({
   const showActivity =
     status === "resuming" || activity?.kind === "waiting-on-interaction";
   const loadingHistory =
-    sessionStarted && status === "resuming" && !messages.length && !error;
+    sessionStarted && status === "resuming" && !history.length && !error;
   const turnsById = new Map(turns.map((turn) => [turn.turnId, turn]));
   const showTraces = sessionId && onOpenSessionTraces;
   const hasConversation =
-    sessionStarted || messages.length > 0 || turns.length > 0;
+    sessionStarted || history.length > 0 || turns.length > 0;
   const welcome = !hasConversation && status === "idle" && !canCancel;
   async function run(name, action) {
     if (pendingCommand.current) return;
@@ -177,11 +233,7 @@ export function Playground({
           <Conversation
             appearance="chat"
             headingLevel={2}
-            messages={
-              failedMessage
-                ? messages.filter((message) => !failedDelivery(message))
-                : messages
-            }
+            messages={messages}
             emptyContent={
               loadingHistory ? <LoadingState appearance="chat" /> : undefined
             }
@@ -221,13 +273,8 @@ export function Playground({
             </div>
             <MessageComposer
               failedMessage={failedMessage}
-              deliveryIds={messages
-                .filter(
-                  (message) =>
-                    message.role === "user" &&
-                    (message.metadata?.optimistic || failedDelivery(message)),
-                )
-                .map((message) => message.id)}
+              onSendFiles={sendFiles}
+              retryUpload={retryUpload}
               responseError={responseError?.message}
               connectionError={
                 error && (

@@ -148,7 +148,6 @@ export function ConnectedApp({
           : undefined
       }
       agents={agents}
-      tracePresentation="tab"
       dataSource={inventory ? client : undefined}
       theme={theme}
       onThemeChange={chooseTheme}

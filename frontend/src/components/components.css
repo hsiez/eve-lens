@@ -737,6 +737,14 @@
   :where(.eve-lens-workbench-tab-scroll)::-webkit-scrollbar {
     display: none;
   }
+  :where(.eve-lens-workbench-tab-bar) {
+    --tab-inner-radius: max(
+      0px,
+      calc(
+        var(--eve-lens-size-radius-panel) - var(--eve-lens-size-border-control)
+      )
+    );
+  }
   :where(.eve-lens-workbench-tab-track) {
     position: relative;
     display: grid;
@@ -878,11 +886,7 @@
     );
     border-radius: max(
       0px,
-      calc(
-        var(--eve-lens-size-radius-panel) -
-          var(--eve-lens-size-border-control) -
-          var(--eve-lens-space-inset-tight)
-      )
+      calc(var(--tab-inner-radius) - var(--eve-lens-space-inset-tight))
     );
     background: var(--eve-lens-surface-hover);
     pointer-events: none;
@@ -964,13 +968,15 @@
       )
     );
   }
-  :where(
-    .eve-lens-workbench-tab-track:not([data-scrolling]):not(
-        [data-creating]
-      ):not([data-removing])
-      .eve-lens-workbench-tab-close[data-close-hovered]
-  )::before {
-    background: var(--eve-lens-surface-hover);
+  @media (hover: hover) {
+    :where(
+      .eve-lens-workbench-tab-track:not([data-scrolling]):not(
+          [data-creating]
+        ):not([data-removing])
+        .eve-lens-workbench-tab-close:hover
+    )::before {
+      background: var(--eve-lens-surface-hover);
+    }
   }
   :where(.eve-lens-workbench-tab-close:active)::before {
     background: var(--eve-lens-surface-active);
@@ -980,10 +986,6 @@
         [data-creating]
       ):not([data-removing])
       .eve-lens-workbench-tab-close[data-tab-hovered],
-    .eve-lens-workbench-tab-track:not([data-scrolling]):not(
-        [data-creating]
-      ):not([data-removing])
-      .eve-lens-workbench-tab-close[data-close-hovered],
     .eve-lens-workbench-tab-close:focus-visible
   ) {
     opacity: 1;
@@ -993,15 +995,19 @@
       opacity: 1;
     }
   }
-  :where(
-      .eve-lens-workbench-tab-track:not([data-scrolling]):not(
-          [data-creating]
-        ):not([data-removing]):has(.eve-lens-workbench-tab[data-hovered]):not(
-          :has(.eve-lens-workbench-tab[data-hovered] .eve-lens-tab[data-active])
-        )
-    )
-    .eve-lens-workbench-tab-close[data-close-hovered]::before {
-    background: var(--eve-lens-surface-active);
+  @media (hover: hover) {
+    :where(
+        .eve-lens-workbench-tab-track:not([data-scrolling]):not(
+            [data-creating]
+          ):not([data-removing]):has(.eve-lens-workbench-tab[data-hovered]):not(
+            :has(
+              .eve-lens-workbench-tab[data-hovered] .eve-lens-tab[data-active]
+            )
+          )
+      )
+      .eve-lens-workbench-tab-close:hover::before {
+      background: var(--eve-lens-surface-active);
+    }
   }
   :where(.eve-lens-workbench-tab .eve-lens-tab) {
     display: flex;
@@ -1209,16 +1215,8 @@
     left: calc(-1 * var(--eve-lens-size-radius-panel));
     background: radial-gradient(
       circle at top left,
-      transparent
-        calc(
-          var(--eve-lens-size-radius-panel) -
-            var(--eve-lens-size-border-control)
-        ),
-      var(--eve-lens-border-default)
-        calc(
-          var(--eve-lens-size-radius-panel) -
-            var(--eve-lens-size-border-control)
-        )
+      transparent var(--tab-inner-radius),
+      var(--eve-lens-border-default) var(--tab-inner-radius)
         var(--eve-lens-size-radius-panel),
       var(--eve-lens-surface-secondary) var(--eve-lens-size-radius-panel)
     );
@@ -1231,16 +1229,8 @@
     right: calc(-1 * var(--eve-lens-size-radius-panel));
     background: radial-gradient(
       circle at top right,
-      transparent
-        calc(
-          var(--eve-lens-size-radius-panel) -
-            var(--eve-lens-size-border-control)
-        ),
-      var(--eve-lens-border-default)
-        calc(
-          var(--eve-lens-size-radius-panel) -
-            var(--eve-lens-size-border-control)
-        )
+      transparent var(--tab-inner-radius),
+      var(--eve-lens-border-default) var(--tab-inner-radius)
         var(--eve-lens-size-radius-panel),
       var(--eve-lens-surface-secondary) var(--eve-lens-size-radius-panel)
     );
@@ -1252,16 +1242,8 @@
     .eve-lens-workbench-tab-indicator::before {
     background: radial-gradient(
       circle at top left,
-      var(--eve-lens-surface-page)
-        calc(
-          var(--eve-lens-size-radius-panel) -
-            var(--eve-lens-size-border-control)
-        ),
-      var(--eve-lens-border-default)
-        calc(
-          var(--eve-lens-size-radius-panel) -
-            var(--eve-lens-size-border-control)
-        )
+      var(--eve-lens-surface-page) var(--tab-inner-radius),
+      var(--eve-lens-border-default) var(--tab-inner-radius)
         var(--eve-lens-size-radius-panel),
       var(--eve-lens-surface-secondary) var(--eve-lens-size-radius-panel)
     );
@@ -1273,16 +1255,8 @@
     .eve-lens-workbench-tab-indicator::after {
     background: radial-gradient(
       circle at top right,
-      var(--eve-lens-surface-page)
-        calc(
-          var(--eve-lens-size-radius-panel) -
-            var(--eve-lens-size-border-control)
-        ),
-      var(--eve-lens-border-default)
-        calc(
-          var(--eve-lens-size-radius-panel) -
-            var(--eve-lens-size-border-control)
-        )
+      var(--eve-lens-surface-page) var(--tab-inner-radius),
+      var(--eve-lens-border-default) var(--tab-inner-radius)
         var(--eve-lens-size-radius-panel),
       var(--eve-lens-surface-secondary) var(--eve-lens-size-radius-panel)
     );
@@ -1340,11 +1314,7 @@
     inset-inline: calc((100% - var(--eve-lens-size-control-comfortable)) / 2);
     border-radius: max(
       0px,
-      calc(
-        var(--eve-lens-size-radius-panel) -
-          var(--eve-lens-size-border-control) -
-          var(--eve-lens-space-inset-tight)
-      )
+      calc(var(--tab-inner-radius) - var(--eve-lens-space-inset-tight))
     );
     background: var(--eve-lens-surface-hover);
     opacity: 0;

@@ -1,15 +1,96 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { traceKey } from "../../search/traceKey";
+import { flushSync } from "react-dom";
 import { parseTraceQuery } from "../../search/traceSearch";
 
 const empty = {
   results: [],
   total: 0,
   nextCursor: null,
-  reloads: [],
+
   loading: false,
 };
 
 const noAgents = [];
+
+export function useSearchDraft(committed, commit, active, remote) {
+  const [draft, setDraft] = useState();
+  const pending = !!draft && draft.base === committed;
+  const query = pending ? draft.value : committed;
+  if (draft && !pending) setDraft(undefined);
+  const flush = useEffectEvent(() => commit(query));
+  useEffect(() => {
+    if (!pending) return;
+    if (!active) {
+      flush();
+      return;
+    }
+    const timer = setTimeout(() => flush(), 200);
+    const hide = () => {
+      clearTimeout(timer);
+      flushSync(() => flush());
+    };
+    window.addEventListener("pagehide", hide);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pagehide", hide);
+    };
+  }, [pending, active, query]);
+  function submit(value) {
+    setDraft(undefined);
+    if (value !== committed) commit(value);
+  }
+  function change(value) {
+    if (
+      !remote ||
+      !value ||
+      value === committed ||
+      parseTraceQuery(value).error
+    )
+      submit(value);
+    else setDraft({ base: committed, value });
+  }
+  return { query, pending, change, submit };
+}
+
+function useReloads(source, agentId, agents, version) {
+  const [state, setState] = useState({});
+  useEffect(() => {
+    if (!source?.reloads) return;
+    const targets = agentId
+      ? [agents.find((agent) => agent.id === agentId) ?? { id: agentId }]
+      : agents;
+    if (!targets.length) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    Promise.allSettled(
+      targets.map(async ({ id }) => source.reloads({ agentId: id, signal })),
+    ).then((results) => {
+      if (signal.aborted) return;
+      setState((previous) => {
+        const retained =
+          previous.source === source && previous.agentId === agentId
+            ? previous.items
+            : [];
+        const items = results.flatMap((result, index) => {
+          const agent = targets[index];
+          if (result.status === "rejected")
+            return retained.filter((item) => item.agentId === agent.id);
+          return (result.value?.reloads ?? []).map((item) => ({
+            ...item,
+            agentId: agent.id,
+            agentName: agent.name ?? agent.id,
+          }));
+        });
+        return { source, agentId, items };
+      });
+    });
+    return () => controller.abort();
+  }, [source, agentId, agents, version]);
+  return state.source === source && state.agentId === agentId
+    ? state.items
+    : [];
+}
 
 export function useTraceData(source, { agentId, agents = noAgents, query }) {
   const [version, setVersion] = useState(0);
@@ -19,22 +100,21 @@ export function useTraceData(source, { agentId, agents = noAgents, query }) {
     source,
     agents: new Map(),
   }));
-  const resource = JSON.stringify([agentId, query]);
-  const key = JSON.stringify([resource, version]);
+  const reloads = useReloads(source, agentId, agents, version);
   const request = useMemo(
     () => ({ source, agentId, query, version }),
     [source, agentId, query, version],
   );
-  const compatible = state.source === source && state.resource === resource;
+  const sameAgent =
+    state.request?.source === source && state.request?.agentId === agentId;
+  const compatible = sameAgent && state.request?.query === query;
   const retained = useEffectEvent(() => ({ compatible, state }));
   const valid = !!source && !parseTraceQuery(query).error;
   useEffect(() => {
+    const { source, agentId, query } = request;
     actions.current = {};
     if (!valid) return;
     const previous = retained();
-    const reloadAgents = agentId
-      ? [agents.find((agent) => agent.id === agentId) ?? { id: agentId }]
-      : agents;
     let alive = true;
     let busy = false;
     const controller = new AbortController();
@@ -42,10 +122,7 @@ export function useTraceData(source, { agentId, agents = noAgents, query }) {
 
     let current = {
       ...(previous.compatible ? previous.state : empty),
-      key,
       request,
-      resource,
-      source,
       loading: true,
       error: undefined,
       notice: undefined,
@@ -122,7 +199,7 @@ export function useTraceData(source, { agentId, agents = noAgents, query }) {
             ? [
                 ...new Map(
                   [...current.results, ...results].map((result) => [
-                    result.trace.traceId,
+                    traceKey(result.trace),
                     result,
                   ]),
                 ).values(),
@@ -157,44 +234,22 @@ export function useTraceData(source, { agentId, agents = noAgents, query }) {
         busy = false;
       }
     }
-    async function loadReloads() {
-      if (!source.reloads || !reloadAgents.length) return;
-      const results = await Promise.allSettled(
-        reloadAgents.map(async ({ id }) =>
-          source.reloads({ agentId: id, signal }),
-        ),
-      );
-      if (!alive) return;
-      const reloads = results.flatMap((result, index) => {
-        const agent = reloadAgents[index];
-        if (result.status === "rejected")
-          return current.reloads.filter(
-            (reload) => reload.agentId === agent.id,
-          );
-        return (result.value?.reloads ?? []).map((reload) => ({
-          ...reload,
-          agentId: agent.id,
-          agentName: agent.name ?? agent.id,
-        }));
-      });
-      publish({ ...current, reloads });
-    }
-    function loadInitial() {
-      void load();
-      void loadReloads();
-    }
     actions.current.loadMore = () =>
       current.nextCursor && load(current.nextCursor, true);
 
-    const timer =
-      query && !previous.compatible ? setTimeout(loadInitial, 200) : undefined;
-    if (timer === undefined) loadInitial();
+    void load();
     return () => {
       alive = false;
-      clearTimeout(timer);
       controller.abort();
     };
-  }, [source, key, agentId, agents, query, resource, valid, request]);
+  }, [valid, request]);
+  const updating = !!(
+    valid &&
+    sameAgent &&
+    !compatible &&
+    query &&
+    state.results.length
+  );
   const visible =
     valid && compatible
       ? {
@@ -206,10 +261,14 @@ export function useTraceData(source, { agentId, agents = noAgents, query }) {
         }
       : {
           ...empty,
+          results: updating ? state.results : [],
+          nextCursor: updating ? state.nextCursor : null,
           loading: valid,
         };
   return {
     ...visible,
+    reloads,
+    updating,
     suggestions:
       metadata.source === source ? metadata.agents.get(agentId) : undefined,
     refresh: () => setVersion((value) => value + 1),
@@ -220,26 +279,25 @@ export function useTraceData(source, { agentId, agents = noAgents, query }) {
 export function useTraceDetail(source, agentId, traceId) {
   const [version, setVersion] = useState(0);
   const [state, setState] = useState({});
-  const key = JSON.stringify([agentId, traceId, version]);
+
   const request = useMemo(
     () => ({ source, agentId, traceId, version }),
     [source, agentId, traceId, version],
   );
   if (state.request && state.request !== request) setState({});
   useEffect(() => {
+    const { source, agentId, traceId } = request;
     if (!source || !traceId) return;
     let alive = true;
     const controller = new AbortController();
     source.trace({ agentId, traceId, signal: controller.signal }).then(
       (trace) => {
-        if (alive) setState({ key, request, source, trace });
+        if (alive) setState({ request, trace });
       },
       (error) => {
         if (alive && error.name !== "AbortError")
           setState({
-            key,
             request,
-            source,
             unavailable: error.status === 404,
             error:
               error.status === 404
@@ -252,7 +310,7 @@ export function useTraceDetail(source, agentId, traceId) {
       alive = false;
       controller.abort();
     };
-  }, [source, key, agentId, traceId, request]);
+  }, [request]);
   return {
     ...(state.request === request && source && traceId
       ? state

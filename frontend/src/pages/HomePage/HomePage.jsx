@@ -62,7 +62,6 @@ export function HomePage({
   workspaceLoading = false,
   restoringChat = false,
   startupTrace,
-  tracePresentation = "inspector",
   browser,
   persistenceScope,
   ...explorerProps
@@ -264,9 +263,7 @@ export function HomePage({
                       ? () => openTab("playground")
                       : undefined
                   }
-                  onOpenTrace={
-                    tracePresentation === "tab" ? openTrace : undefined
-                  }
+                  onOpenTrace={openTrace}
                   initialQuery={tab.initialQuery}
                   controlledQuery={
                     browser ? (tab.initialQuery ?? "") : undefined

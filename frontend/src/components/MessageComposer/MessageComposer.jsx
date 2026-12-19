@@ -23,7 +23,8 @@ export function MessageComposer({
   disabled = false,
   pending = false,
   failedMessage,
-  deliveryIds,
+  onSendFiles,
+  retryUpload,
   responseError,
   connectionError,
   connectionAction,
@@ -48,26 +49,7 @@ export function MessageComposer({
   const id = useId();
   const attachments = allowAttachments ? files : [];
   const [handledFailure, setHandledFailure] = useState();
-  const [pendingUpload, setPendingUpload] = useState(null);
   const [uploads, setUploads] = useState(() => new Map());
-  if (deliveryIds) {
-    const added = pendingUpload
-      ? deliveryIds.filter((id) => !pendingUpload.before.includes(id))
-      : [];
-    if (
-      added.length ||
-      [...uploads.keys()].some((id) => !deliveryIds.includes(id))
-    ) {
-      const remaining = new Map(
-        [...uploads].filter(([id]) => deliveryIds.includes(id)),
-      );
-      if (added.length) {
-        if (added.length === 1) remaining.set(added[0], pendingUpload.draft);
-        setPendingUpload(null);
-      }
-      setUploads(remaining);
-    }
-  }
   const [unsent, setUnsent] = useState(null);
   if (failedMessage && failedMessage.id !== handledFailure && !sending) {
     setHandledFailure(failedMessage.id);
@@ -78,8 +60,8 @@ export function MessageComposer({
         .join("\n") ||
       failedMessage.content ||
       "";
-    const upload = uploads.get(failedMessage.id);
-    if (upload) {
+    const upload = retryUpload ?? uploads.get(failedMessage.id);
+    if (upload && !retryUpload) {
       setUploads((current) => {
         const remaining = new Map(current);
         remaining.delete(failedMessage.id);
@@ -173,11 +155,12 @@ export function MessageComposer({
       const upload = submittedFiles.length
         ? { text: submitted, files: submittedFiles }
         : null;
-      if (upload && deliveryIds)
-        setPendingUpload({ before: deliveryIds, draft: upload });
-      const delivery = await onSend(message);
+      const delivery =
+        upload && onSendFiles
+          ? await onSendFiles(message, upload)
+          : await onSend(message);
       if (signal.aborted) return;
-      if (upload && !deliveryIds && delivery?.deliveryId) {
+      if (upload && !onSendFiles && delivery?.deliveryId) {
         setUploads((current) =>
           new Map(current).set(delivery.deliveryId, upload),
         );
@@ -199,7 +182,6 @@ export function MessageComposer({
     } finally {
       busy.current = false;
       if (!signal.aborted) {
-        setPendingUpload(null);
         setSending(false);
       }
     }

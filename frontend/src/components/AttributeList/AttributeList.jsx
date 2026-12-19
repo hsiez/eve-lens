@@ -15,11 +15,16 @@ export function serializeValue(value) {
 export function AttributeList({ attributes = {} }) {
   const [query, setQuery] = useState("");
   const id = useId();
-  const entries = Object.entries(attributes).filter(([key, value]) =>
-    `${key} ${serializeValue(value)}`
-      .toLowerCase()
-      .includes(query.toLowerCase()),
-  );
+  const needle = query.toLowerCase();
+  const rows = Object.entries(attributes).map(([key, value]) => [
+    key,
+    serializeValue(value),
+  ]);
+  const entries = needle
+    ? rows.filter(([key, text]) =>
+        `${key} ${text}`.toLowerCase().includes(needle),
+      )
+    : rows;
   return (
     <section
       className="eve-lens-detail-section eve-lens-attributes"
@@ -36,8 +41,8 @@ export function AttributeList({ attributes = {} }) {
           <React.Fragment key={key}>
             <dt id={`${id}-${index}`}>{key}</dt>
             <dd aria-labelledby={`${id}-${index}`}>
-              <pre>{serializeValue(value)}</pre>
-              <CopyButton label={`Copy ${key}`} value={serializeValue(value)} />
+              <pre>{value}</pre>
+              <CopyButton label={`Copy ${key}`} value={value} />
             </dd>
           </React.Fragment>
         ))}

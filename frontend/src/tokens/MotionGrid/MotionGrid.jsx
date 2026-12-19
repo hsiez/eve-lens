@@ -1,5 +1,9 @@
 import React, { useState } from "react";
-import { motionDecisions, motionOptions, interactionDelays } from "../motion";
+import {
+  motionDecisions,
+  motionOptions,
+  interactionDelays,
+} from "../motionCatalog";
 import { Button } from "../../components/Button/Button";
 import "../ColorGrid/ColorGrid.css";
 import "./MotionGrid.css";

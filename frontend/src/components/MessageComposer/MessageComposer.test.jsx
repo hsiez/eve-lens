@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { test, expect, vi } from "vitest";
 import { render, screen, act, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Playground } from "../Playground/Playground";
 import { MessageComposer } from "./MessageComposer";
 import { IconButton } from "../IconButton/IconButton";
 import { Tooltip } from "../Tooltip/Tooltip";
@@ -585,11 +586,18 @@ test("a delayed optimistic failure restores the original upload even with a diff
   const user = userEvent.setup();
   const send = vi.fn();
   const view = (deliveryIds, failedMessage) => (
-    <MessageComposer
-      allowAttachments
+    <Playground
       onSend={send}
-      deliveryIds={deliveryIds}
-      failedMessage={failedMessage}
+      messages={deliveryIds.map((id) =>
+        id === failedMessage?.id
+          ? { ...failedMessage, role: "user", metadata: { status: "failed" } }
+          : {
+              id,
+              role: "user",
+              metadata: { optimistic: true, status: "submitted" },
+              parts: [],
+            },
+      )}
     />
   );
   const { rerender } = render(view([]));
@@ -643,11 +651,18 @@ test("simultaneous optimistic IDs cannot claim an ambiguous upload", async () =>
   const user = userEvent.setup();
   const submission = Promise.withResolvers();
   const view = (deliveryIds, failedMessage) => (
-    <MessageComposer
-      allowAttachments
+    <Playground
       onSend={() => submission.promise}
-      deliveryIds={deliveryIds}
-      failedMessage={failedMessage}
+      messages={deliveryIds.map((id) =>
+        id === failedMessage?.id
+          ? { ...failedMessage, role: "user", metadata: { status: "failed" } }
+          : {
+              id,
+              role: "user",
+              metadata: { optimistic: true, status: "submitted" },
+              parts: [],
+            },
+      )}
     />
   );
   const { rerender } = render(view([]));
