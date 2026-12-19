@@ -7,7 +7,9 @@ function AgentPathPrefix({ multiple }) {
   return (
     <span className="eve-lens-agent-path-prefix">
       eve-workspace /
-      {multiple && <span className="eve-lens-agent-path-directory"> agents /</span>}
+      {multiple && (
+        <span className="eve-lens-agent-path-directory"> agents /</span>
+      )}
     </span>
   );
 }
@@ -33,7 +35,10 @@ export function AgentSelector({
     );
   if (path && readOnly)
     return (
-      <div className="eve-lens-agent-path" data-readonly={readOnly || undefined}>
+      <div
+        className="eve-lens-agent-path"
+        data-readonly={readOnly || undefined}
+      >
         {known ? (
           <>
             <AgentPathPrefix multiple={agents.length > 1} />

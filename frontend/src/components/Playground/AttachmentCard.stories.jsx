@@ -10,7 +10,10 @@ function CardPreview({ attachments }) {
   return (
     <div className="eve-lens-playground">
       <div className="eve-lens-playground-layout">
-        <div className="eve-lens-playground-chat" style={{ alignItems: "center" }}>
+        <div
+          className="eve-lens-playground-chat"
+          style={{ alignItems: "center" }}
+        >
           <div className="eve-lens-message-parts">
             {attachments.map((attachment, index) => (
               <AttachmentCard

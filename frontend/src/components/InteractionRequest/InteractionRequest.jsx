@@ -116,7 +116,10 @@ export function InteractionRequest({
       {canAnswer && request.options?.length > 0 && (
         <div className="eve-lens-interaction-request-choices">
           {request.options.map((option, index) => (
-            <div key={option.id} className="eve-lens-interaction-request-option">
+            <div
+              key={option.id}
+              className="eve-lens-interaction-request-option"
+            >
               <Button
                 size="compact"
                 variant={option.style === "primary" ? "primary" : "secondary"}
@@ -171,7 +174,9 @@ export function InteractionRequest({
             Submit response
           </Button>
           {!onResponseError && (
-            <div className="eve-lens-feedback-slot">{textError && feedback}</div>
+            <div className="eve-lens-feedback-slot">
+              {textError && feedback}
+            </div>
           )}
         </form>
       )}
@@ -181,10 +186,14 @@ export function InteractionRequest({
         </p>
       )}
       {status === "settled" && !signIn && interaction.outcome && (
-        <p className="eve-lens-interaction-request-note">{interaction.outcome}</p>
+        <p className="eve-lens-interaction-request-note">
+          {interaction.outcome}
+        </p>
       )}
       {status === "open" && answer && (
-        <p className="eve-lens-interaction-request-note">Waiting for the agent.</p>
+        <p className="eve-lens-interaction-request-note">
+          Waiting for the agent.
+        </p>
       )}
       {pending && <p role="status">Submitting response…</p>}
     </RequestCard>

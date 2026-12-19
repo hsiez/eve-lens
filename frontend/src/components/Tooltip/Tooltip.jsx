@@ -4,7 +4,10 @@ import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { OverlayPortal } from "../overlayTheme";
 import { classes, styledPart } from "../presentation";
 
-const Popup = styledPart(BaseTooltip.Popup, "eve-lens-popup eve-lens-tooltip-popup");
+const Popup = styledPart(
+  BaseTooltip.Popup,
+  "eve-lens-popup eve-lens-tooltip-popup",
+);
 
 function Trigger({ className, render, ...props }) {
   return (

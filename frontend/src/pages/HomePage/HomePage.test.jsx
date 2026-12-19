@@ -191,7 +191,9 @@ test("keeps the table beside the trace drawer before promoting its location into
   expect(
     screen.getByRole("separator", { name: "Resize Session column" }),
   ).toHaveAttribute("aria-valuenow", width);
-  expect(container.querySelector(".eve-lens-home-explorer").scrollTop).toBe(120);
+  expect(container.querySelector(".eve-lens-home-explorer").scrollTop).toBe(
+    120,
+  );
   expect(
     screen.getByRole("region", { name: "Recorded trace results" }).scrollLeft,
   ).toBe(80);

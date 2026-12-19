@@ -268,7 +268,9 @@ export function MessageComposer({
                       <div className="eve-lens-composer-attachment-content">
                         <Tooltip disabled={tooltipsPaused}>
                           <Tooltip.Trigger
-                            render={<span className="eve-lens-composer-filename" />}
+                            render={
+                              <span className="eve-lens-composer-filename" />
+                            }
                           >
                             {file.name}
                           </Tooltip.Trigger>

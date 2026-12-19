@@ -16,7 +16,11 @@ function ThemeHelmet({ tone, className, ...props }) {
       className={classes("eve-lens-theme-helmet", className)}
       data-tone={tone}
     >
-      <path className="eve-lens-theme-helmet-shell" d={shell} strokeWidth="1.4" />
+      <path
+        className="eve-lens-theme-helmet-shell"
+        d={shell}
+        strokeWidth="1.4"
+      />
       <path
         className="eve-lens-theme-helmet-detail"
         d={faceplate}

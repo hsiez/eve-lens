@@ -106,7 +106,10 @@ export function TraceSearch({
                     {token.raw}
                   </span>
                 ) : (
-                  <span className="eve-lens-trace-search-token" key={token.start}>
+                  <span
+                    className="eve-lens-trace-search-token"
+                    key={token.start}
+                  >
                     <Tooltip>
                       <Tooltip.Trigger
                         render={<label htmlFor={id} aria-hidden="true" />}

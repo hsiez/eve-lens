@@ -22,7 +22,8 @@
   padding: var(--eve-lens-space-inset-compact);
   margin-block-start: var(--eve-lens-space-gap-related);
   background: var(--eve-lens-surface-secondary);
-  border: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
+  border: var(--eve-lens-size-border-control) solid
+    var(--eve-lens-border-default);
   border-radius: var(--eve-lens-size-radius-panel);
 }
 .eve-lens-motion-grid__sample {

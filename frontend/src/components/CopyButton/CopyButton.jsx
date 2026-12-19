@@ -89,7 +89,11 @@ export function CopyButton({
       onClick={copy}
     >
       {showIcon && (
-        <Icon className="eve-lens-copy-icon" aria-hidden="true" focusable="false" />
+        <Icon
+          className="eve-lens-copy-icon"
+          aria-hidden="true"
+          focusable="false"
+        />
       )}
       {!iconOnly && label}
     </Control>

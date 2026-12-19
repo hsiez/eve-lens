@@ -14,7 +14,8 @@
   max-width: 100%;
   resize: horizontal;
   overflow: auto;
-  border: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
+  border: var(--eve-lens-size-border-control) solid
+    var(--eve-lens-border-default);
   background: var(--eve-lens-surface-page);
 }
 .eve-lens-tabs-design-content {
@@ -47,7 +48,9 @@
   color: var(--eve-lens-text-secondary);
   font-size: 0.875rem;
 }
-.eve-lens-tabs-design-frame[data-preview-size]:not([data-preview-size="current"])
+.eve-lens-tabs-design-frame[data-preview-size]:not(
+    [data-preview-size="current"]
+  )
   .eve-lens-tab {
   padding-block: var(--eve-lens-space-inset-tight);
   padding-inline: var(--eve-lens-space-inset-compact);

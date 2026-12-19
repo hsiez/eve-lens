@@ -418,7 +418,10 @@ function ProjectMenu({ theme, onThemeChange }) {
                 Light
               </span>
               <Menu.RadioItemIndicator keepMounted aria-hidden="true">
-                <SelectedIcon className="eve-lens-menu-icon" focusable="false" />
+                <SelectedIcon
+                  className="eve-lens-menu-icon"
+                  focusable="false"
+                />
               </Menu.RadioItemIndicator>
             </Menu.RadioItem>
             <Menu.RadioItem value="dark">
@@ -431,7 +434,10 @@ function ProjectMenu({ theme, onThemeChange }) {
                 Dark
               </span>
               <Menu.RadioItemIndicator keepMounted aria-hidden="true">
-                <SelectedIcon className="eve-lens-menu-icon" focusable="false" />
+                <SelectedIcon
+                  className="eve-lens-menu-icon"
+                  focusable="false"
+                />
               </Menu.RadioItemIndicator>
             </Menu.RadioItem>
           </Menu.RadioGroup>

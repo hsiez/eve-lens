@@ -28,7 +28,9 @@ export async function checkMotionTokens(page, base, theme) {
       enter: enter.effect.getTiming().duration,
       easing: enter.effect.getTiming().easing,
       focus: focus.effect.getTiming().duration,
-      css: getComputedStyle(node.querySelector(".eve-lens-workbench-tab-indicator"))
+      css: getComputedStyle(
+        node.querySelector(".eve-lens-workbench-tab-indicator"),
+      )
         .getPropertyValue("--eve-lens-motion-duration-move")
         .trim(),
     };

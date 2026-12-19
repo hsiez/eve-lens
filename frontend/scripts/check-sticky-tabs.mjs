@@ -14,7 +14,9 @@ export async function checkStickyTabs(page, base, theme, axe) {
       const active = track.querySelector(
         ".eve-lens-workbench-tab:has(.eve-lens-tab[data-active])",
       );
-      const indicator = track.querySelector(".eve-lens-workbench-tab-indicator");
+      const indicator = track.querySelector(
+        ".eve-lens-workbench-tab-indicator",
+      );
       return (
         active &&
         track.dataset.stickyEdge === edge &&
@@ -34,13 +36,19 @@ export async function checkStickyTabs(page, base, theme, axe) {
   async function closeClearance(edge) {
     await page.waitForFunction(
       () =>
-        !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
+        !document.querySelector(
+          ".eve-lens-workbench-tab-track[data-scrolling]",
+        ),
     );
-    const close = page.locator(".eve-lens-workbench-tab-close[data-active-tab]");
+    const close = page.locator(
+      ".eve-lens-workbench-tab-close[data-active-tab]",
+    );
     await close.hover();
     await page.waitForFunction(
       () =>
-        !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
+        !document.querySelector(
+          ".eve-lens-workbench-tab-track[data-scrolling]",
+        ),
     );
     const gaps = await close.evaluate((node) => {
       const track = node.closest(".eve-lens-workbench-tab-track");
@@ -210,7 +218,9 @@ export async function checkStickyTabs(page, base, theme, axe) {
   const samples = await selected.evaluate((node) => {
     const row = node.closest(".eve-lens-workbench-tab");
     const box = row.getBoundingClientRect();
-    const bar = row.closest(".eve-lens-workbench-tab-bar").getBoundingClientRect();
+    const bar = row
+      .closest(".eve-lens-workbench-tab-bar")
+      .getBoundingClientRect();
     const radius = parseFloat(getComputedStyle(row).borderTopLeftRadius);
     const fade = parseFloat(
       getComputedStyle(row.closest(".eve-lens-workbench-tab-track"), "::before")
@@ -348,8 +358,10 @@ export async function checkStickyTabs(page, base, theme, axe) {
       const extent =
         parseFloat(getComputedStyle(row).borderTopLeftRadius) +
         parseFloat(
-          getComputedStyle(row.closest(".eve-lens-workbench-tab-track"), "::before")
-            .width,
+          getComputedStyle(
+            row.closest(".eve-lens-workbench-tab-track"),
+            "::before",
+          ).width,
         );
       return target.right <= row.getBoundingClientRect().left - extent;
     }),
@@ -510,7 +522,9 @@ async function checkScrollHover(page, base, theme) {
       text: getComputedStyle(row.querySelector(".eve-lens-tab")).color,
     })),
     closes: [
-      ...node.querySelectorAll(".eve-lens-workbench-tab-close:not(:focus-visible)"),
+      ...node.querySelectorAll(
+        ".eve-lens-workbench-tab-close:not(:focus-visible)",
+      ),
     ].map((close) => getComputedStyle(close).opacity),
     dividers: [
       ...node.querySelectorAll(

@@ -126,7 +126,9 @@ export function TraceTable({
           {rows.length === 0 && emptyMessage && (
             <tr data-row-kind="empty">
               <td colSpan={columns.length}>
-                <div className="eve-lens-trace-empty-message">{emptyMessage}</div>
+                <div className="eve-lens-trace-empty-message">
+                  {emptyMessage}
+                </div>
               </td>
             </tr>
           )}
@@ -192,7 +194,10 @@ export function TraceTable({
                 <td data-column-id="agent">
                   <CellOverflow>{traceAgentName(trace)}</CellOverflow>
                 </td>
-                <td data-column-id="operation" className="eve-lens-trace-operation">
+                <td
+                  data-column-id="operation"
+                  className="eve-lens-trace-operation"
+                >
                   <Button
                     ref={
                       selectedTraceId === trace.traceId

@@ -91,7 +91,9 @@ async function checkStepGap(page, previousId) {
     .locator(".eve-lens-trace-route")
     .evaluate((path, previousId) => {
       const previous = document
-        .querySelector(`[data-span-id="${previousId}"] .eve-lens-trace-path-node`)
+        .querySelector(
+          `[data-span-id="${previousId}"] .eve-lens-trace-path-node`,
+        )
         .getBoundingClientRect();
       const next = document
         .querySelector('[data-span-id="step-1"] .eve-lens-trace-path-node')
@@ -178,15 +180,17 @@ async function checkTitleEmphasis(page, theme) {
         probe.style.backgroundColor = `var(--eve-lens-${surface})`;
         row.closest(".eve-lens-trace-path").append(probe);
         const result = {
-          title: getComputedStyle(row.querySelector(".eve-lens-trace-path-name"))
-            .color,
+          title: getComputedStyle(
+            row.querySelector(".eve-lens-trace-path-name"),
+          ).color,
           expected: getComputedStyle(probe).color,
           background: getComputedStyle(probe).backgroundColor,
           operationIcon: getComputedStyle(
             row.querySelector(".eve-lens-trace-path-name > svg"),
           ).color,
-          icon: getComputedStyle(row.querySelector(".eve-lens-trace-path-node > *"))
-            .borderTopColor,
+          icon: getComputedStyle(
+            row.querySelector(".eve-lens-trace-path-node > *"),
+          ).borderTopColor,
           markerFill: getComputedStyle(
             row.querySelector(".eve-lens-trace-path-node > *"),
           ).backgroundColor,
@@ -243,7 +247,10 @@ async function checkTitleEmphasis(page, theme) {
       `${theme}: marker meets 3:1 on its backing`,
     );
     if (role === "status-error-text") {
-      assert.equal(await row.locator(".eve-lens-trace-path-node svg").count(), 1);
+      assert.equal(
+        await row.locator(".eve-lens-trace-path-node svg").count(),
+        1,
+      );
       assert.equal(
         await row.evaluate(
           (node) => getComputedStyle(node, "::before").backgroundColor,
@@ -429,7 +436,10 @@ async function checkContinuousRail(page, base, theme) {
         const pathIcon = row
           .closest('[role="treeitem"]')
           .querySelector(".eve-lens-trace-path-node");
-        const nodes = [pathIcon, row.querySelector(".eve-lens-trace-path-name")];
+        const nodes = [
+          pathIcon,
+          row.querySelector(".eve-lens-trace-path-name"),
+        ];
         const children = nodes.map((node) => node.getBoundingClientRect());
         const center = (box) => box.y + box.height / 2;
         const [icon, title] = children;
@@ -635,7 +645,9 @@ async function checkScopeNavigation(page, base, theme) {
       .count(),
     1,
   );
-  await page.screenshot({ path: `/tmp/eve-lens-scope-navigation-${theme}.png` });
+  await page.screenshot({
+    path: `/tmp/eve-lens-scope-navigation-${theme}.png`,
+  });
   await viewer.evaluate((root) =>
     root
       .getAnimations({ subtree: true })
@@ -985,7 +997,9 @@ async function checkTimelineRendering(page, base, theme) {
   const breadcrumbs = timing.getByRole("navigation", {
     name: "Agent execution ancestry",
   });
-  const ruler = await timing.locator(".eve-lens-span-timeline-ruler").boundingBox();
+  const ruler = await timing
+    .locator(".eve-lens-span-timeline-ruler")
+    .boundingBox();
   const crumb = await breadcrumbs.boundingBox();
   assert.ok(Math.abs(treeCrumb.x - crumb.x) <= 1);
   assert.ok(Math.abs(treeCrumb.y - crumb.y) <= 1);
@@ -1281,7 +1295,8 @@ export async function checkTraceViewer(page, base, theme, axe) {
     node.scrollTop = 120;
   });
   await page.waitForFunction(
-    () => document.querySelector(".eve-lens-trace-viewer-path").scrollTop === 120,
+    () =>
+      document.querySelector(".eve-lens-trace-viewer-path").scrollTop === 120,
   );
   await page.getByRole("treeitem", { name: /^Subagent Research\b/ }).click();
   await page.getByRole("button", { name: "Support", exact: true }).click();
@@ -1302,7 +1317,9 @@ export async function checkTraceViewer(page, base, theme, axe) {
     ),
     "Long JSON wraps within the pane and scrolls vertically",
   );
-  const toolsBefore = await page.locator(".eve-lens-payload-toolbar").boundingBox();
+  const toolsBefore = await page
+    .locator(".eve-lens-payload-toolbar")
+    .boundingBox();
   await code.evaluate((node) => {
     node.scrollTop = 30;
     node.scrollLeft = 30;
@@ -1323,10 +1340,12 @@ export async function checkTraceViewer(page, base, theme, axe) {
   );
   assert.equal(await path.evaluate((node) => node.scrollTop), before);
   await page.setViewportSize({ width: 390, height: 800 });
-  const bounds = await page.locator(".eve-lens-trace-viewer").evaluate((node) => ({
-    client: node.clientWidth,
-    scroll: node.scrollWidth,
-  }));
+  const bounds = await page
+    .locator(".eve-lens-trace-viewer")
+    .evaluate((node) => ({
+      client: node.clientWidth,
+      scroll: node.scrollWidth,
+    }));
   assert.ok(
     bounds.scroll <= bounds.client + 1,
     "Narrow layout contains horizontal overflow",
@@ -1344,7 +1363,9 @@ export async function checkTraceViewer(page, base, theme, axe) {
   await open("composed");
   const step = page.getByRole("treeitem", { name: /^Step 0\b/ });
   assert.equal(
-    await page.locator(".eve-lens-trace-path-tree .eve-lens-trace-path-meta").count(),
+    await page
+      .locator(".eve-lens-trace-path-tree .eve-lens-trace-path-meta")
+      .count(),
     0,
   );
   assert.equal((await step.textContent()).trim(), "Step 0");
@@ -1352,8 +1373,12 @@ export async function checkTraceViewer(page, base, theme, axe) {
   const metrics = page.getByRole("group", { name: "Selected span metrics" });
   assert.ok((await metrics.textContent()).includes("1.50 s"));
   assert.ok((await metrics.textContent()).includes("170 tokens"));
-  const metricBox = await page.locator(".eve-lens-trace-raw-heading").boundingBox();
-  const jsonToolsBox = await page.locator(".eve-lens-trace-raw-copy").boundingBox();
+  const metricBox = await page
+    .locator(".eve-lens-trace-raw-heading")
+    .boundingBox();
+  const jsonToolsBox = await page
+    .locator(".eve-lens-trace-raw-copy")
+    .boundingBox();
   const preBox = await page
     .getByRole("region", { name: "raw span JSON content", exact: true })
     .boundingBox();

@@ -46,7 +46,8 @@ html[data-eve-lens-theme="light"]
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: var(--eve-lens-space-gap-related);
-  padding: var(--eve-lens-space-inset-compact) var(--eve-lens-space-inset-spacious);
+  padding: var(--eve-lens-space-inset-compact)
+    var(--eve-lens-space-inset-spacious);
 }
 .eve-lens-home .eve-lens-home-header {
   flex: 0 0 auto;
@@ -90,7 +91,8 @@ html[data-eve-lens-theme="light"]
   }
   .eve-lens-home-explorer > .eve-lens-inspector {
     border-inline-start: 0;
-    border-top: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
+    border-top: var(--eve-lens-size-border-control) solid
+      var(--eve-lens-border-default);
     min-height: 0;
   }
 }
@@ -120,10 +122,12 @@ html[data-eve-lens-theme="light"]
   gap: var(--eve-lens-space-gap-related);
 }
 .eve-lens-home-controls {
-  padding-block: var(--eve-lens-space-inset-compact) var(--eve-lens-space-inset-tight);
+  padding-block: var(--eve-lens-space-inset-compact)
+    var(--eve-lens-space-inset-tight);
 }
 .eve-lens-home-results {
-  padding: var(--eve-lens-space-inset-default) 0 var(--eve-lens-space-inset-spacious);
+  padding: var(--eve-lens-space-inset-default) 0
+    var(--eve-lens-space-inset-spacious);
   min-width: 0;
   background: var(--eve-lens-surface-row-subtle-alternate);
 }
@@ -161,7 +165,8 @@ html[data-eve-lens-theme="light"]
   align-items: center;
   flex: none;
   justify-content: center;
-  padding: var(--eve-lens-space-inset-compact) var(--eve-lens-space-inset-default);
+  padding: var(--eve-lens-space-inset-compact)
+    var(--eve-lens-space-inset-default);
   border-block-start: var(--eve-lens-size-border-control) solid
     var(--eve-lens-border-default);
   background: var(--eve-lens-surface-secondary);
@@ -284,7 +289,8 @@ html[data-eve-lens-theme="light"]
   min-height: 0;
   border: 0;
 }
-.eve-lens-home-trace-page-viewer[data-inspector-closed] .eve-lens-trace-viewer-path {
+.eve-lens-home-trace-page-viewer[data-inspector-closed]
+  .eve-lens-trace-viewer-path {
   max-height: none;
 }
 @media (max-width: 48rem) {
@@ -311,7 +317,8 @@ html[data-eve-lens-theme="light"]
   margin-block: var(--eve-lens-space-gap-group);
   padding: var(--eve-lens-space-inset-compact);
   background: var(--eve-lens-surface-secondary);
-  border: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
+  border: var(--eve-lens-size-border-control) solid
+    var(--eve-lens-border-default);
   border-radius: var(--eve-lens-size-radius-control);
 }
 .eve-lens-home-match-evidence h3 {
@@ -393,7 +400,9 @@ html[data-eve-lens-theme="light"]
   height: var(--eve-lens-size-control-default);
   vertical-align: middle;
 }
-.eve-lens-home .eve-lens-home-explorer-drawer-layout > .eve-lens-home-trace-drawer {
+.eve-lens-home
+  .eve-lens-home-explorer-drawer-layout
+  > .eve-lens-home-trace-drawer {
   position: relative;
   grid-column: 2;
   grid-row: 2;
@@ -493,15 +502,22 @@ html[data-eve-lens-theme="light"]
   border: 0;
   border-radius: 0;
 }
-.eve-lens-home-trace-drawer-viewer .eve-lens-trace-raw-panel > .eve-lens-payload,
-.eve-lens-home-trace-drawer-viewer .eve-lens-trace-raw-panel .eve-lens-payload pre {
+.eve-lens-home-trace-drawer-viewer
+  .eve-lens-trace-raw-panel
+  > .eve-lens-payload,
+.eve-lens-home-trace-drawer-viewer
+  .eve-lens-trace-raw-panel
+  .eve-lens-payload
+  pre {
   background: var(--eve-lens-surface-page);
 }
 @media (max-width: 48rem) {
   .eve-lens-home-explorer-drawer-layout[data-drawer-open] {
     grid-template-columns: minmax(0, 1fr);
   }
-  .eve-lens-home .eve-lens-home-explorer-drawer-layout > .eve-lens-home-trace-drawer {
+  .eve-lens-home
+    .eve-lens-home-explorer-drawer-layout
+    > .eve-lens-home-trace-drawer {
     grid-column: 1;
     border-inline-start: 0;
     min-width: 0;
@@ -509,12 +525,15 @@ html[data-eve-lens-theme="light"]
   .eve-lens-home-drawer-resizer {
     display: none;
   }
-  .eve-lens-home-explorer-drawer-layout[data-drawer-open] .eve-lens-home-results {
+  .eve-lens-home-explorer-drawer-layout[data-drawer-open]
+    .eve-lens-home-results {
     visibility: hidden;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .eve-lens-home .eve-lens-home-explorer-drawer-layout > .eve-lens-home-trace-drawer {
+  .eve-lens-home
+    .eve-lens-home-explorer-drawer-layout
+    > .eve-lens-home-trace-drawer {
     transition-duration: var(--eve-lens-motion-duration-reduced);
     transition-timing-function: var(--eve-lens-motion-easing-reduced);
   }

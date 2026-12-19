@@ -5,7 +5,10 @@ import { OverlayPortal } from "../overlayTheme";
 import { styledPart } from "../presentation";
 import { useMotionInput } from "../motionInput";
 
-const Popup = styledPart(BasePopover.Popup, "eve-lens-popup eve-lens-popover-popup");
+const Popup = styledPart(
+  BasePopover.Popup,
+  "eve-lens-popup eve-lens-popover-popup",
+);
 
 function Content({ children, side = "bottom", align = "start", ...props }) {
   useMotionInput();

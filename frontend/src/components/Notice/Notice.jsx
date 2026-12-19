@@ -37,9 +37,15 @@ export function Notice({
       data-severity={severity}
       role={urgent ? "alert" : (props.role ?? "status")}
     >
-      <Icon className="eve-lens-notice-icon" aria-hidden="true" focusable="false" />
+      <Icon
+        className="eve-lens-notice-icon"
+        aria-hidden="true"
+        focusable="false"
+      />
       <Element className="eve-lens-notice-message">{children}</Element>
-      {action && <Element className="eve-lens-notice-actions">{action}</Element>}
+      {action && (
+        <Element className="eve-lens-notice-actions">{action}</Element>
+      )}
     </Element>
   );
 }

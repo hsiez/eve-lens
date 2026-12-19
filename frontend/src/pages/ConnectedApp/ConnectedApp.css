@@ -16,7 +16,8 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  padding: var(--eve-lens-space-inset-default) var(--eve-lens-space-inset-spacious);
+  padding: var(--eve-lens-space-inset-default)
+    var(--eve-lens-space-inset-spacious);
   gap: var(--eve-lens-space-gap-group);
   color: var(--eve-lens-text-primary);
   font-family: var(--eve-lens-font-ui);

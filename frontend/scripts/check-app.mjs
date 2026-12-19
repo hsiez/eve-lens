@@ -170,7 +170,10 @@ try {
   assert.ok(storage.snapshot);
   assert.ok(!storage.snapshot.includes(server.token));
   assert.ok(!storage.snapshot.includes("recorded-1"));
-  assert.equal(await page.locator(".eve-lens-trace-operation-action").count(), 50);
+  assert.equal(
+    await page.locator(".eve-lens-trace-operation-action").count(),
+    50,
+  );
   const tablePresentation = await page
     .locator('.eve-lens-trace-table tbody tr[data-row-kind="trace"]')
     .first()
@@ -202,14 +205,18 @@ try {
   await page.getByRole("button", { name: "Load more", exact: true }).click();
   await page.waitForFunction(
     () =>
-      document.querySelectorAll(".eve-lens-trace-operation-action").length === 52,
+      document.querySelectorAll(".eve-lens-trace-operation-action").length ===
+      52,
   );
   const search = page.getByRole("combobox", { name: "Search traces" });
   await search.fill("output:1234567890123456789");
   await search.press("Escape");
   const operation = page.getByRole("button", { name: /Recorded lookup 1\b/ });
   await operation.waitFor();
-  assert.equal(await page.locator(".eve-lens-trace-operation-action").count(), 1);
+  assert.equal(
+    await page.locator(".eve-lens-trace-operation-action").count(),
+    1,
+  );
   await operation.click();
   const inspector = page.getByRole("complementary", {
     name: "Trace inspector",
@@ -362,7 +369,8 @@ try {
   );
   await page.waitForFunction(() =>
     /^Recorded lookup 52\b/.test(
-      document.querySelector(".eve-lens-trace-operation-action")?.textContent ?? "",
+      document.querySelector(".eve-lens-trace-operation-action")?.textContent ??
+        "",
     ),
   );
   await page.getByRole("button", { name: "Project menu" }).click();

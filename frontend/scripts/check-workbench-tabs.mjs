@@ -135,7 +135,8 @@ function assertCloseGeometry(geometry) {
 
 async function scrollIdle(page) {
   await page.waitForFunction(
-    () => !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
+    () =>
+      !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
   );
 
   await page.evaluate(async () => {
@@ -151,7 +152,9 @@ async function settled(page) {
     const tab = frame?.querySelector('[role="tab"][aria-selected="true"]');
     if (!indicator || indicator.hidden || !tab) return false;
     const actual = indicator.getBoundingClientRect();
-    const expected = tab.closest(".eve-lens-workbench-tab").getBoundingClientRect();
+    const expected = tab
+      .closest(".eve-lens-workbench-tab")
+      .getBoundingClientRect();
     return (
       !frame.querySelector(".eve-lens-workbench-tab-track[data-scrolling]") &&
       Math.abs(actual.left - expected.left) < 1 &&
@@ -181,7 +184,9 @@ export async function checkWorkbenchTabs(page, base, theme, axe) {
   const indicator = page.locator(".eve-lens-workbench-tab-indicator");
   await page.getByRole("tab", { name: "Traces", exact: true }).hover();
   await scrollIdle(page);
-  await page.screenshot({ path: `/tmp/eve-lens-tab-inactive-hover-${theme}.png` });
+  await page.screenshot({
+    path: `/tmp/eve-lens-tab-inactive-hover-${theme}.png`,
+  });
 
   for (const name of ["Playground 1", "Tool errors"]) {
     const tab = page.getByRole("tab", { name, exact: true });
@@ -689,7 +694,9 @@ async function checkTabTypeIcons(page, base, theme) {
   const created = page.getByRole("tab", { name: "Playground 3", exact: true });
   await created.waitFor();
   assert.equal(await created.locator("svg.lucide-message-square").count(), 1);
-  await page.screenshot({ path: `/tmp/eve-lens-lucide-tab-types-${theme}.png` });
+  await page.screenshot({
+    path: `/tmp/eve-lens-lucide-tab-types-${theme}.png`,
+  });
   console.log(
     `Verified ${theme} trace/chat tab icons, decorative semantics, current-color inheritance and token-scaled sizing/spacing.`,
   );
@@ -706,7 +713,9 @@ async function checkOverflowFades(page, base, theme, axe) {
   const plus = page.getByRole("button", { name: "New tab", exact: true });
   async function cornerClearance() {
     await page.waitForFunction(() => {
-      const active = document.querySelector(".eve-lens-workbench-tab-indicator");
+      const active = document.querySelector(
+        ".eve-lens-workbench-tab-indicator",
+      );
       const selected = document.querySelector(
         '[role="tab"][aria-selected="true"]',
       );
@@ -885,7 +894,9 @@ async function checkOverflowFades(page, base, theme, axe) {
     last.x + last.width <= plusBounds.x + 1,
     "The last selected tab remains clear of the overlapping plus",
   );
-  await page.screenshot({ path: `/tmp/eve-lens-tabs-overflow-end-${theme}.png` });
+  await page.screenshot({
+    path: `/tmp/eve-lens-tabs-overflow-end-${theme}.png`,
+  });
   await plus.click();
   await page
     .getByRole("menuitem", { name: "New trace explorer", exact: true })
@@ -998,7 +1009,9 @@ async function checkTabDividers(page, base, theme) {
   await page.getByRole("tab", { name: "Traces 3", exact: true }).hover();
   await scrollIdle(page);
   await expectDividers(0, 2);
-  await page.screenshot({ path: `/tmp/eve-lens-tab-dividers-hover-${theme}.png` });
+  await page.screenshot({
+    path: `/tmp/eve-lens-tab-dividers-hover-${theme}.png`,
+  });
   await page
     .getByRole("button", { name: "Close Traces 3", exact: true })
     .hover();
@@ -1052,7 +1065,8 @@ async function checkSizeOptions(page, base, theme, axe) {
     const tab = region.getByRole("tab", { name: "Tool errors", exact: true });
     await tab.waitFor();
     const measured = await tab.evaluate((node) => ({
-      width: node.closest(".eve-lens-workbench-tab").getBoundingClientRect().width,
+      width: node.closest(".eve-lens-workbench-tab").getBoundingClientRect()
+        .width,
       height: node.getBoundingClientRect().height,
     }));
     assert.ok(
@@ -1115,7 +1129,9 @@ async function checkSizeOptions(page, base, theme, axe) {
     assert.ok(Color.contrast(icon.color, icon.background, "WCAG21") >= 4.5);
   }
   await page.mouse.move(0, 0);
-  await page.screenshot({ path: `/tmp/eve-lens-tab-size-comparison-${theme}.png` });
+  await page.screenshot({
+    path: `/tmp/eve-lens-tab-size-comparison-${theme}.png`,
+  });
   await page.addScriptTag({ content: axe });
   assert.deepEqual(
     await page.evaluate(
@@ -1205,7 +1221,9 @@ async function checkTokenResilience(page, base, theme) {
     node.style.setProperty("--eve-lens-size-radius-panel", "1.5rem");
   });
   async function verify() {
-    const close = page.locator(".eve-lens-workbench-tab-close[data-active-tab]");
+    const close = page.locator(
+      ".eve-lens-workbench-tab-close[data-active-tab]",
+    );
     await close.hover();
     await scrollIdle(page);
     const measured = await close.evaluate((node) => {

@@ -7,7 +7,9 @@ export async function checkTracePage(page, base, theme, axe) {
   );
   const columns = page.locator(".eve-lens-trace-table thead th");
   await columns.last().waitFor();
-  const closedResults = await page.locator(".eve-lens-home-results").boundingBox();
+  const closedResults = await page
+    .locator(".eve-lens-home-results")
+    .boundingBox();
   const closedRows = await page
     .getByRole("region", { name: "Recorded trace results" })
     .boundingBox();
@@ -151,7 +153,9 @@ export async function checkTracePage(page, base, theme, axe) {
       Math.abs(frame.y + frame.height - results.y - results.height) <= 1,
     );
     assert.ok(controls.y + controls.height <= frame.y + 1);
-    const explorer = await page.locator(".eve-lens-home-explorer").boundingBox();
+    const explorer = await page
+      .locator(".eve-lens-home-explorer")
+      .boundingBox();
     assert.ok(
       Math.abs(controls.x + controls.width - explorer.x - explorer.width) <= 1,
       "Controls span the inset explorer through the drawer edge",

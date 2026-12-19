@@ -417,7 +417,9 @@ export async function checkChatActivity(page, base, theme, axe) {
     await activeLines
       .locator(".eve-lens-activity-description")
       .evaluateAll((nodes) =>
-        nodes.every((node) => node.classList.contains("eve-lens-visually-hidden")),
+        nodes.every((node) =>
+          node.classList.contains("eve-lens-visually-hidden"),
+        ),
       ),
   );
   await audit();
@@ -529,7 +531,9 @@ export async function checkChatActivity(page, base, theme, axe) {
   ]) {
     await open(id);
     await page
-      .locator(".eve-lens-activity-item, .eve-lens-interaction-request, .eve-lens-composer")
+      .locator(
+        ".eve-lens-activity-item, .eve-lens-interaction-request, .eve-lens-composer",
+      )
       .first()
       .waitFor();
     if (id === "workbench-playground--child-agent-markdown") {
@@ -595,7 +599,9 @@ export async function checkChatActivity(page, base, theme, axe) {
       for (const progress of [0.35, 0.8, 0.2, 1]) {
         assert.ok(
           await row.evaluate(async (node, position) => {
-            const viewport = node.closest(".eve-lens-composer-attachment-shelf");
+            const viewport = node.closest(
+              ".eve-lens-composer-attachment-shelf",
+            );
             viewport.scrollLeft =
               (viewport.scrollWidth - viewport.clientWidth) * position;
             await new Promise((resolve) =>

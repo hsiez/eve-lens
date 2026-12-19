@@ -5,7 +5,10 @@ import "../components.css";
 export function LoadingState({ label, appearance = "inline", className }) {
   if (appearance === "inline")
     return (
-      <span className={classes("eve-lens-loading-inline", className)} role="status">
+      <span
+        className={classes("eve-lens-loading-inline", className)}
+        role="status"
+      >
         <span className="eve-lens-loading-wheel" aria-hidden="true" />
         {label}
       </span>

@@ -4,7 +4,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--eve-lens-space-gap-related);
-  padding-block: var(--eve-lens-space-inset-default) var(--eve-lens-space-inset-compact);
+  padding-block: var(--eve-lens-space-inset-default)
+    var(--eve-lens-space-inset-compact);
   padding-inline: var(--eve-lens-space-inset-spacious);
   background: var(--eve-lens-surface-secondary);
   border-block-end: var(--eve-lens-size-border-control) solid

@@ -102,10 +102,13 @@ export async function checkOverlayMotion(page, base, theme) {
     });
     await finish();
     await page
-      .getByRole(surface.popup === ".eve-lens-menu-popup" ? "menuitem" : "button", {
-        name: surface.close,
-        exact: true,
-      })
+      .getByRole(
+        surface.popup === ".eve-lens-menu-popup" ? "menuitem" : "button",
+        {
+          name: surface.close,
+          exact: true,
+        },
+      )
       .click();
     await waitForMotion(surface.popup);
     const exit = await pose(surface.popup);

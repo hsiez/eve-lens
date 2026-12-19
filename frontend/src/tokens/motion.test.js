@@ -21,7 +21,10 @@ test("removal gap and reflow use independent decisions without changing ordinary
   expect(readMotionTiming(element, "reflow").duration).toBe(125);
   element.style.setProperty("--eve-lens-interaction-delay-removal", "0s");
   expect(readInteractionDelay(element, "removal")).toBe(0);
-  element.style.setProperty("--eve-lens-interaction-delay-scroll-idle", "0.35s");
+  element.style.setProperty(
+    "--eve-lens-interaction-delay-scroll-idle",
+    "0.35s",
+  );
   expect(readInteractionDelay(element, "scroll-idle")).toBe(350);
   expect(readInteractionDelay(element, "repeat")).toBe(500);
   element.remove();

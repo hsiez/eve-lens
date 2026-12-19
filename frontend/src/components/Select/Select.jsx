@@ -35,7 +35,10 @@ export function Select({
   return (
     <div className="eve-lens-field">
       <label
-        className={classes("eve-lens-label", hideLabel && "eve-lens-visually-hidden")}
+        className={classes(
+          "eve-lens-label",
+          hideLabel && "eve-lens-visually-hidden",
+        )}
         id={`${id}-label`}
         htmlFor={id}
       >
@@ -49,14 +52,20 @@ export function Select({
         <BaseSelect.Trigger
           id={id}
           aria-labelledby={`${id}-label`}
-          className={classes("eve-lens-button eve-lens-select-trigger", className)}
+          className={classes(
+            "eve-lens-button eve-lens-select-trigger",
+            className,
+          )}
           style={style}
         >
           <BaseSelect.Value
             className="eve-lens-select-value"
             placeholder={placeholder}
           />
-          <BaseSelect.Icon className="eve-lens-select-indicator" aria-hidden="true">
+          <BaseSelect.Icon
+            className="eve-lens-select-indicator"
+            aria-hidden="true"
+          >
             {indicator}
           </BaseSelect.Icon>
         </BaseSelect.Trigger>

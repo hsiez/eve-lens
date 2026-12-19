@@ -34,7 +34,9 @@ export function TraceObject({
       )}{" "}
       <span className="eve-lens-trace-path-name">
         {Icon && <Icon aria-hidden="true" focusable="false" />}
-        <span className="eve-lens-trace-path-name-text">{description.label}</span>
+        <span className="eve-lens-trace-path-name-text">
+          {description.label}
+        </span>
       </span>
     </span>
   );

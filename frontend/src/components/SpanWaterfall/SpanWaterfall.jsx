@@ -199,7 +199,10 @@ function Tree({
                   })
                 : getLabel(span)}
               {showFailureIcon && spanFailed(span) && (
-                <FailureIcon className="eve-lens-failure-icon" aria-hidden="true" />
+                <FailureIcon
+                  className="eve-lens-failure-icon"
+                  aria-hidden="true"
+                />
               )}
             </span>
           </div>
@@ -595,7 +598,9 @@ function Timeline({
     return (
       <>
         {operationsHeader && (
-          <div className="eve-lens-trace-execution-header">{operationsHeader}</div>
+          <div className="eve-lens-trace-execution-header">
+            {operationsHeader}
+          </div>
         )}
         <p className="eve-lens-trace-empty">No spans recorded.</p>
       </>
@@ -645,7 +650,10 @@ function Timeline({
       }}
     >
       <div className="eve-lens-span-timeline-split">
-        <span className="eve-lens-span-timeline-split-limits" aria-hidden="true" />
+        <span
+          className="eve-lens-span-timeline-split-limits"
+          aria-hidden="true"
+        />
         <ResizeHandle
           className="eve-lens-span-timeline-resizer"
           aria-label="Resize timeline operations"
@@ -804,7 +812,10 @@ function Timeline({
                       )}
                     </span>
                   </span>
-                  <span className="eve-lens-span-timeline-track" aria-hidden="true">
+                  <span
+                    className="eve-lens-span-timeline-track"
+                    aria-hidden="true"
+                  >
                     {visible && (
                       <span
                         className="eve-lens-span-timeline-bar"

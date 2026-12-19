@@ -47,7 +47,9 @@ function TraceMetric({ trace, label, field, unit, suffix }) {
         {suffix && (
           <>
             {" "}
-            <span className="eve-lens-home-trace-page-metric-label">{suffix}</span>
+            <span className="eve-lens-home-trace-page-metric-label">
+              {suffix}
+            </span>
           </>
         )}
       </MetricValue>

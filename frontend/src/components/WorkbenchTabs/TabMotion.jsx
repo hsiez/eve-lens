@@ -251,7 +251,9 @@ export class TabMotion extends React.Component {
     const activeOld = snapshot.rows.get(activeValue);
     const activeBox = active?.getBoundingClientRect();
 
-    for (const close of track.querySelectorAll(".eve-lens-workbench-tab-close")) {
+    for (const close of track.querySelectorAll(
+      ".eve-lens-workbench-tab-close",
+    )) {
       close.toggleAttribute(
         "data-active-tab",
         close.dataset.tabColumn === active?.dataset.tabColumn,
@@ -417,7 +419,9 @@ export class TabMotion extends React.Component {
         row === added ? "eve-lens-tab-enter" : "eve-lens-tab-make-room",
       );
     }
-    for (const close of track.querySelectorAll(".eve-lens-workbench-tab-close")) {
+    for (const close of track.querySelectorAll(
+      ".eve-lens-workbench-tab-close",
+    )) {
       const box = close.getBoundingClientRect();
       if (box.right < viewportBox.left || box.left > viewportBox.right)
         continue;
@@ -482,7 +486,9 @@ export class TabMotion extends React.Component {
       <div
         ref={this.track}
         className="eve-lens-workbench-tab-track"
-        style={{ "--eve-lens-tab-count": Math.max(1, this.props.values.length) }}
+        style={{
+          "--eve-lens-tab-count": Math.max(1, this.props.values.length),
+        }}
         onPointerDownCapture={this.preparePointer}
         onPointerCancelCapture={() => {
           this.pendingClose = null;

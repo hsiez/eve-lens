@@ -288,7 +288,9 @@ test("shares selection and navigation between the tree and timeline", async () =
     exact: true,
   });
   expect(subagent).toHaveAccessibleDescription(/Opens agent execution/);
-  expect(subagent.querySelector(".eve-lens-trace-open-icon")).toBeInTheDocument();
+  expect(
+    subagent.querySelector(".eve-lens-trace-open-icon"),
+  ).toBeInTheDocument();
   expect(
     screen
       .getByRole("button", { name: "Delegate to Research 500 ms", exact: true })

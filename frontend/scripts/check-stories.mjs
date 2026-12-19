@@ -930,7 +930,9 @@ try {
       name: "Investigate deployment failure across production",
       exact: true,
     });
-    const operationText = ellipsisOperation.locator(".eve-lens-trace-cell-content");
+    const operationText = ellipsisOperation.locator(
+      ".eve-lens-trace-cell-content",
+    );
     assert.equal(
       await operationText.evaluate(
         (node) => node.scrollWidth > node.clientWidth,
@@ -1218,7 +1220,9 @@ try {
             context.clearRect(0, 0, 1, 1);
             context.fillStyle = background;
             context.fillRect(0, 0, 1, 1);
-            context.fillStyle = read(`--eve-lens-palette-gray-alpha-${index + 1}`);
+            context.fillStyle = read(
+              `--eve-lens-palette-gray-alpha-${index + 1}`,
+            );
             context.fillRect(0, 0, 1, 1);
             return [...context.getImageData(0, 0, 1, 1).data];
           });
@@ -1298,7 +1302,8 @@ try {
     const sample = document.createElement("div");
     sample.style.width = "var(--eve-lens-space-gap-related)";
     sample.style.minHeight = "var(--eve-lens-size-control-default)";
-    sample.style.border = "var(--eve-lens-size-border-control) solid transparent";
+    sample.style.border =
+      "var(--eve-lens-size-border-control) solid transparent";
     scope.append(sample);
     document.body.append(scope);
     try {

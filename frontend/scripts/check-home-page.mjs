@@ -9,7 +9,9 @@ export async function checkHomePage(page, base, theme, axe) {
   for (const width of [390, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     const panel = await page.getByRole("tabpanel").boundingBox();
-    const controls = await page.locator(".eve-lens-home-controls").boundingBox();
+    const controls = await page
+      .locator(".eve-lens-home-controls")
+      .boundingBox();
     const grid = await page
       .locator(".eve-lens-trace-empty-state canvas")
       .boundingBox();
@@ -434,7 +436,9 @@ async function checkTabbedExplorers(page, base, theme, axe) {
   );
   await page.waitForFunction(
     (node) =>
-      !node.closest(".eve-lens-workbench-tab-track").hasAttribute("data-creating"),
+      !node
+        .closest(".eve-lens-workbench-tab-track")
+        .hasAttribute("data-creating"),
     await selected.elementHandle(),
   );
   assert.ok(

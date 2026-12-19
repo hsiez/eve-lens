@@ -164,18 +164,20 @@ test("plots overlap on a shared scale and keeps untimed spans selectable", async
     "50%",
   );
   expect(
-    [...timeline.querySelectorAll(".eve-lens-span-timeline-tick")].map((tick) => [
-      tick.textContent,
-      tick.style.getPropertyValue("--timeline-tick-position"),
-    ]),
+    [...timeline.querySelectorAll(".eve-lens-span-timeline-tick")].map(
+      (tick) => [
+        tick.textContent,
+        tick.style.getPropertyValue("--timeline-tick-position"),
+      ],
+    ),
   ).toEqual([
     ["500", "50%"],
     ["1000", "100%"],
   ]);
 
-  expect(timeline.querySelector(".eve-lens-span-timeline-unit")).toHaveTextContent(
-    "ms",
-  );
+  expect(
+    timeline.querySelector(".eve-lens-span-timeline-unit"),
+  ).toHaveTextContent("ms");
   const [first, second, partial] = screen.getAllByRole("button");
   expect(first).toHaveAccessibleName("First 500 ms");
   expect(second).toHaveAccessibleDescription("Starts at 250 ms.");

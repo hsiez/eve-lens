@@ -34,7 +34,10 @@ export function PlaygroundTab({
     );
   if (!baseUrlForAgent)
     return (
-      <section className="eve-lens-home-playground" aria-label="Playground preview">
+      <section
+        className="eve-lens-home-playground"
+        aria-label="Playground preview"
+      >
         <h2>Chat playground</h2>
         <Notice>
           Layout preview · Live conversations are not connected in this fixture.

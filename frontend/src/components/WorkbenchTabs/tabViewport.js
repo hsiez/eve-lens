@@ -17,7 +17,8 @@ export function observeTabViewport(viewport, updateOverflow, onScrollIdle) {
     if (!viewport.clientWidth) return;
     let trackBox = track.getBoundingClientRect();
 
-    if (bar) set(bar, "--eve-lens-tab-row-height", getComputedStyle(track).height);
+    if (bar)
+      set(bar, "--eve-lens-tab-row-height", getComputedStyle(track).height);
     if (track.hasAttribute("data-creating")) return;
     const row = track.querySelector(
       ".eve-lens-workbench-tab:has(.eve-lens-tab[data-active])",
@@ -38,7 +39,8 @@ export function observeTabViewport(viewport, updateOverflow, onScrollIdle) {
       return;
     }
     const trigger = row.querySelector(".eve-lens-tab[data-active]");
-    const count = Number(track.style.getPropertyValue("--eve-lens-tab-count")) || 1;
+    const count =
+      Number(track.style.getPropertyValue("--eve-lens-tab-count")) || 1;
     const column = Number(row.dataset.tabColumn);
     const width = track.clientWidth / count;
 
@@ -65,7 +67,9 @@ export function observeTabViewport(viewport, updateOverflow, onScrollIdle) {
     const box = row.getBoundingClientRect();
     set(track, "--eve-lens-active-tab-width", `${box.width}px`);
     const shift = box.left - (trackBox.left + (column - 1) * width);
-    for (const close of track.querySelectorAll(".eve-lens-workbench-tab-close")) {
+    for (const close of track.querySelectorAll(
+      ".eve-lens-workbench-tab-close",
+    )) {
       const active = close.dataset.tabColumn === row.dataset.tabColumn;
       if (close.hasAttribute("data-active-tab") !== active)
         close.toggleAttribute("data-active-tab", active);
