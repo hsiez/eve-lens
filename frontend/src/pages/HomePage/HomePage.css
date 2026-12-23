@@ -256,24 +256,10 @@ html[data-eve-lens-theme="light"]
     padding: var(--eve-lens-space-inset-default);
   }
 }
-.eve-lens-home-controls .eve-lens-trace-search {
-  flex: 1 1 var(--eve-lens-size-field-preferred);
-}
 .eve-lens-home-controls .eve-lens-trace-toolbar {
+  flex-wrap: nowrap;
   align-items: start;
   margin-bottom: 0;
-}
-@media (max-width: 48rem) {
-  .eve-lens-home-controls .eve-lens-trace-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .eve-lens-home-controls .eve-lens-trace-search {
-    flex: auto;
-  }
-  .eve-lens-home-controls .eve-lens-trace-toolbar > .eve-lens-button {
-    align-self: flex-start;
-  }
 }
 
 .eve-lens-home .eve-lens-home-explorer {

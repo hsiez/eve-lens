@@ -217,6 +217,19 @@ export async function checkHomePage(page, base, theme, axe) {
     0,
     "Staging error example recovers through retry",
   );
+  await page.setViewportSize({ width: 320, height: 800 });
+  const toolbar = page.getByRole("region", { name: "Trace controls" });
+  const field = await toolbar.getByRole("combobox").boundingBox();
+  const refresh = await toolbar
+    .getByRole("button", { name: "Refresh" })
+    .boundingBox();
+  const row = await toolbar.boundingBox();
+  assert.ok(
+    field.y === refresh.y &&
+      field.x + field.width <= refresh.x &&
+      refresh.x + refresh.width <= row.x + row.width + 1,
+    "Search shrinks to keep Refresh beside it inside the narrow toolbar",
+  );
   await checkSearchPrototype(page, base, theme, axe);
   await checkTabbedExplorers(page, base, theme, axe);
   await checkHomeControls(page, base, theme);
