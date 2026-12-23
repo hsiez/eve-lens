@@ -1,21 +1,11 @@
 import React, { useState } from "react";
-import { beforeAll, test, expect, vi } from "vitest";
+import { test, expect, vi } from "vitest";
 import { render, screen, act, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Playground } from "../Playground/Playground";
 import { MessageComposer } from "./MessageComposer";
 import { IconButton } from "../IconButton/IconButton";
 import { Tooltip } from "../Tooltip/Tooltip";
-
-beforeAll(() => {
-  if (Range.prototype.getClientRects) return;
-  Range.prototype.getClientRects = () => [];
-  Range.prototype.getBoundingClientRect = () => new DOMRect();
-  return () => {
-    delete Range.prototype.getClientRects;
-    delete Range.prototype.getBoundingClientRect;
-  };
-});
 
 function localFile(name, text = "Fixture file", type = "text/plain") {
   const file = new File([text], name, { type });

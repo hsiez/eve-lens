@@ -6,7 +6,7 @@ import { useState, useId, useRef, useCallback } from "react";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
 import { Tooltip } from "../Tooltip/Tooltip";
-import { EntityEditor, insertEntity } from "./EntityEditor";
+import { EntityEditor } from "./EntityEditor";
 import { CommandPicker } from "./CommandPicker";
 import { AttachmentShelf } from "./AttachmentShelf";
 import {
@@ -200,27 +200,17 @@ export function MessageComposer({
       if (
         view &&
         !commandButton.current?.disabled &&
-        ["/", "$", "@"].includes(event.key)
+        ["/", "$", "@"].includes(event.key) &&
+        view.shortcut(event.key)
       ) {
-        const {
-          doc,
-          selection: { from, empty },
-        } = view.state;
-        if (
-          empty &&
-          (event.key === "/"
-            ? !draft
-            : !from || /\s/.test(doc.textBetween(from - 1, from)))
-        ) {
-          event.preventDefault();
-          openShortcut(event.key);
-          return;
-        }
+        event.preventDefault();
+        openShortcut(event.key);
+        return;
       }
       if (event.key !== "Enter" || event.shiftKey) return;
       if (turnActive && view) {
         event.preventDefault();
-        view.dispatch(view.state.tr.insertText("\n"));
+        view.literal("\n", true);
       } else if (!turnActive) {
         event.preventDefault();
         form.current.requestSubmit();
@@ -410,13 +400,8 @@ export function MessageComposer({
             disabled={disabled || pending || sending || !onSend}
             turnActive={turnActive}
             onCancel={onCancel}
-            onRequest={(item) => insertEntity(editor.current, item)}
-            onLiteral={(text, focus) => {
-              const view = editor.current;
-              if (!view) return;
-              if (text) view.dispatch(view.state.tr.insertText(text));
-              if (focus) view.focus();
-            }}
+            onRequest={(item) => editor.current.insert(item)}
+            onLiteral={(text, focus) => editor.current?.literal(text, focus)}
           >
             {renderField}
           </CommandPicker>

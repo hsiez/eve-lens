@@ -6,8 +6,8 @@
   },
   "frontend/src/components/MessageComposer/EntityEditor.jsx#EntityEditor.useLayoutEffect": {
     "count": 2,
-    "system": "ProseMirror owns the editable document, browser selection and undo history. External draft changes restore or reset its document.",
-    "cleanup": "Destroy the editor and clear its handle on unmount. Document replacement retains no separate resources."
+    "system": "The browser owns the editable DOM and selection. Register native beforeinput handling and reconcile externally replaced drafts.",
+    "cleanup": "Unsubscribe from beforeinput and clear the editor handle on unmount. Document replacement retains no resources."
   },
   "frontend/src/components/Conversation/Conversation.jsx#Conversation.useLayoutEffect": {
     "count": 1,

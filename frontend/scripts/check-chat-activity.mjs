@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { checkInlineEditor } from "./check-inline-editor.mjs";
 
 export async function checkChatActivity(page, base, theme, axe) {
   const open = async (id) => {
@@ -18,6 +19,9 @@ export async function checkChatActivity(page, base, theme, axe) {
     );
     assert.deepEqual(violations, [], `Chat activity in ${theme}`);
   };
+  await page.setViewportSize({ width: 390, height: 750 });
+  await open("workbench-playground--inline-entities");
+  await checkInlineEditor(page);
   await page.setViewportSize({ width: 1100, height: 900 });
   await open("workbench-messagecomposer--chat-running");
   const stop = page.getByRole("button", { name: "Stop", exact: true });

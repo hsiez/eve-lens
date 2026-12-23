@@ -1,72 +1,244 @@
 import React, { useLayoutEffect, useRef } from "react";
-import { Schema, Slice } from "prosemirror-model";
-import { EditorState, TextSelection } from "prosemirror-state";
-import { EditorView } from "prosemirror-view";
-import { closeHistory, history, redo, undo } from "prosemirror-history";
-import { keymap } from "prosemirror-keymap";
 import { Entity, entityIcons, splitEntities } from "./entities";
 
-const schema = new Schema({
-  nodes: {
-    doc: { content: "(text | entity)*", whitespace: "pre" },
-    text: {},
-    entity: {
-      inline: true,
-      selectable: false,
-      attrs: { kind: {}, name: {} },
-      leafText: ({ attrs }) => "[[" + attrs.kind + ":" + attrs.name + "]]",
-      toDOM: (node) => ["span", node.type.spec.leafText(node)],
+function nodeText(node) {
+  if (node.nodeName === "BR") return node.nextSibling ? "\n" : "";
+  return node.dataset?.reference ?? node.textContent;
+}
+
+function serialize(root) {
+  return Array.from(root.childNodes, nodeText).join("");
+}
+
+function offsets(root, fallback) {
+  const selection = root.ownerDocument.getSelection();
+  if (
+    !selection.rangeCount ||
+    !root.contains(selection.anchorNode) ||
+    !root.contains(selection.focusNode)
+  )
+    return fallback;
+  const range = selection.getRangeAt(0);
+  function offset(node, index) {
+    let length = 0;
+    for (const [position, child] of root.childNodes.entries()) {
+      if (node === root && index === position) break;
+      if (child === node) return length + index;
+      length += nodeText(child).length;
+    }
+    return length;
+  }
+  const start = offset(range.startContainer, range.startOffset);
+  const end = range.collapsed
+    ? start
+    : offset(range.endContainer, range.endOffset);
+  return { start, end };
+}
+
+function select(root, { start, end }, length) {
+  function point(offset) {
+    for (const [index, node] of root.childNodes.entries()) {
+      if (node.nodeType === Node.TEXT_NODE && offset <= node.length)
+        return [node, offset];
+      if (!offset) return [root, index];
+      offset -= nodeText(node).length;
+    }
+    return [root, root.childNodes.length];
+  }
+  const range = document.createRange();
+  range.setStart(...point(start));
+  range.setEnd(...point(end));
+  const selection = root.ownerDocument.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  if (root.scrollHeight <= root.clientHeight) return;
+  if (end === length) {
+    root.scrollTop = root.scrollHeight;
+    return;
+  }
+  const edge = range.cloneRange();
+  edge.collapse(false);
+  const cursor = edge.getBoundingClientRect();
+  const field = root.getBoundingClientRect();
+  if (cursor.height && (cursor.bottom > field.bottom || cursor.top < field.top))
+    root.scrollTop += cursor.top - field.top - field.height / 2;
+}
+
+function createEditor(root, templates, onChange) {
+  let text = "";
+  let caret = { start: 0, end: 0 };
+  let previousType;
+  let previousTime = 0;
+  let composing = false;
+  const undo = [],
+    redo = [];
+  function snapshot() {
+    return { text, ...offsets(root, caret) };
+  }
+  function render(state, focus) {
+    text = state.text;
+    caret = { start: state.start, end: state.end };
+    previousType = undefined;
+    const nodes = splitEntities(text).map((part) => {
+      if (typeof part === "string") return part;
+      const node = templates
+        .querySelector('[data-kind="' + part.kind + '"]')
+        .cloneNode(true);
+      node.contentEditable = "false";
+      node.dataset.reference = "[[" + part.kind + ":" + part.name + "]]";
+      node.append(part.name);
+      return node;
+    });
+    if (text.endsWith("\n")) nodes.push(document.createElement("br"));
+    root.replaceChildren(...nodes);
+    if (focus) {
+      root.focus();
+      select(root, caret, text.length);
+    }
+  }
+  function remember(type) {
+    const state = snapshot();
+    const now = performance.now();
+    if (
+      !type ||
+      now - previousTime > 500 ||
+      previousType !== type ||
+      state.start !== state.end ||
+      state.start !== caret.end
+    ) {
+      undo.push(state);
+      if (undo.length > 100) undo.shift();
+    }
+    redo.length = 0;
+    previousType = type;
+    previousTime = now;
+    return state;
+  }
+  function restore(backward) {
+    const state = (backward ? undo : redo).pop();
+    if (!state) return;
+    (backward ? redo : undo).push(snapshot());
+    render(state, true);
+    onChange(text);
+  }
+  function replace(value, focus = true) {
+    const { start, end } = remember();
+    const after = start + value.length;
+    render(
+      {
+        text: text.slice(0, start) + value + text.slice(end),
+        start: after,
+        end: after,
+      },
+      focus,
+    );
+    onChange(text);
+  }
+  function beforeInput(event) {
+    if (composing || event.isComposing) return;
+    const type = event.inputType;
+    if (type === "historyUndo" || type === "historyRedo") {
+      event.preventDefault();
+      restore(type === "historyUndo");
+    } else if (type === "insertParagraph" || type === "insertLineBreak") {
+      event.preventDefault();
+      replace("\n");
+    } else if (type.startsWith("format") || type === "insertFromDrop") {
+      event.preventDefault();
+    } else remember(type);
+  }
+  root.addEventListener("beforeinput", beforeInput);
+  return {
+    destroy() {
+      root.removeEventListener("beforeinput", beforeInput);
     },
-  },
-});
-
-function documentFor(text) {
-  return schema.node(
-    "doc",
-    null,
-    splitEntities(text).map((part) =>
-      typeof part === "string"
-        ? schema.text(part)
-        : schema.node("entity", part),
-    ),
-  );
-}
-
-function stateFor(text) {
-  const doc = documentFor(text);
-  return EditorState.create({
-    doc,
-    selection: TextSelection.atEnd(doc),
-    plugins: [
-      history(),
-      keymap({
-        "Mod-z": undo,
-        "Shift-Mod-z": redo,
-        "Mod-y": redo,
-        "Shift-Enter": (state, dispatch) => {
-          dispatch(state.tr.insertText("\n"));
-          return true;
-        },
-      }),
-    ],
-  });
-}
-
-export function insertEntity(view, { kind, name }) {
-  const { state } = view;
-  const { from, to } = state.selection;
-  const before = state.doc.textBetween(Math.max(0, from - 1), from);
-  const after = state.doc.textBetween(
-    to,
-    Math.min(to + 1, state.doc.content.size),
-  );
-  const tr = closeHistory(state.tr);
-  if (before && !/\s$/.test(before)) tr.insertText(" ");
-  tr.replaceSelectionWith(schema.node("entity", { kind, name }));
-  if (!after || !/^[\s.,!?;:]/.test(after)) tr.insertText(" ");
-  view.dispatch(tr);
-  view.dispatch(closeHistory(view.state.tr));
-  view.focus();
+    sync(value) {
+      if (value === text) return;
+      undo.length = redo.length = 0;
+      render(
+        { text: value, start: value.length, end: value.length },
+        document.activeElement === root,
+      );
+    },
+    input() {
+      text = serialize(root);
+      caret = offsets(root, caret);
+      onChange(text);
+    },
+    composition(active) {
+      if (active && !composing) remember();
+      composing = active;
+    },
+    blur() {
+      caret = offsets(root, caret);
+    },
+    shortcut(key) {
+      const { start, end } = snapshot();
+      return (
+        start === end &&
+        (key === "/" ? !text : !start || /\s/.test(text[start - 1]))
+      );
+    },
+    literal(value, focus) {
+      if (value) replace(value, focus);
+      else if (focus) {
+        root.focus();
+        select(root, caret, text.length);
+      }
+    },
+    insert({ kind, name }) {
+      const { start, end } = snapshot();
+      const before = start && !/\s/.test(text[start - 1]) ? " " : "";
+      const after =
+        end < text.length && /[\s.,!?;:]/.test(text[end]) ? "" : " ";
+      replace(before + "[[" + kind + ":" + name + "]]" + after);
+    },
+    key(event) {
+      if (
+        event.nativeEvent.isComposing ||
+        composing ||
+        event.nativeEvent.keyCode === 229
+      )
+        return;
+      if (
+        event.key === "ArrowLeft" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.shiftKey
+      ) {
+        const first = root.firstChild?.dataset?.reference;
+        if (first) {
+          const { start, end } = snapshot();
+          if (start === end && start === first.length) {
+            event.preventDefault();
+            root.ownerDocument.getSelection().collapse(root, 0);
+          }
+        }
+      }
+      const key = event.key.toLowerCase();
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        !event.altKey &&
+        (key === "z" || key === "y")
+      ) {
+        event.preventDefault();
+        restore(key === "z" && !event.shiftKey);
+      }
+    },
+    paste(event) {
+      event.preventDefault();
+      const value = event.clipboardData.getData("text/plain");
+      if (value) replace(value.replace(/\r\n?/g, "\n"));
+    },
+    copy(event) {
+      const { start, end } = snapshot();
+      if (start === end) return;
+      event.preventDefault();
+      event.clipboardData.setData("text/plain", text.slice(start, end));
+      if (event.type === "cut") replace("");
+    },
+  };
 }
 
 export function EntityEditor({
@@ -79,35 +251,7 @@ export function EntityEditor({
 }) {
   const templates = useRef(null);
   useLayoutEffect(() => {
-    const view = new EditorView(
-      { mount: input.current },
-      {
-        state: stateFor(""),
-        nodeViews: {
-          entity(node) {
-            const dom = templates.current
-              .querySelector('[data-kind="' + node.attrs.kind + '"]')
-              .cloneNode(true);
-            dom.append(node.attrs.name);
-            return { dom };
-          },
-        },
-        handlePaste(view, event) {
-          const text = event.clipboardData?.getData("text/plain");
-          if (text)
-            view.dispatch(
-              view.state.tr.replaceSelection(
-                new Slice(documentFor(text).content, 0, 0),
-              ),
-            );
-          return true;
-        },
-        dispatchTransaction(tr) {
-          this.updateState(this.state.apply(tr));
-          if (tr.docChanged) onChange(this.state.doc.textContent);
-        },
-      },
-    );
+    const view = createEditor(input.current, templates.current, onChange);
     editor.current = view;
     return () => {
       editor.current = null;
@@ -115,9 +259,8 @@ export function EntityEditor({
     };
   }, [editor, input, onChange]);
   useLayoutEffect(() => {
-    const view = editor.current;
-    if (view.state.doc.textContent !== value) view.updateState(stateFor(value));
-  }, [value, editor]);
+    editor.current.sync(value);
+  }, [editor, value]);
   return (
     <>
       <div hidden ref={templates}>
@@ -132,7 +275,19 @@ export function EntityEditor({
         aria-label="Message"
         aria-multiline="true"
         ref={input}
-        onKeyDown={(event) => onKeyDown(event, editor.current)}
+        contentEditable
+        onBlur={() => editor.current.blur()}
+        onInput={() => editor.current.input()}
+        onCompositionStart={() => editor.current.composition(true)}
+        onCompositionEnd={() => editor.current.composition(false)}
+        onKeyDown={(event) => {
+          editor.current.key(event);
+          if (!event.defaultPrevented) onKeyDown(event, editor.current);
+        }}
+        onPaste={(event) => editor.current.paste(event)}
+        onCopy={(event) => editor.current.copy(event)}
+        onCut={(event) => editor.current.copy(event)}
+        onDrop={(event) => event.preventDefault()}
       />
     </>
   );

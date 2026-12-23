@@ -78,11 +78,6 @@
     "fflate": "0.8.4",
     "lucide-react": "1.76.0",
     "pdfjs-dist": "6.5.438",
-    "prosemirror-history": "1.5.3",
-    "prosemirror-keymap": "1.2.3",
-    "prosemirror-model": "1.26.0",
-    "prosemirror-state": "1.4.4",
-    "prosemirror-view": "1.45.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1"
   }
