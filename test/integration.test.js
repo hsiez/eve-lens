@@ -26,6 +26,10 @@ test('real Eve delivers messages, replays events and records traces through HTTP
   });
   const headers = { authorization: 'Bearer ' + server.token, 'content-type': 'application/json' };
   const post = (path, value) => fetch(server.url + path, { method: 'POST', headers, body: JSON.stringify(value) });
+  const status = await post('/api/v1/agents/root/model-status', {});
+  const model = await status.json();
+  checkResponse('/agents/{agentId}/model-status', 'post', status.status, model);
+  assert.deepEqual(model, { needsLogin: false });
   const created = await post('/api/v1/sessions', {});
   const session = await created.json();
   assert.equal(created.status, 201, JSON.stringify(session));

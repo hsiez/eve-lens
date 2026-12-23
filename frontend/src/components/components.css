@@ -2250,6 +2250,9 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  :where(.eve-lens-notice-message .eve-lens-icon-button) {
+    vertical-align: middle;
+  }
   :where(.eve-lens-notice-actions) {
     display: flex;
     flex-wrap: wrap;
@@ -2263,6 +2266,9 @@
       var(--eve-lens-space-inset-compact);
     font-size: var(--eve-lens-font-size-caption);
     line-height: 1.5;
+  }
+  :where(.eve-lens-notice:has(.eve-lens-notice-message .eve-lens-icon-button)) {
+    align-items: center;
   }
   :where(.eve-lens-notice[data-variant="inline"] .eve-lens-notice-icon) {
     width: var(--eve-lens-size-icon-small);

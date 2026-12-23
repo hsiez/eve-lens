@@ -1,48 +1,28 @@
-const shared = [
-  ['--project PATH', 'Use this folder instead of the current one.'],
-  ['--no-color', 'Disable terminal styling.'],
-  ['--non-interactive', 'Skip prompts, animation and browser launch.'],
-  ['--json', 'Print a machine-readable result.'],
-  ['-v, --version', 'Print the eve-lens version.'],
-  ['-h, --help', 'Show help.'],
-];
+import { invocation } from './cli-invocation.js';
+import supportedVersions from './eve-versions.json' with { type: 'json' };
 
-const commands = {
-  install: {
-    description: 'Install or update eve-lens for the installed Eve version.',
-    options: [
-      ['--dry-run', 'Preview changes without installing.'],
-      ['--allow-downgrade', 'Allow an older eve-lens version for the installed Eve.'],
-    ],
-    example: 'npx eve-lens install --dry-run',
-  },
-  start: {
-    description: 'Start the local workbench and open it in your browser.',
-    options: [
+export function showHelp(output, login) {
+  output.line(output.bold(login ? 'eve-lens login [provider] [options]' : 'eve-lens [options]'));
+  output.line(login ? 'Connect a model using Eve’s interactive prompts.' : 'Open the workbench without adding eve-lens to your project.');
+  output.line('Requires Eve ' + supportedVersions.join(' or ') + '.');
+  if (!login) {
+    output.line();
+    output.fields([['login [provider]', 'Connect or switch models in the terminal.']]);
+  }
+  output.line();
+  output.line(output.bold('Options'));
+  output.fields([
+    ['--project PATH', 'Use this folder instead of the current one.'],
+    ...login ? [] : [
       ['--port PORT', 'Use a specific port. The default is a free port.'],
       ['--eve-headers FILE', 'Read Eve request headers from JSON.'],
       ['--no-open', 'Skip opening the browser.'],
+      ['--non-interactive', 'Skip prompts, animation and browser launch.'],
+      ['--json', 'Print a machine-readable result.'],
     ],
-    example: 'npx eve-lens start --no-open --port 3000',
-  },
-};
-
-export function showHelp(output, command) {
-  const entry = commands[command];
-  output.line(output.bold(command ? 'npx eve-lens ' + command + ' [options]' : 'eve-lens'));
-  output.line(entry?.description ?? 'Local workbench for Eve agents');
-  output.line();
-  if (entry) {
-    output.line(output.bold('Options'));
-    output.fields([...entry.options, ...shared]);
-    output.action(entry.example, 'Example');
-  } else {
-    output.line(output.bold('Commands'));
-    output.fields([['install', 'Install or update eve-lens.'], ['start', 'Open the workbench (default).']]);
-    output.line('\n' + output.bold('Options'));
-    output.fields(shared);
-    output.line('\n' + output.bold('Get started'));
-    output.line('  Requires Eve 1.21.0 and a local eve-lens installation.');
-    output.line('  ' + output.command('npx eve-lens start'));
-  }
+    ['--no-color', 'Disable terminal styling.'],
+    ['-v, --version', 'Print the eve-lens version.'],
+    ['-h, --help', 'Show help.'],
+  ]);
+  output.action(login ? invocation + ' login vercel' : invocation, 'Example');
 }

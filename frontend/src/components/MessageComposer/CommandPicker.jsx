@@ -26,6 +26,7 @@ const labels = {
   compact: "Summarize session context",
   clear: "Clear session context",
   cancel: "Stop the current turn",
+  login: "Connect a model provider",
   info: "Inspect agent capabilities",
   help: "Using commands",
 };
@@ -205,6 +206,9 @@ export function CommandPicker({
       onValueChange={choose}
       itemToStringLabel={(item) => item.name}
       filter={(item, query) =>
+        (item.kind === "command" &&
+          item.name === "login" &&
+          /^\/?login\s/i.test(query)) ||
         [item.name, titles[item.kind], item.description]
           .join(" ")
           .toLowerCase()
@@ -316,6 +320,8 @@ export function CommandPicker({
                         .join(" · ")}
                     </p>
                   )
+                ) : detail.name === "login" ? (
+                  <Notice>{commands.login(query)}</Notice>
                 ) : detail.name === "help" ? (
                   <p className="eve-lens-help" role="status">
                     Use / for commands, $ for skills, @ for connectors or + for

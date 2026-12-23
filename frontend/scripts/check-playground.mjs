@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fixtureAttachments } from "../src/components/Playground/fixtures.js";
 import { chromium } from "playwright";
+import { invocation } from "../../src/cli-invocation.js";
 import { loadEve } from "../../src/eve-adapter.js";
 import { startServer } from "../../src/server.js";
 
@@ -204,6 +205,18 @@ export default defineSandbox(() => environment.open());
       "Menu and composer edges align",
     );
   }
+  await composer.pressSequentially("/login vercel");
+  await picker.press("Enter");
+  await page
+    .getByText(invocation + " login vercel", { exact: true })
+    .waitFor({ timeout: 5000 });
+  assert.equal(
+    requests.some(({ url }) => url.endsWith("/model-status")),
+    false,
+  );
+  assert.equal(creationRequests().length, 0);
+  await picker.press("Escape");
+  assert.equal(await composer.textContent(), "");
   await composer.pressSequentially("Budget $20");
   assert.equal(await composer.textContent(), "Budget $20");
   assert.equal(

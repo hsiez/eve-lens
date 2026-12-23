@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { invocation } from './cli-invocation.js';
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { loadEve, UnsupportedEveError } from './eve-adapter.js';
@@ -10,10 +11,11 @@ import { openBrowser } from './open-browser.js';
 
 function parseCommand() {
   const args = process.argv.slice(2);
-  const requested = args[0] && !args[0].startsWith('-') ? args.shift() : undefined;
-  const command = requested ?? 'start';
-  if (!['install', 'start'].includes(command)) throw new Error('Unknown command. Use npx eve-lens install or npx eve-lens start.');
-  const { values } = parseArgs({
+  const login = args[0] === 'login';
+  if (login) args.shift();
+  else if (args[0] && !args[0].startsWith('-')) throw new Error('Unknown command. Run ' + invocation + ' --help.');
+  const { values, positionals } = parseArgs({
+    allowPositionals: login,
     args,
     options: {
       project: { type: 'string', default: process.cwd() },
@@ -22,17 +24,15 @@ function parseCommand() {
       'non-interactive': { type: 'boolean' },
       version: { type: 'boolean', short: 'v' },
       help: { type: 'boolean', short: 'h' },
-      ...(command === 'install' ? {
-        'dry-run': { type: 'boolean' },
-        'allow-downgrade': { type: 'boolean' },
-      } : {
+      ...(login ? {} : {
         port: { type: 'string', default: '0' },
         'eve-headers': { type: 'string' },
         'no-open': { type: 'boolean', default: false },
       }),
     },
   });
-  return { requested, command, values };
+  if (positionals.length > 1) throw new Error('Use ' + invocation + ' login [provider]. Never pass API keys as arguments.');
+  return { login, values, provider: positionals[0] };
 }
 
 async function readHeaders(file) {
@@ -57,16 +57,17 @@ async function readHeaders(file) {
   return Object.fromEntries(validated);
 }
 
-async function main({ requested, command, values }) {
+async function main({ login, values, provider }) {
   const output = terminal(process.stdout, process.env, values);
   const status = terminal(process.stderr, process.env, values);
   if (values.help) {
-    showHelp(output, requested);
+    showHelp(output, login);
   } else if (values.version) {
     console.log(values.json ? JSON.stringify({ version: manifest.version }) : manifest.version);
-  } else if (command === 'install') {
-    const { installCommand } = await import('./install-command.js');
-    await installCommand(values, output, status);
+  } else if (login) {
+    if (values['no-color']) process.env.NO_COLOR = '1';
+    const { loginCommand } = await import('./login-command.js');
+    await loginCommand(await loadEve(values.project), provider, output);
   } else {
     const port = Number(values.port);
     if (!/^\d+$/.test(values.port) || !Number.isInteger(port) || port > 65535) {
@@ -76,23 +77,25 @@ async function main({ requested, command, values }) {
     const human = process.stdout.isTTY && !values.json && !process.env.CI;
     let adapter;
     try {
-      adapter = await loadEve(values.project);
+      const discover = () => loadEve(values.project);
+      adapter = human ? await status.progress('Checking Eve', discover) : await discover();
     } catch (error) {
       if (error.code === 'ERR_MODULE_NOT_FOUND') {
         throw new Error('Could not load Eve from ' + values.project + '. Reinstall project dependencies and retry.', { cause: error });
       }
       if (!(error instanceof UnsupportedEveError)) throw error;
-      const { offerUpgrade } = await import('./launch-upgrade.js');
-      return offerUpgrade(error, status);
+      const { suggestCompatibleLaunch } = await import('./launch-compatibility.js');
+      return suggestCompatibleLaunch(error, status, values);
+    }
+    if (output.interactive && !eveHeaders) {
+      const { offerLogin } = await import('./login-command.js');
+      await offerLogin(adapter.project, values, output);
     }
     const { startServer } = await import('./server.js');
     const start = () => startServer(adapter, { port, eveHeaders });
     const server = human ? await status.progress('Starting eve-lens', start) : await start();
     if (human) {
-      output.success('eve-lens is running');
-      output.fields([['Project', adapter.project], ['Stop', 'Ctrl+C']]);
-      output.line();
-      output.link(server.browserUrl);
+      output.running(adapter.project, server.browserUrl);
     } else console.log(JSON.stringify({ url: server.url, browserUrl: server.browserUrl, token: server.token, project: adapter.project, eveVersion: adapter.version }));
     if (!values['no-open'] && !values['non-interactive']) openBrowser(server.browserUrl, {
       onFailure: () => status.warning('Browser did not open.', 'Open the URL above manually.'),
@@ -108,19 +111,19 @@ async function main({ requested, command, values }) {
   }
 }
 
-let invocation;
+let parsed;
 try {
-  invocation = parseCommand();
-  await main(invocation);
+  parsed = parseCommand();
+  await main(parsed);
 } catch (error) {
   if (error.code === 'EADDRINUSE') error.message = 'Port ' + error.port + ' is in use. Omit --port to choose a free port.';
   if (typeof error.code === 'string' && error.code.startsWith('ERR_PARSE_ARGS')) {
-    const scope = ['install', 'start'].includes(process.argv[2]) ? ' ' + process.argv[2] : '';
-    error.message = error.message.split('\n')[0] + '. Run npx eve-lens' + scope + ' --help for options.';
+    const scope = process.argv[2] === 'login' ? ' login' : '';
+    if (scope === ' login') error.message = 'Invalid login options';
+    error.message = error.message.split('\n')[0] + '. Run ' + invocation + scope + ' --help for options.';
   }
-  const message = error.code === 'ENOENT' && error.syscall?.startsWith('spawn')
-    ? 'npm was not found. Install npm and check your PATH.' : error.message;
-  const options = invocation?.values ?? {
+  const message = error.message;
+  const options = parsed?.values ?? {
     json: process.argv.includes('--json'),
     'no-color': process.argv.includes('--no-color'),
     'non-interactive': process.argv.includes('--non-interactive'),
