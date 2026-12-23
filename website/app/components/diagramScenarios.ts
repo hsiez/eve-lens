@@ -37,7 +37,7 @@ export const messageBeats: DiagramBeat[] = [
   {
     pulse: {
       route: [{ link: "browser" }],
-      toast: { anchor: "server", text: "Forwarding prompt to Eve" },
+      toast: { anchor: "server", text: "Forwarding prompt to eve" },
     },
   },
   {

@@ -7,11 +7,11 @@ const releases = releaseList + '/latest';
 const indexUrl = releases + '/download/eve-compatibility.json';
 
 function noRelease(eve) {
-  return Object.assign(new Error('No tested eve-lens release is listed for Eve ' + eve + '. Check releases for supported versions.'), { heading: 'No compatible release found.', link: releases });
+  return Object.assign(new Error('No tested Lens release is listed for eve ' + eve + '. Check releases for supported versions.'), { heading: 'No compatible release found.', link: releases });
 }
 
 function loadIndex(status, eve) {
-  return status.progress('Checking compatibility with Eve ' + eve, fetchIndex);
+  return status.progress('Checking compatibility with eve ' + eve, fetchIndex);
 }
 
 async function fetchIndex() {
@@ -19,10 +19,10 @@ async function fetchIndex() {
   try {
     response = await fetch(indexUrl, { signal: AbortSignal.timeout(10_000) });
   } catch {
-    throw new Error('Could not check compatible eve-lens versions. Check your connection to GitHub and retry.');
+    throw new Error('Could not check compatible Lens versions. Check your connection to GitHub and retry.');
   }
   if (response.status === 404) {
-    throw Object.assign(new Error('GitHub has no compatibility list for the latest eve-lens release. Check releases before retrying.'), { link: releaseList });
+    throw Object.assign(new Error('GitHub has no compatibility list for the latest Lens release. Check releases before retrying.'), { link: releaseList });
   }
   if (!response.ok) {
     throw Object.assign(new Error('GitHub could not return compatible versions (HTTP ' + response.status + '). Try again later.'), { link: releases });
@@ -41,15 +41,15 @@ export async function suggestCompatibleLaunch({ project, version: eve }, status,
   if (!Object.hasOwn(recommendations, eve)) throw noRelease(eve);
   const version = recommendations[eve];
   if (version === manifest.version) {
-    throw Object.assign(new Error('eve-lens ' + version + ' lists Eve ' + eve + ' as compatible but cannot run it. Check for a corrected release.'), { heading: 'Compatibility mismatch.', link: releases });
+    throw Object.assign(new Error('Lens ' + version + ' lists eve ' + eve + ' as compatible but cannot run it. Check for a corrected release.'), { heading: 'Compatibility mismatch.', link: releases });
   }
-  let command = projectCommand('npx eve-lens@' + version, project);
+  let command = projectCommand('npx ' + manifest.name + '@' + version, project);
   if (values.port !== '0') command += ' --port ' + values.port;
   if (values['eve-headers']) command += ' --eve-headers ' + quotePath(values['eve-headers']);
   for (const flag of ['no-open', 'no-color', 'non-interactive', 'json']) {
     if (values[flag]) command += ' --' + flag;
   }
-  throw Object.assign(new Error('eve-lens ' + manifest.version + ' cannot run Eve ' + eve + '. Run the compatible version without changing project dependencies.'), {
+  throw Object.assign(new Error('Lens ' + manifest.version + ' cannot run eve ' + eve + '. Run the compatible version without changing project dependencies.'), {
     heading: 'Different version required.',
     command,
   });

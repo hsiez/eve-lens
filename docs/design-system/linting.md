@@ -1,6 +1,6 @@
 # Code quality gates
 
-Run `npm ci`, `npm --prefix frontend ci`, and `npm --prefix website ci` from the repository root to install the dependencies for the lint gates. The lint workflow uses Node 24, and the tooling requires Node 24.15 or newer within that release line. Lint dependencies are development-only and are not included in Eve Lens's published runtime files.
+Run `npm ci`, `npm --prefix frontend ci`, and `npm --prefix website ci` from the repository root to install the dependencies for the lint gates. The lint workflow uses Node 24, and the tooling requires Node 24.15 or newer within that release line. Lint dependencies are development-only and are not included in Lens's published runtime files.
 
 ```sh
 npm run lint
@@ -31,7 +31,7 @@ Before removing a test, name the retained check that would catch the same regres
 
 ## Design rules
 
-CSS and JavaScript inline styles share the policy in `lint/design-policy.mjs`. The generated manifest supplies the real decision and option names. The policy rejects literal colors, nonzero authored lengths for layout, explicit motion durations/easings, raw font families, direct foundation options and unknown Eve Lens custom-property references. It checks token fallbacks and literals inside `calc()` as well as standalone values. CSS syntax and duplicate-property checks run alongside the policy.
+CSS and JavaScript inline styles share the policy in `lint/design-policy.mjs`. The generated manifest supplies the real decision and option names. The policy rejects literal colors, nonzero authored lengths for layout, explicit motion durations/easings, raw font families, direct foundation options and unknown Lens custom-property references. It checks token fallbacks and literals inside `calc()` as well as standalone values. CSS syntax and duplicate-property checks run alongside the policy.
 
 JavaScript coverage includes JSX style objects, local named/conditional/spread style objects, static DOM style assignments, `style.setProperty`, static `style.cssText`, and Web Animations keyframe/options objects. Numeric React layout styles count as authored pixels. Runtime measurements, data-dependent values and resolved timing objects are allowed. The checker does not evaluate arbitrary functions or imported style factories; those require review. It cannot determine whether a valid decision is semantically appropriate: borrowing a panel radius for a pill still needs human review and the rendered decision-usage checks.
 

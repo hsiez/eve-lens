@@ -48,7 +48,7 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
     const browserSession = sameOriginBrowser && cookie.length === browserExpected.length && timingSafeEqual(cookie, browserExpected);
 
     if (!(request.headers.authorization !== undefined ? bearer : browserSession)) {
-      return json(response, 401, { error: 'Eve Lens authentication required' });
+      return json(response, 401, { error: 'Lens authentication required' });
     }
     next();
   });

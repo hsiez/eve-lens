@@ -15,10 +15,10 @@ const confirm = github.steps.find(step => step.name === 'Confirm approved npm ve
 function fixture(t, version) {
   const cwd = mkdtempSync(join(tmpdir(), 'lens-release-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  const filename = 'eve-lens-' + version + '.tgz';
+  const filename = 'h5-lens-' + version + '.tgz';
   const integrity = 'sha512-' + createHash('sha512').update('tested').digest('base64');
   writeFileSync(join(cwd, filename), 'tested');
-  writeFileSync(join(cwd, 'pack.json'), JSON.stringify([{ id: 'eve-lens@' + version, filename, integrity }]));
+  writeFileSync(join(cwd, 'pack.json'), JSON.stringify([{ id: 'h5-lens@' + version, filename, integrity }]));
   const run = (script, registry) => execFileSync('bash', ['-eo', 'pipefail', '-c', `
     npm() {
       case "$1" in
@@ -49,7 +49,7 @@ test('staging cannot publish a GitHub release or directly approve npm content', 
 test('first stable staging accepts the npm placeholder and rejects regressions and changed bytes', t => {
   const { run, archive } = fixture(t, '0.2.0');
   for (const latest of ['0.0.0-stage', '0.1.0']) {
-    assert.equal(run(stage, latest).trim(), 'stage publish ./eve-lens-0.2.0.tgz --access public --tag latest --ignore-scripts');
+    assert.equal(run(stage, latest).trim(), 'stage publish ./h5-lens-0.2.0.tgz --access public --tag latest --ignore-scripts');
   }
   for (const latest of ['0.10.0', '0.0.0-other', null]) assert.throws(() => run(stage, latest));
   writeFileSync(archive, 'changed');
@@ -57,7 +57,7 @@ test('first stable staging accepts the npm placeholder and rejects regressions a
 });
 
 test('beta staging uses next and GitHub finalization requires the approved version, channel and bytes', t => {
-  const version = '0.2.0-beta.6';
+  const version = '0.2.0-beta.7';
   const { run, integrity } = fixture(t, version);
   assert.match(run(stage, null), /--tag next /);
   const approved = { version, dist: { integrity }, 'dist-tags': { next: version } };

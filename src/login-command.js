@@ -43,10 +43,10 @@ export async function loginCommand(adapter, provider, output, { offer = false } 
     throw new Error('Choose a provider with ' + invocation + ' login. Supported names: ' + LOGIN_CONNECTION_COMMAND_HINT);
   }
   if (!output.interactive || !process.stdin.isTTY) {
-    throw new Error('Run ' + invocation + ' login in an interactive terminal. Enter keys only in Eve’s masked prompt.');
+    throw new Error('Run ' + invocation + ' login in an interactive terminal. Enter keys only in eve’s masked prompt.');
   }
   const agents = adapter.traceSources();
-  if (!agents.length && !offer) throw new Error('No agents in workspace. Set --project to an Eve application.');
+  if (!agents.length && !offer) throw new Error('No agents in workspace. Set --project to an eve application.');
   const { loadDevelopmentEnvironmentFiles } = await internal('cli/dev/environment.js');
   await loadDevelopmentEnvironmentFiles(environmentRoot);
   const candidates = [];
@@ -58,7 +58,7 @@ export async function loginCommand(adapter, provider, output, { offer = false } 
   const { runModelLogin } = await internal('setup/flows/model-login.js');
   const { WizardCancelledError } = await internal('setup/step.js');
   const prompter = createPrompter();
-  output.section('Eve setup');
+  output.section('eve setup');
   try {
     const agent = candidates.length === 1 ? candidates[0] : adapter.selectAgent(await prompter.select({
       message: 'Choose an agent',
@@ -78,11 +78,11 @@ export async function loginCommand(adapter, provider, output, { offer = false } 
     if (!(error instanceof WizardCancelledError)) throw error;
     return;
   } finally {
-    if (offer) output.section('eve-lens');
+    if (offer) output.section('Lens');
   }
   if (!offer) {
-    output.section('eve-lens');
-    output.action(projectCommand(invocation, adapter.project), 'Start or restart eve-lens');
+    output.section('Lens');
+    output.action(projectCommand(invocation, adapter.project), 'Start or restart Lens');
   }
 }
 

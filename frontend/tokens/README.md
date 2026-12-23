@@ -84,7 +84,7 @@ Steps 1–3 are subtle component backgrounds; 4–5 are decorative borders. Step
 
 `options.color.gray-alpha.1` through `.10` correspond to the existing opaque neutral steps. Use opaque neutral for ordinary text, icons, fills, dividers and borders. Use gray-alpha only when the background should show through, such as shadows or overlays. Components still consume a purpose-specific decision rather than a palette option. Do not replace opaque decisions globally.
 
-The [OKLCH skill](https://github.com/jakubkrehel/oklch-skill) informs zero-chroma representation, alpha slash syntax, gamut checks and composited contrast review. Eve Lens keeps its existing ten role-based steps and independently authored light/dark neutrals. This adds translucency without redistributing the accepted palette.
+The [OKLCH skill](https://github.com/jakubkrehel/oklch-skill) informs zero-chroma representation, alpha slash syntax, gamut checks and composited contrast review. Lens keeps its existing ten role-based steps and independently authored light/dark neutrals. This adds translucency without redistributing the accepted palette.
 
 Light ink is `oklch(0 0 0)`; dark ink is `oklch(1 0 0)`. For each step and gamut, convert the neutral target and `background.1` canvas into encoded sRGB, then solve source-over: `alpha = (target - canvas) / (ink - canvas)`. Alpha is rounded to six decimals. Do not interpolate OKLCH lightness to solve alpha: CSS compositing is a separate operation from choosing a perceptually uniform color space.
 

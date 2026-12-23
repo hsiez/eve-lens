@@ -103,8 +103,8 @@ export function ConnectedApp({
   }, [client, attempt, initialize]);
   if (error)
     return (
-      <main className="eve-lens-connection" aria-label="Eve Lens workspace">
-        <h1>Eve Lens</h1>
+      <main className="eve-lens-connection" aria-label="Lens workspace">
+        <h1>Lens</h1>
         <Notice
           variant="blocked"
           urgent
@@ -121,11 +121,11 @@ export function ConnectedApp({
   if (inventory && !inventory.agents.length)
     return (
       <main className="eve-lens-empty-workspace">
-        <h1>Eve Lens</h1>
+        <h1>Lens</h1>
         <TraceEmptyState
           action={
             <a href={agentSetupUrl} target="_blank" rel="noopener noreferrer">
-              Eve setup guide <span aria-hidden="true">↗</span>
+              eve setup guide <span aria-hidden="true">↗</span>
             </a>
           }
         >

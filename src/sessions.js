@@ -26,7 +26,7 @@ export function createSessions(adapter, { eveHeaders, runtimeFactory = startRunt
         throw error;
       });
     }
-    if (!entry.runtime.alive) throw new Error('Eve connection has stopped. Restart Eve Lens to execute again.');
+    if (!entry.runtime.alive) throw new Error('Eve connection has stopped. Restart Lens to execute again.');
     return { client: await entry.promise, agent };
   }
   async function agentInfo(agentId) {
@@ -35,7 +35,7 @@ export function createSessions(adapter, { eveHeaders, runtimeFactory = startRunt
   }
   function get(id) {
     const entry = sessions.get(id);
-    if (!entry) throw Object.assign(new Error('Session not found in this Eve Lens launch.'), { status: 404 });
+    if (!entry) throw Object.assign(new Error('Session not found in this Lens launch.'), { status: 404 });
     return entry.session;
   }
   return {
@@ -94,7 +94,7 @@ export function createSessions(adapter, { eveHeaders, runtimeFactory = startRunt
       )))) throw Object.assign(new Error('Unsupported Eve playground route.'), { status: 404 });
       if (!creating) {
         const entry = sessions.get(decodeURIComponent(match[1]));
-        if (!entry || entry.agentId !== agent.id) throw Object.assign(new Error('Session not found in this Eve Lens launch.'), { status: 404 });
+        if (!entry || entry.agentId !== agent.id) throw Object.assign(new Error('Session not found in this Lens launch.'), { status: 404 });
       }
       const { client } = await connection(agent.id);
       const response = await client.fetch(path, options);

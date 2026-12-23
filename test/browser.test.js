@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { startServer } from '../src/server.js';
 import { get } from 'node:http';
 
-test('simultaneous Eve Lens launches keep separate browser sessions', async (t) => {
+test('simultaneous Lens launches keep separate browser sessions', async (t) => {
   const servers = await Promise.all(
     [0, 1].map(() => startServer({ inventory: async () => ({ agents: [] }) }))
   );
@@ -57,7 +57,7 @@ test('public browser assets share one origin while APIs retain launch authentica
   await mkdir(join(directory, 'assets'));
   await writeFile(
     join(directory, 'index.html'),
-    '<!doctype html><title>Eve Lens</title>'
+    '<!doctype html><title>Lens</title>'
   );
   await writeFile(
     join(directory, 'assets/app.js'),
@@ -79,7 +79,7 @@ test('public browser assets share one origin while APIs retain launch authentica
     null,
     'Public HTML cannot mint a browser credential'
   );
-  assert.ok((await root.text()).includes('<title>Eve Lens</title>'));
+  assert.ok((await root.text()).includes('<title>Lens</title>'));
   assert.ok(!root.headers.get('cache-control').includes('public'));
   assert.ok(
     root.headers

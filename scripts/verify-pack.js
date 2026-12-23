@@ -18,13 +18,13 @@ if (!project) {
     await rm(folder, { recursive: true, force: true });
   }
 } else {
-  const cli = join(launcher, 'node_modules/.bin/eve-lens');
+  const cli = join(launcher, 'node_modules/.bin/h5-lens');
   const snapshot = async () => Promise.all([
     readdir(project), readdir(join(project, 'node_modules')),
     readFile(join(project, 'package.json'), 'utf8'), readFile(join(project, 'package-lock.json'), 'utf8'),
   ]);
   const before = await snapshot();
-  assert.ok(!before[1].includes('eve-lens'));
+  assert.ok(!before[1].includes('h5-lens'));
   const { default: manifest } = await import('../package.json', { with: { type: 'json' } });
   assert.equal(execFileSync(cli, ['--version'], { encoding: 'utf8' }).trim(), manifest.version);
   const child = spawn(cli, ['--project', project, '--no-open'], {

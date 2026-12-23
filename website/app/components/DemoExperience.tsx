@@ -457,7 +457,7 @@ function DemoChat({
         parts: [
           {
             type: "text",
-            text: "This demo uses a canned reply. Connect Eve Lens to your Eve project to chat with your agent and browse its real traces.",
+            text: "This demo uses a canned reply. Connect Lens to your eve project to chat with your agent and browse its real traces.",
           },
         ],
       },
@@ -553,7 +553,7 @@ export function DemoExperience({
         onValueChange={(id: string) => dispatch({ type: "activate", id })}
       >
         <UiWorkbenchTabs.Bar>
-          <UiWorkbenchTabs.List label="Eve Lens demo tabs">
+          <UiWorkbenchTabs.List label="Lens demo tabs">
             {tabs.map((tab: DemoTab) => (
               <UiWorkbenchTabs.Tab
                 key={tab.id}

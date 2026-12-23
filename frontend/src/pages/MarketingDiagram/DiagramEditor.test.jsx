@@ -25,7 +25,7 @@ test("nudging the browser updates its grid coordinates and reset restores them",
   expect(position).toHaveTextContent("Column 6, row 13.5");
 });
 
-test("moving the tiled area carries Eve Lens's components and reroutes the connectors", () => {
+test("moving the tiled area carries Lens's components and reroutes the connectors", () => {
   const placement = moveDiagramPart(defaultPlacement, "eveLensArea", [1, -1]);
   expect(placement).toMatchObject({
     eveLensArea: [4, 5],

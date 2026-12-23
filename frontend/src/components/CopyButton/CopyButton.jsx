@@ -78,6 +78,7 @@ export function CopyButton({
       variant="ghost"
       size="compact"
       {...props}
+      data-copied={confirmed || undefined}
       aria-describedby={
         [props["aria-describedby"], failed && statusId]
           .filter(Boolean)

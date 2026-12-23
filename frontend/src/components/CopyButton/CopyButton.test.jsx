@@ -72,14 +72,17 @@ test("icon-only copy keeps its action name, announces success and exposes a retr
   expect(control.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   await user.click(control);
   expect(write).toHaveBeenCalledWith("original");
+  expect(control).toHaveAttribute("data-copied");
   expect(screen.getByRole("status")).toHaveTextContent("Copied.");
   rerender(<CopyButton iconOnly value="new" label="Copy raw span JSON" />);
+  expect(control).not.toHaveAttribute("data-copied");
   expect(screen.getByRole("status")).toBeEmptyDOMElement();
   write.mockRejectedValueOnce(new Error("denied"));
   await user.click(control);
   expect(screen.getByRole("status")).toHaveTextContent(
     "Copy failed. Try again.",
   );
+  expect(control).not.toHaveAttribute("data-copied");
   expect(control).toBeEnabled();
 });
 

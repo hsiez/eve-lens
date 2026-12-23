@@ -14,7 +14,7 @@ export const supportedEveVersions = Object.freeze(supportedVersions);
 
 export class UnsupportedEveError extends Error {
   constructor(project, version) {
-    super('This version of eve-lens cannot start with Eve ' + version + '.');
+    super('This version of Lens cannot start with eve ' + version + '.');
     this.project = project;
     this.version = version;
   }
@@ -57,7 +57,7 @@ export async function loadEve(projectPath) {
   };
   async function checkPath(path) {
     if (!isWithin(project, path) || !isWithin(project, await realpath(path))) {
-      throw new Error('Eve source access escaped the selected project.');
+      throw new Error('eve source access escaped the selected project.');
     }
   }
   const { findEveProjectContext } = await internal('internal/project-context.js');

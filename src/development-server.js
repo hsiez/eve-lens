@@ -17,6 +17,6 @@ export async function probeServer(internal, record, request = fetch) {
 
 export async function requireServer(internal, record) {
   if (!await probeServer(internal, record)) {
-    throw Object.assign(new Error('Eve server changed or stopped. Restart eve-lens to reconnect.'), { status: 503 });
+    throw Object.assign(new Error('Eve server changed or stopped. Restart Lens to reconnect.'), { status: 503 });
   }
 }

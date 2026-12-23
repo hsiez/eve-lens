@@ -1,10 +1,10 @@
 {
-  "name": "eve-lens",
-  "version": "0.2.0-beta.6",
-  "description": "Local workbench for running Eve agents and inspecting traces",
+  "name": "h5-lens",
+  "version": "0.2.0-beta.7",
+  "description": "Lens, a local workbench for running eve agents and inspecting traces",
   "type": "module",
   "bin": {
-    "eve-lens": "src/cli.js"
+    "h5-lens": "src/cli.js"
   },
   "files": [
     "src",

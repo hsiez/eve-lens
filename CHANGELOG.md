@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-beta.7
+
+- Launch Lens with `npx h5-lens@next` from your eve project. The new package and executable are named `h5-lens`.
+- Use the same package for model login and version recommendations.
+
 ## 0.2.0-beta.6
 
 - Launch the workbench from an Eve project without adding eve-lens to its dependencies. The beta uses `npx eve-lens@next` after npm approval.
