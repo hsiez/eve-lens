@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Eve Lens — a pocket GUI for Eve",
+  title: "Lens — a pocket GUI for eve",
   description:
-    "A local browser companion for Eve. Read conversations, browse traces, and inspect agent runs in a clear interface.",
+    "A local browser companion for eve. Read conversations, browse traces, and inspect agent runs in a clear interface.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

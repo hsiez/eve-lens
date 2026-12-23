@@ -14,7 +14,7 @@ function Theme({ theme, children }) {
 export default {
   globalTypes: {
     theme: {
-      description: "Eve Lens theme (including portalled content)",
+      description: "Lens theme (including portalled content)",
       toolbar: {
         icon: "circlehollow",
         items: [

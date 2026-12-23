@@ -64,7 +64,7 @@ export function WorkbenchFixture() {
         </InspectorPanel>
       }
     >
-      <h1>Eve Lens component workbench</h1>
+      <h1>Lens component workbench</h1>
       <p>Fixture data only. No Eve server or model is contacted.</p>
       <AgentSelector
         agents={agents}

@@ -1,8 +1,8 @@
-# Eve Lens frontend
+# Lens frontend
 
 Base UI-backed controls and React product components for the v1 trace explorer, inspector, and secondary playground. Shared defaults use decision tokens and support light/dark themes. Shared components have no model calls or API integration; the connected page owns API access. Each component has a colocated implementation, Storybook stories, and behavior tests.
 
-The Eve Lens website consumes selected components and the shared stylesheet through the private `eve-lens-ui` package exports. Add an export in `package.json` before importing a component from `website/`. Marketing styles live in the website and use the shared decision tokens.
+The Lens website consumes selected components and the shared stylesheet through the private `eve-lens-ui` package exports. Add an export in `package.json` before importing a component from `website/`. Marketing styles live in the website and use the shared decision tokens.
 
 ## Run
 
@@ -114,7 +114,7 @@ Sent user messages render previews for raster images, the first PDF page, UTF-8 
 
 **Attachments** and **Attachment Rejection** stories use explicit local fixtures. Browser checks exercise selection, removal, file-only sending, rejection, long filenames, both themes and narrow widths. `npm run test:playground` also sends a 128 KiB local file through the real Eve hook/proxy, verifies a 512 KiB file is rejected before reading its bytes by a fixture Eve channel configured for 256 KiB, checks the authored media-type and native message-part limits, and retries after removal. This fixture uses Eve’s native just-bash sandbox; `EVE_LENS_TEST_NODE_MODULES` must point to an Eve installation with its `just-bash` peer installed. No agent provider call is made by the deterministic model.
 
-The proxy streams the request into Eve’s authenticated client fetch with native Node streaming request support. It preserves content type, session ownership checks, cancellation, framing and Eve failure responses. Eve validates malformed JSON and its own protocol fields. Only the Eve Lens-owned JSON endpoints use Eve Lens’s 64 KiB parser; the native bridge does not materialize or reserialize the complete payload.
+The proxy streams the request into Eve’s authenticated client fetch with native Node streaming request support. It preserves content type, session ownership checks, cancellation, framing and Eve failure responses. Eve validates malformed JSON and its own protocol fields. Only the Lens-owned JSON endpoints use Lens’s 64 KiB parser; the native bridge does not materialize or reserialize the complete payload.
 
 Streaming presentation caches follow React’s immutable input contract. Tool rows compare their native fields, Markdown skips unchanged text, and PayloadViewer retains only its current value’s formatted display/copy text. Replacing a value invalidates that local cache; no global payload cache or lifecycle effect is introduced. Collapsed disclosures keep their existing mounted-state contract. Regression tests verify that a new text delta does not serialize unchanged hidden historical output, while real output changes remain visible.
 

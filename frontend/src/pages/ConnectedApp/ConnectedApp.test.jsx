@@ -203,7 +203,7 @@ test("retains a connection error and lets the user retry inventory", async () =>
   await user.click(screen.getByRole("button", { name: "Retry connection" }));
   expect(await screen.findByText("No agents in workspace")).toBeVisible();
   expect(screen.getByText("/projects/example")).toBeVisible();
-  expect(screen.getByRole("link", { name: "Eve setup guide" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "eve setup guide" })).toHaveAttribute(
     "href",
     "https://eve.dev/docs/getting-started#create-a-project",
   );

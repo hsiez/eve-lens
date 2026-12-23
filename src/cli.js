@@ -40,7 +40,7 @@ async function readHeaders(file) {
   const text = await readFile(file, 'utf8').catch(error => {
     throw new Error('Cannot read ' + file + '. Check the --eve-headers path and file permissions.', { cause: error });
   });
-  const eveHeaders = parseJson(text, file, 'load Eve request headers');
+  const eveHeaders = parseJson(text, file, 'load eve request headers');
   if (!eveHeaders || Array.isArray(eveHeaders) || typeof eveHeaders !== 'object' ||
       Object.values(eveHeaders).some(value => typeof value !== 'string')) {
     throw new Error('Use a JSON object with string values in ' + file + ', for example {"Accept":"application/json"}.');
@@ -53,7 +53,7 @@ async function readHeaders(file) {
   }
   const reserved = [...validated.keys()].find(name =>
     ['host', 'origin', 'content-length', 'connection', 'transfer-encoding'].includes(name) || name.startsWith('x-eve-dev-'));
-  if (reserved) throw new Error('Remove ' + reserved + ' from ' + file + '. eve-lens manages this header.');
+  if (reserved) throw new Error('Remove ' + reserved + ' from ' + file + '. Lens manages this header.');
   return Object.fromEntries(validated);
 }
 
@@ -78,10 +78,10 @@ async function main({ login, values, provider }) {
     let adapter;
     try {
       const discover = () => loadEve(values.project);
-      adapter = human ? await status.progress('Checking Eve', discover) : await discover();
+      adapter = human ? await status.progress('Checking eve', discover) : await discover();
     } catch (error) {
       if (error.code === 'ERR_MODULE_NOT_FOUND') {
-        throw new Error('Could not load Eve from ' + values.project + '. Reinstall project dependencies and retry.', { cause: error });
+        throw new Error('Could not load eve from ' + values.project + '. Reinstall project dependencies and retry.', { cause: error });
       }
       if (!(error instanceof UnsupportedEveError)) throw error;
       const { suggestCompatibleLaunch } = await import('./launch-compatibility.js');
@@ -93,7 +93,7 @@ async function main({ login, values, provider }) {
     }
     const { startServer } = await import('./server.js');
     const start = () => startServer(adapter, { port, eveHeaders });
-    const server = human ? await status.progress('Starting eve-lens', start) : await start();
+    const server = human ? await status.progress('Starting Lens', start) : await start();
     if (human) {
       output.running(adapter.project, server.browserUrl);
     } else console.log(JSON.stringify({ url: server.url, browserUrl: server.browserUrl, token: server.token, project: adapter.project, eveVersion: adapter.version }));
@@ -135,7 +135,7 @@ try {
     status.error(message, error.heading);
     if (error.code === 'EVE_MISSING') {
       status.fields([['Project', error.project]], 5);
-      status.line('\n  Set up Eve');
+      status.line('\n  Set up eve');
     }
     if (error.link) status.link(error.link);
     else if (error.command) status.action(error.command);

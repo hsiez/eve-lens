@@ -743,10 +743,10 @@ export const MachineDiagramSvg = memo(function MachineDiagramSvg({
       {...pointerEvents}
     >
       <desc id={descriptionId}>
-        The tiled area groups Eve Lens’s browser client, Polka server, and
+        The tiled area groups Lens’s browser client, Polka server, and
         SQLite index. The animation follows a chat request from the browser
-        through Polka to the Eve runtime, then shows how Eve Lens searches
-        for the trace Eve saved to disk.
+        through Polka to the eve runtime, then shows how Lens searches
+        for the trace eve saved to disk.
       </desc>
       <Cuboid box={platform} base>
         <path

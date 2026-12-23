@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Eve Lens local backend
+  title: Lens local backend
   version: 0.1.0
   description: Project-scoped API using installed Eve 1.21.0 or 1.25.0. Bind to
     127.0.0.1 only. API requests require a launch bearer token or the automatically established browser session. Only the exact bound
@@ -30,7 +30,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Agents"
         "401": &a2
-          description: Missing or incorrect Eve Lens authentication.
+          description: Missing or incorrect Lens authentication.
           content:
             application/json:
               schema:
@@ -51,7 +51,7 @@ paths:
   /browser-session:
     post:
       operationId: connectBrowser
-      description: Exchange the CLI launch credential for an HttpOnly SameSite=Strict browser-session cookie. The CLI opens this flow automatically; public HTML never issues credentials. Cookie names include the bound port and values rotate on every Eve Lens launch.
+      description: Exchange the CLI launch credential for an HttpOnly SameSite=Strict browser-session cookie. The CLI opens this flow automatically; public HTML never issues credentials. Cookie names include the bound port and values rotate on every Lens launch.
       security:
         - launchToken: []
       responses:
@@ -240,7 +240,7 @@ paths:
       description:
         Starts passive observation of the selected application's existing
         local Eve development server, then samples it about once per second during
-        this Eve Lens launch. Returns observed reload occurrences, oldest first. The
+        this Lens launch. Returns observed reload occurrences, oldest first. The
         first available sample establishes a baseline. No host is started and no
         authored code is imported or compiled. Missed/intermediate reloads cannot
         be reconstructed; observedAt is observation time, not file-save time.
@@ -271,7 +271,7 @@ paths:
   /sessions:
     get:
       operationId: listSessions
-      description: Only sessions created in this Eve Lens launch.
+      description: Only sessions created in this Lens launch.
       parameters:
         - name: agentId
           in: query
@@ -350,7 +350,7 @@ paths:
           name: sessionId
           in: path
           required: true
-          description: Session created during this Eve Lens launch.
+          description: Session created during this Lens launch.
           schema: *a1
       responses:
         "202":
@@ -620,14 +620,14 @@ paths:
         "401": *a2
         "403": *a3
         default:
-          description: Eve Lens validation or unchanged Eve failure; redirects are rejected.
+          description: Lens validation or unchanged Eve failure; redirects are rejected.
           content:
             application/json:
               schema: {type: object, additionalProperties: true}
   /agents/{agentId}/eve/v1/session/{sessionId}:
     post:
       operationId: sendPlaygroundInput
-      description: Forwards the Eve-native JSON command for a session created by this Eve Lens launch on this agent. Eve owns validation and lifecycle semantics.
+      description: Forwards the Eve-native JSON command for a session created by this Lens launch on this agent. Eve owns validation and lifecycle semantics.
       parameters:
         - name: agentId
           in: path
@@ -651,14 +651,14 @@ paths:
         "401": *a2
         "403": *a3
         default:
-          description: Eve Lens validation or unchanged Eve failure; redirects are rejected.
+          description: Lens validation or unchanged Eve failure; redirects are rejected.
           content:
             application/json:
               schema: {type: object, additionalProperties: true}
   /agents/{agentId}/eve/v1/session/{sessionId}/cancel:
     post:
       operationId: cancelPlaygroundSession
-      description: Forwards the Eve-native JSON command for a session created by this Eve Lens launch on this agent. Eve owns validation and lifecycle semantics.
+      description: Forwards the Eve-native JSON command for a session created by this Lens launch on this agent. Eve owns validation and lifecycle semantics.
       parameters:
         - name: agentId
           in: path
@@ -682,14 +682,14 @@ paths:
         "401": *a2
         "403": *a3
         default:
-          description: Eve Lens validation or unchanged Eve failure; redirects are rejected.
+          description: Lens validation or unchanged Eve failure; redirects are rejected.
           content:
             application/json:
               schema: {type: object, additionalProperties: true}
   /agents/{agentId}/eve/v1/session/{sessionId}/clear:
     post:
       operationId: clearPlaygroundSession
-      description: Forwards the Eve-native JSON command for a session created by this Eve Lens launch on this agent. Eve owns validation and lifecycle semantics.
+      description: Forwards the Eve-native JSON command for a session created by this Lens launch on this agent. Eve owns validation and lifecycle semantics.
       parameters:
         - name: agentId
           in: path
@@ -713,14 +713,14 @@ paths:
         "401": *a2
         "403": *a3
         default:
-          description: Eve Lens validation or unchanged Eve failure; redirects are rejected.
+          description: Lens validation or unchanged Eve failure; redirects are rejected.
           content:
             application/json:
               schema: {type: object, additionalProperties: true}
   /agents/{agentId}/eve/v1/session/{sessionId}/compact:
     post:
       operationId: compactPlaygroundSession
-      description: Forwards the Eve-native JSON command for a session created by this Eve Lens launch on this agent. Eve owns validation and lifecycle semantics.
+      description: Forwards the Eve-native JSON command for a session created by this Lens launch on this agent. Eve owns validation and lifecycle semantics.
       parameters:
         - name: agentId
           in: path
@@ -744,14 +744,14 @@ paths:
         "401": *a2
         "403": *a3
         default:
-          description: Eve Lens validation or unchanged Eve failure; redirects are rejected.
+          description: Lens validation or unchanged Eve failure; redirects are rejected.
           content:
             application/json:
               schema: {type: object, additionalProperties: true}
   /agents/{agentId}/eve/v1/session/{sessionId}/end:
     post:
       operationId: endPlaygroundSession
-      description: Forwards the Eve-native JSON command for a session created by this Eve Lens launch on this agent. Eve owns validation and lifecycle semantics.
+      description: Forwards the Eve-native JSON command for a session created by this Lens launch on this agent. Eve owns validation and lifecycle semantics.
       parameters:
         - name: agentId
           in: path
@@ -775,14 +775,14 @@ paths:
         "401": *a2
         "403": *a3
         default:
-          description: Eve Lens validation or unchanged Eve failure; redirects are rejected.
+          description: Lens validation or unchanged Eve failure; redirects are rejected.
           content:
             application/json:
               schema: {type: object, additionalProperties: true}
   /agents/{agentId}/eve/v1/session/{sessionId}/stream:
     get:
       operationId: streamPlaygroundSession
-      description: Streams unchanged Eve v27 NDJSON with cursor, tail-index and descendant-provenance headers. Query parameters retain their Eve meaning. Only a root session created in this Eve Lens launch for this agent is accepted; Eve verifies descendant relationships. Disconnecting stops observation, not execution.
+      description: Streams unchanged Eve v27 NDJSON with cursor, tail-index and descendant-provenance headers. Query parameters retain their Eve meaning. Only a root session created in this Lens launch for this agent is accepted; Eve verifies descendant relationships. Disconnecting stops observation, not execution.
       parameters:
         - name: agentId
           in: path
@@ -801,14 +801,14 @@ paths:
         "401": *a2
         "403": *a3
         default:
-          description: Eve Lens validation or unchanged Eve failure; redirects are rejected.
+          description: Lens validation or unchanged Eve failure; redirects are rejected.
           content:
             application/json:
               schema: {type: object, additionalProperties: true}
   /agents/{agentId}/eve/v1/session/{sessionId}/descendants/stream:
     get:
       operationId: streamPlaygroundDescendants
-      description: Streams unchanged Eve v27 NDJSON with cursor, tail-index and descendant-provenance headers. Query parameters retain their Eve meaning. Only a root session created in this Eve Lens launch for this agent is accepted; Eve verifies descendant relationships. Disconnecting stops observation, not execution.
+      description: Streams unchanged Eve v27 NDJSON with cursor, tail-index and descendant-provenance headers. Query parameters retain their Eve meaning. Only a root session created in this Lens launch for this agent is accepted; Eve verifies descendant relationships. Disconnecting stops observation, not execution.
       parameters:
         - name: agentId
           in: path
@@ -827,7 +827,7 @@ paths:
         "401": *a2
         "403": *a3
         default:
-          description: Eve Lens validation or unchanged Eve failure; redirects are rejected.
+          description: Lens validation or unchanged Eve failure; redirects are rejected.
           content:
             application/json:
               schema: {type: object, additionalProperties: true}
@@ -842,7 +842,7 @@ components:
       type: http
       scheme: bearer
       description:
-        Eve Lens per-launch token printed by the CLI. Distinct from Eve channel
+        Lens per-launch token printed by the CLI. Distinct from Eve channel
         credentials.
   schemas:
     Error:

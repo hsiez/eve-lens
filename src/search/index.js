@@ -144,7 +144,7 @@ export class TraceSearchIndex {
       const version = this.db.prepare('PRAGMA user_version').get().user_version;
       if (version !== 0 && version !== 1)
         throw new Error(
-          'Search index version is incompatible. Restart eve-lens to rebuild it.'
+          'Search index version is incompatible. Restart Lens to rebuild it.'
         );
       this.db.exec(`BEGIN IMMEDIATE;
         CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY CHECK(id=1), epoch TEXT NOT NULL, revision INTEGER NOT NULL);

@@ -327,7 +327,7 @@ test("a disconnected model keeps the draft local until Eve reports a connection"
   await user.click(input);
   await user.keyboard("Hello{Enter}");
   expect(
-    await screen.findByText(/^npx eve-lens(@[0-9.]+-[\w.-]+)? login$/),
+    await screen.findByText(/^npx h5-lens(@[0-9.]+-[\w.-]+)? login$/),
   ).toBeVisible();
   expect(input).toHaveTextContent("Hello");
   expect(check).toHaveBeenCalledWith(

@@ -73,7 +73,7 @@ test(
       });
     const failed = await search();
     assert.equal(failed.status, 503);
-    assert.match((await failed.json()).error, /Eve is not installed/);
+    assert.match((await failed.json()).error, /eve is not installed/);
     await symlink(
       resolve(process.env.EVE_LENS_TEST_NODE_MODULES),
       join(project, 'node_modules')

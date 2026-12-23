@@ -9,15 +9,15 @@ export function WorkbenchArchitecture() {
         aria-labelledby="eve-lens-architecture-heading"
       >
         <div>
-          <h2 id="eve-lens-architecture-heading">Inside Eve Lens</h2>
+          <h2 id="eve-lens-architecture-heading">Inside Lens</h2>
           <p>
-            Eve Lens runs locally with a small Polka server, a SQLite search
+            Lens runs locally with a small Polka server, a SQLite search
             index, and a browser client for chatting with agents and exploring
             traces.
           </p>
           <p>
-            The server uses your project’s Eve library to talk to the agent
-            runtime and read the OpenTelemetry traces Eve already saves to disk.
+            The server uses your project’s eve library to talk to the agent
+            runtime and read the OpenTelemetry traces eve already saves to disk.
           </p>
         </div>
         <LocalMachineDiagram />

@@ -1,7 +1,7 @@
-# Eve Lens website
+# Lens website
 
-Next.js marketing site and interactive UI preview for Eve Lens. The preview
-uses synthetic data and a canned chat response; it does not call an LLM or Eve.
+Next.js marketing site and interactive UI preview for Lens. The preview
+uses synthetic data and a canned chat response; it does not call an LLM or eve.
 
 Follow the [shared tooltip guidelines](../frontend/README.md#when-to-use-tooltips) for marketing controls and the interactive preview. Use `eve-lens-ui` controls for icon-only actions and hints that reveal additional detail.
 

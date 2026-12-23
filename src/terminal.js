@@ -46,9 +46,9 @@ export function terminal(stream, env = process.env, options = {}) {
   const rail = interactive ? muted('│') : '';
   function section(name) {
     if (!interactive) return;
-    if (name === 'eve-lens') line(rail);
+    if (name === 'Lens') line(rail);
     line(rail + '  ' + muted(name));
-    if (name === 'eve-lens') line(rail);
+    if (name === 'Lens') line(rail);
   }
 
   function fields(rows, inset = 2, prefix = '') {

@@ -13,11 +13,11 @@ export function newerThan(left, right) {
 export function readRecommendations(index) {
   const recommended = index?.recommended;
   if (index?.schemaVersion !== 1 || !recommended || typeof recommended !== 'object' || Array.isArray(recommended)) {
-    throw Object.assign(new Error('The eve-lens compatibility index has an invalid schema.'), { code: 'INVALID_SCHEMA' });
+    throw Object.assign(new Error('The Lens compatibility index has an invalid schema.'), { code: 'INVALID_SCHEMA' });
   }
   for (const [eve, workbench] of Object.entries(recommended)) {
     if (!exactVersion.test(eve) || typeof workbench !== 'string' || !stableVersion.test(workbench)) {
-      throw new Error('The eve-lens compatibility index contains an invalid version.');
+      throw new Error('The Lens compatibility index contains an invalid version.');
     }
   }
   return recommended;

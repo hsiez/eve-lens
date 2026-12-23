@@ -102,15 +102,15 @@ function ReuseDiagram() {
       <div
         className="architecture-details-library-overlap eve-lens-diagram-box eve-lens-diagram-workbench-box"
         role="group"
-        aria-label="Eve and Eve Lens overlap"
+        aria-label="eve and Lens overlap"
       >
         <LibraryBoxDepth library="eve" />
         <LibraryBoxDepth library="eve-lens" />
         <span className="architecture-details-library-face" data-library="eve">
-          Eve
+          eve
         </span>
         <span className="architecture-details-library-face" data-library="eve-lens">
-          Eve Lens
+          Lens
         </span>
         <span
           className="architecture-details-library-cutout"
@@ -197,28 +197,28 @@ function IndexDiagram() {
 
 export const architectureDetails: readonly ArchitectureDetail[] = [
   {
-    title: "Built on EVE",
+    title: "Shared libraries",
     description:
-      "Eve Lens leverages Eve’s libraries, such as the trace reader and agent client.",
+      "Lens uses the trace reader and agent client from eve.",
     Diagram: ReuseDiagram,
   },
   {
     title: "Agent discovery",
     description:
-      "Eve Lens finds agents in your Eve project and makes them accessible through the UI.",
+      "Lens finds agents in your eve project and makes them accessible through the UI.",
     Diagram: DiscoveryDiagram,
   },
   {
-    title: "Investigate thru traces",
+    title: "Trace search",
     description:
-      "Eve Lens indexes local trace files in SQLite, making them searchable and organized.",
+      "Lens indexes local trace files in SQLite, making them searchable and organized.",
     Diagram: IndexDiagram,
   },
 ];
 
 export function ArchitectureDetails({
   entries = architectureDetails,
-  heading = "Built on Eve",
+  heading = "Built on eve",
   hideHeading = false,
 }: {
   entries?: readonly ArchitectureDetail[];

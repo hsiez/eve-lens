@@ -43,13 +43,13 @@ test('plain presentation preserves meaning and narrow output keeps values intact
   ui.fields([['Project', project]]);
   await ui.progress('Checking releases', async () => {});
   ui.warning('Model setup unavailable.');
-  ui.action('npx eve-lens@0.1.0');
+  ui.action('npx h5-lens@0.1.0');
   const output = writes.join('');
   assert.equal(stripVTControlCharacters(output), output);
   assert.ok(output.includes('Checking releases…'));
   assert.ok(output.includes('Project\n    ' + project));
   assert.ok(output.includes('  !  Model setup unavailable.'));
-  assert.ok(output.includes('↳  npx eve-lens@0.1.0'));
+  assert.ok(output.includes('↳  npx h5-lens@0.1.0'));
 });
 
 test('field keys are dimmed without affecting values or alignment', () => {
@@ -64,12 +64,12 @@ test('long installs keep progress on one line and clear it on success at any ter
   for (const [columns, rows] of [[67, 30], [80, 11], [120, 40]]) {
     const writes = [];
     const ui = terminal({ isTTY: true, columns, rows, write: text => writes.push(text) }, {});
-    await ui.progress('Checking Eve', async () => t.mock.timers.tick(1100));
+    await ui.progress('Checking eve', async () => t.mock.timers.tick(1100));
     assert.equal(writes.at(-1), '\r\x1b[2K');
     assert.equal(writes.length, 13);
     assert.equal(writes[0], writes[10]);
     for (const frame of writes.slice(0, -1)) {
-      assert.match(stripVTControlCharacters(frame), /^\r[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] {2}Checking Eve$/);
+      assert.match(stripVTControlCharacters(frame), /^\r[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] {2}Checking eve$/);
     }
   }
 });
@@ -112,7 +112,7 @@ test('finished work clears the timer and a message breaks the transition chain',
 });
 
 test('wrapped notices align continuation lines with the message after the status marker', () => {
-  const message = 'Update declined. eve-lens cannot start with Eve 1.0.0-rc.18 until you update the package.';
+  const message = 'Update declined. Lens cannot start with eve 1.0.0-rc.18 until you update the package.';
   for (const columns of [40, 80]) {
     const { ui, writes } = capture(true, columns);
     ui.warning(message);
@@ -135,10 +135,10 @@ test('wrapped notices align continuation lines with the message after the status
 test('terminal emphasis stops before explanations, versions and recovery commands', () => {
   for (const columns of [40, 80]) {
     const { ui, writes } = capture(true, columns);
-    ui.warning('Update required', 'eve-lens cannot start with Eve 1.0.0-rc.18.');
+    ui.warning('Update required', 'Lens cannot start with eve 1.0.0-rc.18.');
     ui.error('Check the release list.', 'No compatible release found.');
     ui.error('Unknown failure. Try again.');
-    ui.action('npx eve-lens@0.2.0');
+    ui.action('npx h5-lens@0.2.0');
     const output = writes.join('');
     const headings = output.split('\x1b[1m').slice(1).map(part => part.split('\x1b[22m')[0]);
     assert.deepEqual(headings, ['Update required', 'No compatible release found.']);
@@ -160,11 +160,11 @@ test('suggested commands use purple on 256-color terminals and respect basic and
 
 test('the Lens handoff keeps the rail in column one and ends at a copyable URL', () => {
   const { ui, writes } = capture(true, 40);
-  ui.section('Eve setup');
-  ui.section('eve-lens');
+  ui.section('eve setup');
+  ui.section('Lens');
   ui.running('/my-agent', 'http://127.0.0.1:4567/');
   assert.deepEqual(stripVTControlCharacters(writes.join('')).trimEnd().split('\n'), [
-    '│  Eve setup', '│', '│  eve-lens', '│', '◼  Workbench ready', '│',
+    '│  eve setup', '│', '│  Lens', '│', '◼  Workbench ready', '│',
     '│  Project   /my-agent', '│  Stop      Ctrl+C', '│', '└  http://127.0.0.1:4567/',
   ]);
 });
