@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef } from "react";
+import { draftHighlights, codeRanges } from "./draftMarkdown";
 import { Entity, entityIcons, splitEntities } from "./entities";
 
 function nodeText(node) {
@@ -65,6 +66,7 @@ function select(root, { start, end }, length) {
 }
 
 function createEditor(root, templates, onChange) {
+  const highlights = draftHighlights(root);
   let text = "";
   let caret = { start: 0, end: 0 };
   let previousType;
@@ -79,7 +81,8 @@ function createEditor(root, templates, onChange) {
     text = state.text;
     caret = { start: state.start, end: state.end };
     previousType = undefined;
-    const nodes = splitEntities(text).map((part) => {
+    const code = text.includes("[[") ? codeRanges(text) : [];
+    const nodes = splitEntities(text, code).map((part) => {
       if (typeof part === "string") return part;
       const node = templates
         .querySelector('[data-kind="' + part.kind + '"]')
@@ -91,6 +94,7 @@ function createEditor(root, templates, onChange) {
     });
     if (text.endsWith("\n")) nodes.push(document.createElement("br"));
     root.replaceChildren(...nodes);
+    highlights?.update(text);
     if (focus) {
       root.focus();
       select(root, caret, text.length);
@@ -150,6 +154,7 @@ function createEditor(root, templates, onChange) {
   root.addEventListener("beforeinput", beforeInput);
   return {
     destroy() {
+      highlights?.clear();
       root.removeEventListener("beforeinput", beforeInput);
     },
     sync(value) {
@@ -162,21 +167,28 @@ function createEditor(root, templates, onChange) {
     },
     input() {
       text = serialize(root);
+      if (!composing) highlights?.update(text);
       caret = offsets(root, caret);
       onChange(text);
     },
     composition(active) {
       if (active && !composing) remember();
       composing = active;
+      if (active) highlights?.clear();
+      else highlights?.update(text);
     },
     blur() {
       caret = offsets(root, caret);
     },
     shortcut(key) {
       const { start, end } = snapshot();
-      return (
-        start === end &&
-        (key === "/" ? !text : !start || /\s/.test(text[start - 1]))
+      if (start !== end) return false;
+      if (key === "/") return !text;
+      if (!start) return true;
+      if (!/\s/.test(text[start - 1])) return false;
+      const next = text.slice(0, start) + key + text.slice(start);
+      return !codeRanges(next).some(
+        (range) => range.start.offset <= start && start < range.end.offset,
       );
     },
     literal(value, focus) {

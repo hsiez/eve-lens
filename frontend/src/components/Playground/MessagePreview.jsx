@@ -5,7 +5,9 @@ import {
   previewExcerpt,
 } from "./attachmentData";
 
-import { EntityText } from "../MessageComposer/entities";
+import { visit } from "unist-util-visit";
+import { Markdown } from "../Markdown/Markdown";
+import { Entity, splitEntities } from "../MessageComposer/entities";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
 import { InspectorPanel } from "../InspectorPanel/InspectorPanel";
@@ -31,19 +33,36 @@ const attachmentPresentation = new Map([
   ["archive", [AttachmentIcon, "ZIP archive", "archive"]],
 ]);
 
+function remarkReferences() {
+  return (tree) => {
+    visit(tree, "text", (node, index, parent) => {
+      if (!node.value.includes("[[") || parent.type === "link") return;
+      const parts = splitEntities(node.value).map((part) =>
+        typeof part === "string"
+          ? { type: "text", value: part }
+          : {
+              type: "referenceChip",
+              data: { hName: "chat-reference", hProperties: part },
+            },
+      );
+      parent.children.splice(index, 1, ...parts);
+      return index + parts.length;
+    });
+  };
+}
+const userPlugins = [remarkReferences];
+const userComponents = { "chat-reference": Entity };
+
 export function UserText({ text }) {
-  const blocks = text.split(
-    /^\x60{3}[\w.+#-]*[ \t]*\r?\n([\s\S]*?)^\x60{3}[ \t]*(?=\r?$)/gm,
-  );
-  if (blocks.length === 1) return <EntityText text={text} />;
-  return blocks.map((block, index) =>
-    index % 2 ? (
-      <pre className="eve-lens-message-preview-excerpt" key={index}>
-        <code>{previewExcerpt(block.trimEnd())}</code>
-      </pre>
-    ) : (
-      block.trim() && <EntityText key={index} text={block} />
-    ),
+  return (
+    <Markdown
+      className="eve-lens-user-markdown"
+      remarkPlugins={userPlugins}
+      components={userComponents}
+      showHtmlSource
+    >
+      {text}
+    </Markdown>
   );
 }
 

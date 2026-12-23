@@ -887,3 +887,19 @@ test("failed deliveries restore inline references in place", () => {
     "Check connection Linear with skill review.",
   );
 });
+
+test("pasted Markdown stays unchanged in delivery and references in code stay literal", async () => {
+  const user = userEvent.setup();
+  const send = vi.fn();
+  const source =
+    "Check **[[tool:read_file]]** and `[[skill:plain]]` at https://example.org.\n\n```txt\n[[connection:example]]\n```";
+  render(<MessageComposer commands={{ load: async () => [] }} onSend={send} />);
+  const input = screen.getByRole("textbox", { name: "Message" });
+  input.focus();
+  await user.paste(source);
+  expect(input.querySelectorAll(".eve-lens-entity")).toHaveLength(1);
+  expect(input).toHaveTextContent("[[skill:plain]]");
+  expect(input).toHaveTextContent("[[connection:example]]");
+  await user.keyboard("{Enter}");
+  expect(send).toHaveBeenCalledWith(source);
+});

@@ -113,4 +113,27 @@ export async function checkInlineEditor(page) {
   await check("");
   await undo();
   await check("");
+  await type("```sh");
+  await press("Shift+Enter");
+  await type("$HOME");
+  await check("```sh\n$HOME");
+  await press("ControlOrMeta+a");
+  const source = "Use **care** at https://example.org/guide. Run `npm test`.";
+  await type(source);
+  await check(source);
+  await page.waitForFunction(() =>
+    ["link", "code", "emphasis"].every(
+      (style) => CSS.highlights.get("eve-lens-draft-" + style)?.size,
+    ),
+  );
+  assert.equal(await field.locator("a,strong,code").count(), 0);
+  await press("Enter");
+  const sent = page.locator(".eve-lens-user-markdown").last();
+  await sent.getByRole("link", { name: "https://example.org/guide" }).waitFor();
+  assert.equal(await sent.locator("strong").textContent(), "care");
+  assert.equal(await sent.locator("code").textContent(), "npm test");
+  assert.equal(
+    await page.evaluate(() => CSS.highlights.has("eve-lens-draft-link")),
+    false,
+  );
 }

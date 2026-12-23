@@ -6,8 +6,8 @@
   },
   "frontend/src/components/MessageComposer/EntityEditor.jsx#EntityEditor.useLayoutEffect": {
     "count": 2,
-    "system": "The browser owns the editable DOM and selection. Register native beforeinput handling and reconcile externally replaced drafts.",
-    "cleanup": "Unsubscribe from beforeinput and clear the editor handle on unmount. Document replacement retains no resources."
+    "system": "The browser owns the editable DOM and selection. Register native beforeinput handling, paint draft syntax with document highlights and reconcile externally replaced drafts.",
+    "cleanup": "Unsubscribe from beforeinput, cancel queued paint, remove only this editor’s highlight ranges and clear the handle on unmount. Document replacement retains no resources."
   },
   "frontend/src/components/Conversation/Conversation.jsx#Conversation.useLayoutEffect": {
     "count": 1,

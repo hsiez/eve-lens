@@ -592,7 +592,7 @@ export const MarkdownReply = {
         parts: [
           {
             type: "text",
-            text: "What can you do? Keep **this** exactly as I typed it.",
+            text: "What can you do? Show **examples** from https://example.org/docs and include `npm test`.",
           },
         ],
       },
