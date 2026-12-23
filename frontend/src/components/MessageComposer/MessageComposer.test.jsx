@@ -832,6 +832,8 @@ test("shortcuts scope the picker while plus keeps file selection and the draft",
   await user.keyboard("{Escape}");
   input.focus();
   await user.keyboard("$");
+  expect(commands.load).not.toHaveBeenCalled();
+  await user.click(await screen.findByRole("option", { name: "Show skills" }));
   expect(await screen.findByRole("option", { name: "review" })).toBeVisible();
   expect(screen.getAllByRole("option")).toHaveLength(1);
   await user.type(screen.getByRole("combobox"), "clock");
@@ -844,6 +846,18 @@ test("shortcuts scope the picker while plus keeps file selection and the draft",
   await user.click(await screen.findByRole("option", { name: /Files/ }));
   expect(choose).toHaveBeenCalledOnce();
   expect(input).toHaveTextContent("reports/december $20");
+});
+
+test("a price never loads skills, even when the digits are pasted", async () => {
+  const user = userEvent.setup();
+  const load = vi.fn(async () => []);
+  render(<MessageComposer commands={{ load }} onSend={vi.fn()} />);
+  const input = screen.getByRole("textbox", { name: "Message" });
+  input.focus();
+  await user.keyboard("$");
+  await user.paste("20");
+  expect(input).toHaveTextContent("$20");
+  expect(load).not.toHaveBeenCalled();
 });
 
 test("dollar stages a skill request even when a tool has the same name", async () => {

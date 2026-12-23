@@ -411,10 +411,11 @@ export function MessageComposer({
             turnActive={turnActive}
             onCancel={onCancel}
             onRequest={(item) => insertEntity(editor.current, item)}
-            onLiteral={(text) => {
+            onLiteral={(text, focus) => {
               const view = editor.current;
-              view.dispatch(view.state.tr.insertText(text));
-              view.focus();
+              if (!view) return;
+              if (text) view.dispatch(view.state.tr.insertText(text));
+              if (focus) view.focus();
             }}
           >
             {renderField}

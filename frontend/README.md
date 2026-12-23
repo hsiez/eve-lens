@@ -98,7 +98,7 @@ The generic `Conversation` accepts `{id,role,content,executionAction?}` presenta
 
 ## Local attachment contract
 
-With `commands` enabled, use the plus button for files, tools, connections and management. Type `/` in an empty message for management, or type `$` for static skills and `@` for connectors at the start of a word. Escape returns to the draft. Inventory lookup may start Eve without creating a session. Configured connectors may still require sign-in.
+With `commands` enabled, use the plus button for files, tools, connections and management. Type `/` in an empty message for management, or type `$` for static skills and `@` for connectors at the start of a word. Escape preserves typed shortcut text in the draft and dismisses a bare shortcut. On first use, type a skill name or choose Show skills to load the inventory. Typing a price such as `$20` skips lookup. Inventory lookup may start Eve without creating a session. Configured connectors may still require sign-in.
 
 The command-enabled field uses ProseMirror for selection, editing and undo. A reference occupies one position in the draft. Copy, delivery and retry use inline text such as `[[skill:review]]`, `[[tool:read_file]]` and `[[connection:Linear]]`. This syntax is reserved in user prose and renders on replay without fetching the inventory. Eve decides whether to use the requested capability and handles approvals. Files remain separate attachment parts. See **Playground / Inline Entities** for a local example.
 

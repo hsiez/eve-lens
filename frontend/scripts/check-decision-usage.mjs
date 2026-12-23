@@ -65,9 +65,20 @@ export async function checkDecisionUsage(page, base, theme) {
     "baseline",
   );
 
-  await open("workbench-messagecomposer--commands", ".eve-lens-composer");
   await page.getByRole("textbox", { name: "Message", exact: true }).press("/");
   await checkInlineLabel(".eve-lens-command-list [role=option]");
+  await page.getByRole("combobox", { name: "Search commands" }).press("Escape");
+  await page.getByRole("button", { name: "Chat options" }).click();
+  for (const kind of ["tool", "connection"]) {
+    const icon = page
+      .locator(`.eve-lens-command-list [data-kind="${kind}"] svg`)
+      .first();
+    colorMatches(
+      await style(icon, "color"),
+      "text.muted",
+      "Menu icons stay neutral",
+    );
+  }
   await open("primitives-activity--default", ".eve-lens-activity-line");
   await checkInlineLabel(".eve-lens-activity-line");
   await open("trace-viewer-traceobject--tool", ".eve-lens-trace-path-name");

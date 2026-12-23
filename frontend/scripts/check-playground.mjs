@@ -204,6 +204,25 @@ export default defineSandbox(() => environment.open());
       "Menu and composer edges align",
     );
   }
+  await composer.pressSequentially("Budget $20");
+  assert.equal(await composer.textContent(), "Budget $20");
+  assert.equal(
+    requests.filter(({ url }) => url.endsWith("/capabilities")).length,
+    0,
+    "Typing a price must not start Eve",
+  );
+  for (const literal of ["/tmp/logs", "Email @alex", "Set $HOME"]) {
+    await composer.fill("");
+    await composer.pressSequentially(literal);
+    await picker.press("Escape");
+    await page.keyboard.type(" now");
+    assert.equal(
+      await composer.textContent(),
+      literal + " now",
+      "Escape retains literal text and immediately restores typing",
+    );
+  }
+  await composer.fill("");
   await chat.getByRole("button", { name: "Chat options" }).click();
   const chooserOpened = page.waitForEvent("filechooser");
   await page.getByRole("option", { name: /Files/ }).click();
@@ -230,8 +249,6 @@ export default defineSandbox(() => environment.open());
   assert.equal(await composer.textContent(), "Use skill review now");
   await composer.press("ControlOrMeta+a");
   await composer.press("Backspace");
-  await composer.pressSequentially("Budget $20");
-  assert.equal(await composer.textContent(), "Budget $20");
   assert.equal(
     creationRequests().length,
     0,

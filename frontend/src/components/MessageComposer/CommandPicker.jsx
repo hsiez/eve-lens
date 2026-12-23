@@ -50,8 +50,10 @@ export function CommandPicker({
   const [query, setQuery] = useState("");
   const [prefix, setPrefix] = useState(null);
   const open = prefix !== null;
-  const [inventory, setInventory] = useState(null);
+  const [inventory, setInventory] = useState();
   const [detail, setDetail] = useState(null);
+  const browseSkills = prefix === "$" && inventory === undefined;
+  const localOnly = prefix === "/" && detail?.name !== "info";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(null);
@@ -68,7 +70,10 @@ export function CommandPicker({
   const skills = capabilities.filter((item) => item.kind === "skill");
   const connections = capabilities.filter((item) => item.kind === "connection");
   const groups = [
-    { kind: "skill", items: skills },
+    {
+      kind: "skill",
+      items: browseSkills ? [{ kind: "browse", name: "Show skills" }] : skills,
+    },
     {
       kind: "file",
       items: onAttach
@@ -93,18 +98,32 @@ export function CommandPicker({
     if (prefix !== "$") return "No matching commands";
     return skills.length ? "No matching skills" : "No skills available";
   }
+  function closePicker(text = "", focus = true) {
+    pending?.abort();
+    if (inventory === null) setInventory(undefined);
+    if (focus) flushSync(() => setPrefix(null));
+    else setPrefix(null);
+    if (text || focus) onLiteral(text, focus);
+  }
   function changeOpen(next, details, shortcut = "") {
-    if (busy || details?.reason === "item-press") return;
-    setPrefix(next ? shortcut : null);
+    if (
+      busy ||
+      details?.reason === "item-press" ||
+      (next && details?.reason === "input-change")
+    )
+      return;
     if (!next) {
-      pending?.abort();
+      const literal = prefix && !detail && query !== prefix ? query : "";
+      closePicker(literal, details?.reason === "escape-key");
       return;
     }
+    setPrefix(shortcut);
     setQuery(shortcut);
     setDetail(null);
     setError("");
-    if (shortcut === "/") setInventory([]);
-    else loadInventory();
+    if (shortcut === "$") {
+      if (inventory === false) setInventory(undefined);
+    } else if (shortcut !== "/") loadInventory();
   }
   function loadInventory() {
     pending?.abort();
@@ -136,13 +155,14 @@ export function CommandPicker({
   function choose(item) {
     if (!item || busy) return;
     setError("");
+    if (item.kind === "browse") return loadInventory();
     if (item.kind === "command" && ["new", "traces"].includes(item.name))
       return execute(item.name);
     if (item.kind === "file") {
-      changeOpen(false);
+      closePicker("", false);
       onAttach();
     } else if (item.kind !== "command") {
-      flushSync(() => changeOpen(false));
+      flushSync(() => setPrefix(null));
       onRequest(item);
     } else {
       if (item.name === "info" && prefix === "/") loadInventory();
@@ -167,9 +187,14 @@ export function CommandPicker({
       onInputValueChange={(value, details) => {
         if (details.reason === "input-change") {
           if (prefix && value === "") {
-            changeOpen(false);
+            closePicker();
             return;
           }
+          if (prefix === "$" && /^\$\d/.test(value)) {
+            closePicker(value);
+            return;
+          }
+          if (browseSkills && value !== "$") loadInventory();
           setQuery(value);
           setDetail(null);
           setError("");
@@ -197,15 +222,7 @@ export function CommandPicker({
           className="eve-lens-input eve-lens-command-query"
           aria-label="Search commands"
           onKeyDown={(event) => {
-            if (
-              query === "$" &&
-              /^\d$/.test(event.key) &&
-              !event.nativeEvent.isComposing
-            ) {
-              event.preventDefault();
-              flushSync(() => changeOpen(false));
-              onLiteral(query + event.key);
-            }
+            if (event.nativeEvent.isComposing) return;
             if (event.key === "Enter") event.preventDefault();
           }}
         />,
@@ -274,7 +291,7 @@ export function CommandPicker({
               }}
             </Combobox.List>
             <Combobox.Empty className="eve-lens-help">
-              {inventory && emptyMessage()}
+              {(localOnly || inventory) && emptyMessage()}
             </Combobox.Empty>
 
             {detail && (
@@ -313,10 +330,10 @@ export function CommandPicker({
                 )}
               </>
             )}
-            {inventory === null && (
+            {!localOnly && inventory === null && (
               <span role="status">Loading agent capabilities…</span>
             )}
-            {inventory === false && (
+            {!localOnly && inventory === false && (
               <Notice
                 variant="inline"
                 action={<Button onClick={loadInventory}>Retry</Button>}

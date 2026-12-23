@@ -3523,25 +3523,16 @@
   ) {
     line-height: 1.95;
   }
-  :where(
-    .eve-lens-entity,
-    .eve-lens-command-list .eve-lens-menu-item
-  )[data-kind="skill"] {
+  :where(.eve-lens-entity)[data-kind="skill"] {
     --entity-color: var(--eve-lens-entity-skill);
     --entity-end: calc(var(--eve-lens-size-icon-inline) * 1 / 12);
   }
-  :where(
-    .eve-lens-entity,
-    .eve-lens-command-list .eve-lens-menu-item
-  )[data-kind="tool"] {
+  :where(.eve-lens-entity)[data-kind="tool"] {
     --entity-color: var(--eve-lens-entity-tool);
     --entity-start: calc(var(--eve-lens-size-icon-inline) * 1 / 16);
     --entity-end: calc(var(--eve-lens-size-icon-inline) * 7 / 48);
   }
-  :where(
-    .eve-lens-entity,
-    .eve-lens-command-list .eve-lens-menu-item
-  )[data-kind="connection"] {
+  :where(.eve-lens-entity)[data-kind="connection"] {
     --entity-color: var(--eve-lens-entity-connection);
     --entity-start: calc(var(--eve-lens-size-icon-inline) * 1 / 6);
     --entity-end: calc(var(--eve-lens-size-icon-inline) * 1 / 6);
