@@ -31,7 +31,9 @@ const labels = {
 };
 
 function focusSearch(node) {
-  node?.focus();
+  if (!node) return;
+  node.focus();
+  node.setSelectionRange(node.value.length, node.value.length);
 }
 
 export function CommandPicker({

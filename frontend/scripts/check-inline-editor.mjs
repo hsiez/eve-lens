@@ -11,6 +11,21 @@ export async function checkInlineEditor(page) {
     await page.getByRole("option", { name: "review" }).click();
   };
   await field.click();
+  const query = page.getByRole("combobox", { name: "Search commands" });
+  await press("/");
+  await query.press("ArrowLeft");
+  await press("Escape");
+  await press("/");
+  await type("sasassa");
+  assert.equal(
+    await query.inputValue(),
+    "/sasassa",
+    "Reopening a shortcut resets the caret after the prefix",
+  );
+  await press("Escape");
+  await check("/sasassa");
+  await press("ControlOrMeta+a");
+  await press("Backspace");
   await page.keyboard.insertText("Long draft with many lines. ".repeat(80));
   await addSkill();
   assert.ok(
