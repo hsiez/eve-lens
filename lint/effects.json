@@ -4,6 +4,11 @@
     "system": "Storybook document theme for portal inheritance",
     "cleanup": "Host-owned immediate document write; no retained resource."
   },
+  "frontend/src/components/MessageComposer/EntityEditor.jsx#EntityEditor.useLayoutEffect": {
+    "count": 2,
+    "system": "ProseMirror owns the editable document, browser selection and undo history. External draft changes restore or reset its document.",
+    "cleanup": "Destroy the editor and clear its handle on unmount. Document replacement retains no separate resources."
+  },
   "frontend/src/components/Conversation/Conversation.jsx#Conversation.useLayoutEffect": {
     "count": 1,
     "system": "Rendered message log geometry, content observation and disclosure reading-position coordination",

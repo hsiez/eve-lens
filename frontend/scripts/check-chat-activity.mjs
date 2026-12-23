@@ -30,12 +30,12 @@ export async function checkChatActivity(page, base, theme, axe) {
       radius: Number.parseFloat(getComputedStyle(node).borderRadius),
     };
   });
-  assert.equal(geometry.width, 24);
+  assert.equal(geometry.width, 32);
   assert.equal(geometry.height, geometry.width);
   assert.ok(geometry.radius >= geometry.width / 2);
   const glyph = await stop.locator("svg").boundingBox();
-  assert.equal(glyph.width, 12);
-  assert.equal(glyph.height, 12);
+  assert.equal(glyph.width, 16);
+  assert.equal(glyph.height, 16);
   const input = page.getByRole("textbox", { name: "Message", exact: true });
   await input.fill("Keep this draft");
   await stop.click();
@@ -145,6 +145,14 @@ export async function checkChatActivity(page, base, theme, axe) {
     .getByRole("region", { name: "read_logs output", exact: true })
     .waitFor();
   assert.equal(await logs.getAttribute("aria-expanded"), "true");
+  const title = await logs.locator(".eve-lens-activity-title").boundingBox();
+  const details = await page
+    .getByRole("region", { name: "read_logs output", exact: true })
+    .boundingBox();
+  assert.ok(
+    Math.abs(details.x - title.x) < 1,
+    "Expanded output aligns with its activity label",
+  );
   assert.equal(
     await page
       .getByRole("button", {

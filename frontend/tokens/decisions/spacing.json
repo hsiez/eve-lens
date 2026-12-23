@@ -6,6 +6,11 @@
           "$type": "dimension",
           "$value": "{options.dimension.4}"
         },
+        "icon-label": {
+          "$type": "dimension",
+          "$value": "{options.dimension.6}",
+          "$description": "Space between a small inline icon and its label."
+        },
         "related": {
           "$type": "dimension",
           "$value": "{options.dimension.8}"

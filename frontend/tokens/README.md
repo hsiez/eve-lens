@@ -20,6 +20,12 @@ Style Dictionary loads and merges JSON, resolves aliases (failing on missing/cir
 
 [Options](options) hold reusable values. [Decisions](decisions) assign them a purpose. Use decisions in authored presentation. Change an option only after checking every dependent decision. Review the generated values in Storybook rather than copying them into guides.
 
+### Shared patterns
+
+Keep pattern decisions in the existing size, spacing, type and color categories. Share a decision when its consumers should change together. Matching values alone are insufficient.
+
+For command options, chat activity and trace operations, pair `size.icon.inline` with `font.size.ui` and `space.gap.icon-label`. Use the same icon size plus gap when reserving space for that leading icon. Use `text.muted` for the icon and preserve selection and error colors. Command names move from `text.secondary` to `text.primary` on pointer or keyboard highlight. Standalone buttons, disclosure chevrons and trailing actions retain their own sizing.
+
 ### Motion
 
 [Motion options](options/motion.json) define durations and cubic Bézier curves. Choose a purpose from [motion decisions](decisions/motion.json). Match entry, exit and movement to the size of the surface. Use reflow for surviving items after removal and reduced timing for nonspatial fades. Skip decorative travel when the user prefers reduced motion. [Interaction delays](decisions/interaction.json) govern waiting and repeat input independently of animation timing.

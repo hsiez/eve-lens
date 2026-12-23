@@ -135,6 +135,13 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
       throw Object.assign(new Error('Expected a JSON object.'), { status: 400 });
     }
   }
+  app.post('/api/v1/agents/:agentId/capabilities', async (request, response) => {
+    try {
+      json(response, 200, await sessions.capabilities(request.params.agentId));
+    } catch {
+      json(response, 502, { error: 'Could not load agent capabilities.' });
+    }
+  });
   app.post('/api/v1/agents/:agentId/attachments/preflight', async (request, response) => {
     const controller = new AbortController();
     const abort = () => controller.abort();

@@ -228,10 +228,36 @@ test("reload dividers match neighboring stripes without shifting trace stripes",
     ["base", "base"],
     ["base", "alternate"],
     ["alternate", "base"],
-    ["base", "base"],
     ["alternate", "alternate"],
   ]);
 });
+
+test.each(["ascending", "descending"])(
+  "keeps only the latest reload in each gap in %s order",
+  (direction) => {
+    const reloads = [2, 5, 1, 8, 4, 7].map((minute) => ({
+      id: String(minute),
+      type: "agent.reloaded",
+      observedAt: new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString(),
+    }));
+    const traces = [3, 6].map((minute) => ({
+      traceId: String(minute),
+      startedAt: new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString(),
+    }));
+    if (direction === "descending") traces.reverse();
+    const { container } = render(
+      <TraceTable
+        traces={traces}
+        reloads={reloads}
+        sort={{ key: "startedAt", direction }}
+      />,
+    );
+    const times = [
+      ...container.querySelectorAll('[data-row-kind="reload"] time'),
+    ].map((time) => new Date(time.dateTime).getUTCMinutes());
+    expect(times).toEqual(direction === "ascending" ? [2, 5, 8] : [8, 5, 2]);
+  },
+);
 
 test("ascending chronology inserts markers without assigning unknown-time traces a revision", () => {
   render(

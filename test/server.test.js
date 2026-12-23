@@ -41,3 +41,23 @@ test('each launch gets a new authentication token', async t => {
     headers: { authorization: 'Bearer ' + first.token },
   })).status, 401);
 });
+
+test('capability inventory requires authentication and does not expose upstream errors', async t => {
+  const calls = [];
+  const sessions = {
+    async capabilities(id) {
+      calls.push(id);
+      throw new Error('private upstream diagnostic');
+    },
+    async close() {},
+  };
+  const server = await startServer({}, { sessions });
+  t.after(() => server.close());
+  const url = server.url + '/api/v1/agents/support/capabilities';
+  assert.equal((await fetch(url, { method: 'POST' })).status, 401);
+  assert.deepEqual(calls, []);
+  const response = await fetch(url, { method: 'POST', headers: { authorization: 'Bearer ' + server.token } });
+  assert.equal(response.status, 502);
+  assert.deepEqual(calls, ['support']);
+  assert.deepEqual(await response.json(), { error: 'Could not load agent capabilities.' });
+});

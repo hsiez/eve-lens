@@ -5,6 +5,7 @@ import {
   previewExcerpt,
 } from "./attachmentData";
 
+import { EntityText } from "../MessageComposer/entities";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
 import { InspectorPanel } from "../InspectorPanel/InspectorPanel";
@@ -34,14 +35,14 @@ export function UserText({ text }) {
   const blocks = text.split(
     /^\x60{3}[\w.+#-]*[ \t]*\r?\n([\s\S]*?)^\x60{3}[ \t]*(?=\r?$)/gm,
   );
-  if (blocks.length === 1) return <p>{text}</p>;
+  if (blocks.length === 1) return <EntityText text={text} />;
   return blocks.map((block, index) =>
     index % 2 ? (
       <pre className="eve-lens-message-preview-excerpt" key={index}>
         <code>{previewExcerpt(block.trimEnd())}</code>
       </pre>
     ) : (
-      block.trim() && <p key={index}>{block}</p>
+      block.trim() && <EntityText key={index} text={block} />
     ),
   );
 }

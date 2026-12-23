@@ -20,7 +20,7 @@
   ) {
     box-sizing: border-box;
     font-family: var(--eve-lens-font-ui);
-    font-size: 0.875rem;
+    font-size: var(--eve-lens-font-size-ui);
     line-height: 1.5;
     color: var(--eve-lens-text-primary);
   }
@@ -438,6 +438,27 @@
       var(--eve-lens-space-inset-compact);
     border-radius: var(--eve-lens-size-radius-control);
   }
+  :where(
+    .eve-lens-command-list .eve-lens-menu-item,
+    .eve-lens-activity-line,
+    .eve-lens-span-timeline-label,
+    .eve-lens-trace-path-name
+  ) {
+    align-items: center;
+    gap: var(--eve-lens-space-gap-icon-label);
+    font-size: var(--eve-lens-font-size-ui);
+  }
+  :where(
+    .eve-lens-command-list .eve-lens-menu-item > svg,
+    .eve-lens-activity-icon,
+    .eve-lens-span-timeline-label > svg:first-child,
+    .eve-lens-trace-path-name > svg
+  ) {
+    flex: none;
+    inline-size: var(--eve-lens-size-icon-inline);
+    block-size: var(--eve-lens-size-icon-inline);
+    color: var(--inline-icon-color, var(--eve-lens-text-muted));
+  }
   :where(.eve-lens-menu-item, .eve-lens-trace-search-item) {
     user-select: none;
   }
@@ -452,9 +473,19 @@
     color: var(--eve-lens-text-secondary);
     cursor: not-allowed;
   }
-  :where(.eve-lens-menu-label) {
-    padding: var(--eve-lens-space-inset-compact);
-    color: var(--eve-lens-text-secondary);
+  :where(.eve-lens-menu-label, .eve-lens-trace-search-heading) {
+    margin: 0;
+    padding-block-start: var(--eve-lens-space-inset-tight);
+    padding-inline: var(--eve-lens-space-inset-compact);
+    font-size: var(--eve-lens-font-size-ui);
+    font-weight: 400;
+    color: var(--eve-lens-text-muted);
+  }
+  :where(
+    [role="group"] + [role="group"] > .eve-lens-menu-label,
+    [role="group"] + [role="group"] > .eve-lens-trace-search-heading
+  ) {
+    padding-block-start: var(--eve-lens-space-gap-group);
   }
   :where(.eve-lens-menu-item-label) {
     display: inline-flex;
@@ -584,7 +615,7 @@
   }
   :where(.eve-lens-timestamp-details dt) {
     color: var(--eve-lens-text-secondary);
-    font-size: 0.75rem;
+    font-size: var(--eve-lens-font-size-caption);
   }
   :where(.eve-lens-timestamp-details dd) {
     margin: 0;
@@ -1598,11 +1629,6 @@
     font-family: var(--eve-lens-font-ui);
     font-size: var(--eve-lens-font-size-ui);
   }
-  :where(.eve-lens-trace-search-heading) {
-    color: var(--eve-lens-text-secondary);
-    margin: 0;
-    padding: var(--eve-lens-space-inset-compact);
-  }
   :where(.eve-lens-trace-search-item) {
     display: flex;
     align-items: center;
@@ -1629,7 +1655,7 @@
     display: block;
     overflow: hidden;
     color: var(--eve-lens-text-secondary);
-    font-size: 0.75rem;
+    font-size: var(--eve-lens-font-size-caption);
     font-weight: 400;
   }
   :where(.eve-lens-trace-toolbar) {
@@ -1689,7 +1715,7 @@
   :where(.eve-lens-table) {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: var(--eve-lens-font-size-ui);
     text-align: start;
     color: var(--eve-lens-text-primary);
   }
@@ -1754,7 +1780,7 @@
     display: block;
     overflow: hidden;
   }
-  :where(.eve-lens-trace-cell-content) {
+  :where(.eve-lens-trace-cell-content, .eve-lens-trace-path-name-text) {
     display: block;
     min-width: 0;
     overflow: hidden;
@@ -2467,17 +2493,23 @@
     min-block-size: var(--eve-lens-size-icon-large);
   }
   :where(.eve-lens-loading-skeleton[data-appearance="composer"]) {
-    inline-size: min(100%, var(--eve-lens-size-panel-wide));
-    box-sizing: border-box;
-    margin: auto;
+    margin-block-start: auto;
   }
   :where(
     .eve-lens-loading-skeleton[data-appearance="composer"]
       .eve-lens-loading-row
       > span
   ) {
-    inline-size: 100%;
-    block-size: var(--eve-lens-size-control-comfortable);
+    inline-size: min(100%, var(--eve-lens-size-panel-reading));
+    margin-inline: auto;
+    block-size: calc(
+      var(--eve-lens-size-control-default) + var(--eve-lens-space-gap-related) +
+        var(--eve-lens-size-control-compact) + 2 *
+        (
+          var(--eve-lens-space-inset-compact) +
+            var(--eve-lens-size-border-control)
+        )
+    );
     border-radius: var(--eve-lens-size-radius-panel);
   }
   :where(.eve-lens-loading-skeleton[data-appearance="chat"]) {
@@ -2547,7 +2579,7 @@
   }
   :where(.eve-lens-tab-home p) {
     color: var(--eve-lens-text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--eve-lens-font-size-ui);
   }
   :where(.eve-lens-tab-home-choices) {
     display: grid;
@@ -2629,7 +2661,7 @@
     grid-column: 2;
     grid-row: 1;
     min-width: 0;
-    font-size: 0.875rem;
+    font-size: var(--eve-lens-font-size-ui);
     font-weight: 500;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2749,7 +2781,7 @@
       .eve-lens-playground-chat
       > .eve-lens-playground-footer
   ) {
-    margin-block: auto;
+    margin-block-start: auto;
     max-height: 100%;
     overflow-y: auto;
   }
@@ -3036,7 +3068,7 @@
     .eve-lens-chat-simulator-controls output
   ) {
     color: var(--eve-lens-text-secondary);
-    font-size: 0.75rem;
+    font-size: var(--eve-lens-font-size-caption);
     line-height: 1.5;
   }
   :where(.eve-lens-chat-simulator-actions) {
@@ -3070,7 +3102,7 @@
     gap: var(--eve-lens-space-gap-tight);
     min-width: 0;
     font-family: var(--eve-lens-font-ui);
-    font-size: 0.875rem;
+    font-size: var(--eve-lens-font-size-ui);
     line-height: 1.5;
   }
   :where(.eve-lens-activity-trigger) {
@@ -3091,8 +3123,6 @@
   }
   :where(.eve-lens-activity-line) {
     display: inline-flex;
-    align-items: center;
-    gap: var(--eve-lens-space-gap-related);
     min-width: 0;
     max-width: 100%;
     color: var(--eve-lens-text-secondary);
@@ -3101,6 +3131,7 @@
     color: var(--eve-lens-text-primary);
   }
   :where(.eve-lens-activity-line[data-status="error"]) {
+    --inline-icon-color: currentColor;
     color: var(--eve-lens-status-error-text);
   }
   :where(.eve-lens-activity-title) {
@@ -3169,7 +3200,7 @@
   }
   :where(.eve-lens-activity-description) {
     flex-shrink: 0;
-    font-size: 0.75rem;
+    font-size: var(--eve-lens-font-size-caption);
     color: inherit;
   }
   :where(.eve-lens-activity-icon, .eve-lens-activity-chevron) {
@@ -3177,6 +3208,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+  }
+  :where(.eve-lens-activity-chevron) {
     width: var(--eve-lens-size-icon-default);
     height: var(--eve-lens-size-icon-default);
   }
@@ -3202,7 +3235,7 @@
     min-width: 0;
     padding-block: var(--eve-lens-space-inset-compact);
     padding-inline-start: calc(
-      var(--eve-lens-size-icon-default) + var(--eve-lens-space-gap-related)
+      var(--eve-lens-size-icon-inline) + var(--eve-lens-space-gap-icon-label)
     );
     color: var(--eve-lens-text-secondary);
   }
@@ -3318,7 +3351,7 @@
     gap: var(--eve-lens-space-gap-group);
   }
   :where(.eve-lens-conversation-author) {
-    font-size: 0.875rem;
+    font-size: var(--eve-lens-font-size-ui);
     margin: 0;
     color: var(--eve-lens-text-secondary);
   }
@@ -3436,6 +3469,123 @@
     flex-shrink: 0;
     min-width: 0;
   }
+  :where(.eve-lens-command-popup) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--eve-lens-space-gap-related);
+    width: var(--anchor-width);
+    padding: var(--eve-lens-space-inset-compact);
+  }
+  :where(.eve-lens-message-field:not(:has(.eve-lens-command-query))) {
+    display: contents;
+  }
+  :where(.eve-lens-message-field:has(.eve-lens-command-query)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-block-size: 0;
+  }
+  :where(.eve-lens-message-field > *) {
+    grid-area: 1 / 1;
+  }
+  :where(
+    .eve-lens-message-field:has(.eve-lens-command-query:not([hidden]))
+      :is(textarea, .eve-lens-entity-editor)
+  ) {
+    visibility: hidden;
+  }
+  :where(.eve-lens-command-list) {
+    max-block-size: min(40dvh, var(--eve-lens-size-panel-preferred));
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+  :where(.eve-lens-command-list .eve-lens-menu-item) {
+    justify-content: flex-start;
+  }
+  :where(.eve-lens-command-list .eve-lens-menu-item:not([data-highlighted])) {
+    color: var(--eve-lens-text-secondary);
+  }
+  :where(.eve-lens-entity-editor) {
+    position: relative;
+    white-space: break-spaces;
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+    font-variant-ligatures: none;
+  }
+  :where(.eve-lens-entity-editor[data-empty])::before {
+    content: attr(aria-placeholder);
+    position: absolute;
+    color: var(--eve-lens-text-muted);
+    pointer-events: none;
+  }
+  :where(
+    .eve-lens-entity-editor:has(.eve-lens-entity),
+    .eve-lens-message-parts p:has(.eve-lens-entity)
+  ) {
+    line-height: 1.95;
+  }
+  :where(
+    .eve-lens-entity,
+    .eve-lens-command-list .eve-lens-menu-item
+  )[data-kind="skill"] {
+    --entity-color: var(--eve-lens-entity-skill);
+    --entity-end: calc(var(--eve-lens-size-icon-inline) * 1 / 12);
+  }
+  :where(
+    .eve-lens-entity,
+    .eve-lens-command-list .eve-lens-menu-item
+  )[data-kind="tool"] {
+    --entity-color: var(--eve-lens-entity-tool);
+    --entity-start: calc(var(--eve-lens-size-icon-inline) * 1 / 16);
+    --entity-end: calc(var(--eve-lens-size-icon-inline) * 7 / 48);
+  }
+  :where(
+    .eve-lens-entity,
+    .eve-lens-command-list .eve-lens-menu-item
+  )[data-kind="connection"] {
+    --entity-color: var(--eve-lens-entity-connection);
+    --entity-start: calc(var(--eve-lens-size-icon-inline) * 1 / 6);
+    --entity-end: calc(var(--eve-lens-size-icon-inline) * 1 / 6);
+  }
+  :where(.eve-lens-entity) {
+    display: inline-block;
+    vertical-align: baseline;
+    line-height: 1.5;
+    font-size: var(--eve-lens-font-size-ui);
+    font-weight: 400;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    border-radius: var(--eve-lens-size-radius-control);
+    padding-inline: var(--eve-lens-space-inset-compact);
+    color: var(--entity-color);
+    background: var(--eve-lens-surface-active);
+  }
+  :where(.eve-lens-message-parts .eve-lens-entity) {
+    background: var(--eve-lens-surface-control);
+  }
+  :where(.eve-lens-entity > svg) {
+    vertical-align: baseline;
+    width: var(--eve-lens-size-icon-inline);
+    height: var(--eve-lens-size-icon-inline);
+    margin-inline-start: calc(0px - var(--entity-start, 0px));
+    margin-inline-end: calc(
+      var(--eve-lens-space-gap-tight) - var(--entity-end, 0px)
+    );
+  }
+  :where(
+    .eve-lens-command-list .eve-lens-menu-item > svg,
+    .eve-lens-entity > svg
+  ) {
+    color: var(--entity-color, var(--eve-lens-text-muted));
+    stroke-width: 2.3;
+  }
+  :where(
+      .eve-lens-command-list .eve-lens-menu-item,
+      .eve-lens-entity
+    )[data-kind="tool"]
+    > svg {
+    transform: translateY(-8%) rotate(-45deg);
+  }
   :where(.eve-lens-composer) {
     display: flex;
     gap: var(--eve-lens-space-gap-related);
@@ -3443,11 +3593,14 @@
     min-block-size: 0;
     padding: var(--eve-lens-space-inset-compact);
     border: var(--eve-lens-size-border-control) solid
-      var(--eve-lens-border-control);
+      var(--eve-lens-border-default);
     border-radius: var(--eve-lens-size-radius-panel);
     background: var(--eve-lens-surface-control);
   }
-  :where(.eve-lens-composer textarea) {
+  :where(
+    .eve-lens-composer :is(textarea, .eve-lens-entity-editor),
+    .eve-lens-command-query
+  ) {
     width: 100%;
     min-width: 0;
     min-height: var(--eve-lens-size-control-default);
@@ -3471,7 +3624,7 @@
     :where(
       .eve-lens-playground[data-layout="conversation"]
         .eve-lens-composer
-        textarea
+        :is(textarea, .eve-lens-entity-editor)
     ) {
       min-height: calc(var(--eve-lens-font-size-ui) * 1.5);
     }
@@ -3497,14 +3650,23 @@
     flex-shrink: 0;
     margin-inline-start: auto;
   }
-  :where(.eve-lens-composer-controls .eve-lens-button) {
+  :where(
+    .eve-lens-composer-controls .eve-lens-button:not(.eve-lens-icon-button)
+  ) {
     min-height: var(--eve-lens-size-control-small);
     padding-block: 0;
   }
-  :where(
-    .eve-lens-composer-controls .eve-lens-icon-button,
-    .eve-lens-composer-attachments .eve-lens-icon-button
-  ) {
+  :where(.eve-lens-composer-controls .eve-lens-icon-button) {
+    min-width: var(--eve-lens-size-control-compact);
+    min-height: var(--eve-lens-size-control-compact);
+    padding: 0;
+    border-radius: var(--eve-lens-size-radius-pill);
+  }
+  :where(.eve-lens-composer-controls .eve-lens-icon-button svg) {
+    width: var(--eve-lens-size-icon-default);
+    height: var(--eve-lens-size-icon-default);
+  }
+  :where(.eve-lens-composer-attachments .eve-lens-icon-button) {
     width: var(--eve-lens-size-control-small);
     min-width: var(--eve-lens-size-control-small);
     height: var(--eve-lens-size-control-small);
@@ -3512,10 +3674,7 @@
     padding: 0;
     border-radius: var(--eve-lens-size-radius-pill);
   }
-  :where(
-    .eve-lens-composer-controls .eve-lens-icon-button svg,
-    .eve-lens-composer-attachments .eve-lens-icon-button svg
-  ) {
+  :where(.eve-lens-composer-attachments .eve-lens-icon-button svg) {
     width: var(--eve-lens-size-icon-small);
     height: var(--eve-lens-size-icon-small);
   }
@@ -3805,11 +3964,12 @@
       var(--eve-lens-border-invalid);
   }
   :where(.eve-lens-composer):focus-within {
-    border-color: var(--eve-lens-border-focus);
-    box-shadow: inset 0 0 0 var(--eve-lens-size-focus-inset)
-      var(--eve-lens-border-focus);
+    border-color: var(--eve-lens-border-hover);
   }
-  :where(.eve-lens-composer textarea):focus-visible {
+  :where(
+    .eve-lens-composer :is(textarea, .eve-lens-entity-editor),
+    .eve-lens-command-query
+  ):focus-visible {
     outline: none;
   }
   @media (max-width: 75rem) {
@@ -3843,12 +4003,7 @@
     :where(.eve-lens-tooltip-arrow)::before {
       border-color: ButtonText;
     }
-    :where(.eve-lens-trace-search-input > .eve-lens-input):focus {
-      border-color: Highlight;
-      box-shadow: none;
-      outline: var(--eve-lens-size-focus-outline) solid Highlight;
-      outline-offset: calc(-1 * var(--eve-lens-size-focus-outline));
-    }
+    :where(.eve-lens-trace-search-input > .eve-lens-input):focus,
     :where(.eve-lens-composer):focus-within {
       border-color: Highlight;
       box-shadow: none;
@@ -4015,7 +4170,7 @@
   }
   :where(.eve-lens-span-timeline[data-operation-icons]) {
     --timeline-label-icon-space: calc(
-      var(--eve-lens-size-icon-compact) + var(--eve-lens-space-gap-related)
+      var(--eve-lens-size-icon-inline) + var(--eve-lens-space-gap-icon-label)
     );
   }
   :where(
@@ -4024,7 +4179,7 @@
     )
   ) {
     --timeline-label-end-icon-space: calc(
-      var(--eve-lens-size-icon-default) + var(--eve-lens-space-gap-related)
+      var(--eve-lens-size-icon-default) + var(--eve-lens-space-gap-icon-label)
     );
   }
   :where(
@@ -4242,26 +4397,14 @@
     min-width: 0;
   }
   :where(.eve-lens-span-timeline-label, .eve-lens-trace-path-name) {
-    font-size: var(--eve-lens-font-size-ui);
     font-weight: 300;
   }
   :where(.eve-lens-span-timeline-label) {
     display: flex;
-    align-items: center;
-    gap: var(--eve-lens-space-gap-related);
     padding-inline-start: min(
       calc(var(--timeline-step-depth) * var(--eve-lens-space-inset-default)),
       25%
     );
-  }
-  :where(
-    .eve-lens-span-timeline-label > svg:first-child,
-    .eve-lens-trace-path-name > svg
-  ) {
-    flex: none;
-    inline-size: var(--eve-lens-size-icon-compact);
-    block-size: var(--eve-lens-size-icon-compact);
-    color: var(--trace-operation-icon-color, var(--eve-lens-text-muted));
   }
   :where(.eve-lens-span-timeline-label-visible) {
     display: flex;
@@ -4334,12 +4477,12 @@
     translate: -50% 0;
   }
   :where(.eve-lens-span-timeline-row[aria-pressed="true"]) {
-    --trace-operation-icon-color: var(--eve-lens-selection-indicator);
+    --inline-icon-color: var(--eve-lens-selection-indicator);
     background: var(--eve-lens-selection-background);
     color: var(--eve-lens-selection-compact-foreground);
   }
   :where(.eve-lens-span-timeline-row[data-error][aria-pressed="true"]) {
-    --trace-operation-icon-color: currentColor;
+    --inline-icon-color: currentColor;
     background: var(--eve-lens-status-error-hover-surface);
     color: var(--eve-lens-status-error-text);
   }
@@ -4388,7 +4531,7 @@
   }
   :where(.eve-lens-trace-empty) {
     color: var(--eve-lens-text-secondary);
-    font-size: 0.75rem;
+    font-size: var(--eve-lens-font-size-caption);
   }
   :where(.eve-lens-trace-path-content) {
     position: relative;
@@ -4473,7 +4616,7 @@
   }
   :where(.eve-lens-trace-path-tree [aria-selected="true"]) {
     --trace-row-background: var(--eve-lens-selection-compact-background);
-    --trace-operation-icon-color: var(--eve-lens-selection-indicator);
+    --inline-icon-color: var(--eve-lens-selection-indicator);
   }
   :where(.eve-lens-trace-path-node) {
     position: absolute;
@@ -4562,17 +4705,8 @@
   }
   :where(.eve-lens-trace-path-name) {
     display: flex;
-    align-items: center;
-    gap: var(--eve-lens-space-gap-related);
     flex: 1;
     min-width: 0;
-  }
-  :where(.eve-lens-trace-path-name-text) {
-    display: block;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   :where(.eve-lens-trace-path-tree .eve-lens-trace-path-name) {
     color: var(--eve-lens-text-secondary);
@@ -4963,7 +5097,7 @@
     .eve-lens-trace-path-tree [data-error] .eve-lens-trace-open-icon
   ) {
     color: var(--eve-lens-status-error-text);
-    --trace-operation-icon-color: currentColor;
+    --inline-icon-color: currentColor;
   }
   :where(.eve-lens-trace-path-tree [data-error][aria-selected="true"]) {
     --trace-row-background: var(--eve-lens-status-error-hover-surface);

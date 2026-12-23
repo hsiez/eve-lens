@@ -27,6 +27,57 @@ export async function checkDecisionUsage(page, base, theme) {
       `${theme}: ${message}`,
     );
 
+  const checkInlineLabel = async (selector) => {
+    const row = page.locator(selector).first();
+    await row.evaluate((node) => {
+      node.style.setProperty("--eve-lens-size-icon-inline", "17px");
+      node.style.setProperty("--eve-lens-space-gap-icon-label", "9px");
+      node.style.setProperty("--eve-lens-font-size-ui", "19px");
+    });
+    const icon = row.locator("svg").first();
+    assert.equal(await style(icon, "width"), "17px", selector);
+    assert.equal(await style(icon, "height"), "17px", selector);
+    assert.equal(await style(row, "columnGap"), "9px", selector);
+    assert.equal(await style(row, "fontSize"), "19px", selector);
+  };
+
+  await open("workbench-playground--inline-entities", ".eve-lens-entity");
+  const composer = page.locator(".eve-lens-composer");
+  await page.locator(".eve-lens-message-parts").first().click();
+  colorMatches(
+    await style(composer, "borderTopColor"),
+    "border.default",
+    "Composer matches dividers",
+  );
+  for (const name of ["Chat options", "Send message"]) {
+    const button = composer.getByRole("button", { name, exact: true });
+    const box = await button.boundingBox();
+    assert.ok(box.width === 32 && box.height === 32, name);
+  }
+  await composer.getByRole("textbox", { name: "Message", exact: true }).focus();
+  colorMatches(
+    await style(composer, "borderTopColor"),
+    "border.hover",
+    "Composer focus",
+  );
+  assert.equal(
+    await style(page.locator(".eve-lens-entity svg").first(), "verticalAlign"),
+    "baseline",
+  );
+
+  await open("workbench-messagecomposer--commands", ".eve-lens-composer");
+  await page.getByRole("textbox", { name: "Message", exact: true }).press("/");
+  await checkInlineLabel(".eve-lens-command-list [role=option]");
+  await open("primitives-activity--default", ".eve-lens-activity-line");
+  await checkInlineLabel(".eve-lens-activity-line");
+  await open("trace-viewer-traceobject--tool", ".eve-lens-trace-path-name");
+  await checkInlineLabel(".eve-lens-trace-path-name");
+  await open("trace-viewer-traceviewer--timeline", ".eve-lens-trace-viewer");
+  await page.getByRole("button", { name: "Timeline", exact: true }).click();
+  await checkInlineLabel(
+    ".eve-lens-span-timeline-label:has(> svg:first-child)",
+  );
+
   await open("primitives-button--variants-and-sizes", ".eve-lens-button");
   const ghost = page.getByRole("button", {
     name: "ghost default",

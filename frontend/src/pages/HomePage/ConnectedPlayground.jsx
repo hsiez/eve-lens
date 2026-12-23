@@ -12,6 +12,7 @@ import { TraceIcon } from "../../components/icons";
 export default function ConnectedPlayground({
   baseUrl,
   onStart,
+  onNewChat,
   onOpenTrace,
   onOpenSessionTraces,
   onValidateAttachments,
@@ -105,6 +106,25 @@ export default function ConnectedPlayground({
   }
   return (
     <Playground
+      commands={{
+        async load(signal) {
+          const response = await fetch(baseUrl + "/capabilities", {
+            method: "POST",
+            signal,
+            mode: "same-origin",
+            redirect: "error",
+          });
+          if (!response.ok) throw new Error("Could not load capabilities.");
+          return response.json();
+        },
+        new: onNewChat,
+        traces:
+          sessionId && onOpenSessionTraces
+            ? () => onOpenSessionTraces(sessionId)
+            : undefined,
+        clear: sessionId ? agent.clear : undefined,
+        compact: sessionId ? agent.compact : undefined,
+      }}
       welcomeContext={agentSelector}
       conversationHeader={agentPath}
       sessionId={sessionId}

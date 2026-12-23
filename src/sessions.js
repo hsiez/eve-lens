@@ -35,6 +35,14 @@ export function createSessions(adapter, { eveHeaders, runtimeFactory = startRunt
     return entry.session;
   }
   return {
+    async capabilities(agentId) {
+      const { client } = await connection(agentId);
+      const info = await client.info({ signal: AbortSignal.timeout(10000) });
+      const tools = info.tools.static.map(({ name, description, requiresApproval }) => ({ kind: 'tool', name, description, requiresApproval }));
+      const skills = info.skills.static.map(({ name, description }) => ({ kind: 'skill', name, description }));
+      const integrations = info.connections.map(({ connectionName, description, protocol }) => ({ kind: 'connection', name: connectionName, description, protocol }));
+      return [...tools, ...skills, ...integrations];
+    },
     async create(agentId) {
       const { client, agent } = await connection(agentId);
       const { session } = await client.sessions.create();

@@ -313,6 +313,7 @@
   --eve-lens-dimension-0: 0rem; /** 0px equivalent at a 16px root; do not fix the user's root font size. */
   --eve-lens-dimension-2: 0.125rem; /** 2px equivalent at a 16px root; do not fix the user's root font size. */
   --eve-lens-dimension-4: 0.25rem; /** 4px equivalent at a 16px root; do not fix the user's root font size. */
+  --eve-lens-dimension-6: 0.375rem; /** 6px equivalent at a 16px root; do not fix the user's root font size. */
   --eve-lens-dimension-8: 0.5rem; /** 8px equivalent at a 16px root; do not fix the user's root font size. */
   --eve-lens-dimension-12: 0.75rem; /** 12px equivalent at a 16px root; do not fix the user's root font size. */
   --eve-lens-dimension-14: 0.875rem; /** 14px equivalent at a 16px root; supports compact icons paired with 14px interface labels. */
@@ -412,6 +413,15 @@
   --eve-lens-radius-medium: var(
     --eve-lens-dimension-8
   ); /** Medium fixed corners on the shared dimension scale. */
+  --eve-lens-entity-tool: var(
+    --eve-lens-palette-purple-9
+  ); /** Inline tool references in chat and picker icons. */
+  --eve-lens-entity-skill: var(
+    --eve-lens-palette-blue-9
+  ); /** Inline skill references in chat and picker icons. */
+  --eve-lens-entity-connection: var(
+    --eve-lens-palette-green-9
+  ); /** Inline connection references in chat and picker icons. */
   --eve-lens-illustration-light: var(
     --eve-lens-monochrome-white
   ); /** Fixed white for artwork whose light and dark regions encode meaning across themes. */
@@ -761,12 +771,15 @@
   --eve-lens-size-preview-image: var(
     --eve-lens-dimension-192
   ); /** Preferred side length of a square image preview; allow narrow containers to constrain it. */
+  --eve-lens-size-icon-inline: var(
+    --eve-lens-dimension-12
+  ); /** Leading glyph beside an interface label in commands, activity and trace operations. Excludes standalone buttons and disclosure controls. */
   --eve-lens-size-icon-small: var(
     --eve-lens-dimension-12
   ); /** Icon dimensions. */
   --eve-lens-size-icon-compact: var(
     --eve-lens-dimension-14
-  ); /** Compact icons paired with 14px interface labels at a 1:1 nominal size ratio. */
+  ); /** Compact control icons, including small icon buttons. */
   --eve-lens-size-icon-default: var(
     --eve-lens-dimension-16
   ); /** Icon dimensions. */
@@ -795,8 +808,8 @@
     --eve-lens-dimension-384
   ); /** Preferred width, not a fixed or minimum viewport width. */
   --eve-lens-size-panel-reading: var(
-    --eve-lens-dimension-864
-  ); /** Maximum width for a centered reading column and its aligned controls. */
+    --eve-lens-dimension-640
+  ); /** Maximum width shared by chat replies, the header and the composer. */
   --eve-lens-size-panel-wide: var(
     --eve-lens-dimension-768
   ); /** Preferred width for broad structured inspection panes; allow narrower containers to constrain it. */
@@ -846,6 +859,9 @@
     --eve-lens-dimension-8
   ); /** Soft decorative text glow around an active status label; the base text remains opaque. */
   --eve-lens-space-gap-tight: var(--eve-lens-dimension-4);
+  --eve-lens-space-gap-icon-label: var(
+    --eve-lens-dimension-6
+  ); /** Space between a small inline icon and its label. */
   --eve-lens-space-gap-related: var(--eve-lens-dimension-8);
   --eve-lens-space-gap-grid: var(
     --eve-lens-dimension-12
@@ -1263,6 +1279,7 @@
   --eve-lens-dimension-0: 0rem; /** 0px equivalent at a 16px root; do not fix the user's root font size. */
   --eve-lens-dimension-2: 0.125rem; /** 2px equivalent at a 16px root; do not fix the user's root font size. */
   --eve-lens-dimension-4: 0.25rem; /** 4px equivalent at a 16px root; do not fix the user's root font size. */
+  --eve-lens-dimension-6: 0.375rem; /** 6px equivalent at a 16px root; do not fix the user's root font size. */
   --eve-lens-dimension-8: 0.5rem; /** 8px equivalent at a 16px root; do not fix the user's root font size. */
   --eve-lens-dimension-12: 0.75rem; /** 12px equivalent at a 16px root; do not fix the user's root font size. */
   --eve-lens-dimension-14: 0.875rem; /** 14px equivalent at a 16px root; supports compact icons paired with 14px interface labels. */
@@ -1362,6 +1379,15 @@
   --eve-lens-radius-medium: var(
     --eve-lens-dimension-8
   ); /** Medium fixed corners on the shared dimension scale. */
+  --eve-lens-entity-tool: var(
+    --eve-lens-palette-purple-9
+  ); /** Inline tool references in chat and picker icons. */
+  --eve-lens-entity-skill: var(
+    --eve-lens-palette-blue-9
+  ); /** Inline skill references in chat and picker icons. */
+  --eve-lens-entity-connection: var(
+    --eve-lens-palette-green-9
+  ); /** Inline connection references in chat and picker icons. */
   --eve-lens-illustration-light: var(
     --eve-lens-monochrome-white
   ); /** Fixed white for artwork whose light and dark regions encode meaning across themes. */
@@ -1702,12 +1728,15 @@
   --eve-lens-size-preview-image: var(
     --eve-lens-dimension-192
   ); /** Preferred side length of a square image preview; allow narrow containers to constrain it. */
+  --eve-lens-size-icon-inline: var(
+    --eve-lens-dimension-12
+  ); /** Leading glyph beside an interface label in commands, activity and trace operations. Excludes standalone buttons and disclosure controls. */
   --eve-lens-size-icon-small: var(
     --eve-lens-dimension-12
   ); /** Icon dimensions. */
   --eve-lens-size-icon-compact: var(
     --eve-lens-dimension-14
-  ); /** Compact icons paired with 14px interface labels at a 1:1 nominal size ratio. */
+  ); /** Compact control icons, including small icon buttons. */
   --eve-lens-size-icon-default: var(
     --eve-lens-dimension-16
   ); /** Icon dimensions. */
@@ -1736,8 +1765,8 @@
     --eve-lens-dimension-384
   ); /** Preferred width, not a fixed or minimum viewport width. */
   --eve-lens-size-panel-reading: var(
-    --eve-lens-dimension-864
-  ); /** Maximum width for a centered reading column and its aligned controls. */
+    --eve-lens-dimension-640
+  ); /** Maximum width shared by chat replies, the header and the composer. */
   --eve-lens-size-panel-wide: var(
     --eve-lens-dimension-768
   ); /** Preferred width for broad structured inspection panes; allow narrower containers to constrain it. */
@@ -1787,6 +1816,9 @@
     --eve-lens-dimension-8
   ); /** Soft decorative text glow around an active status label; the base text remains opaque. */
   --eve-lens-space-gap-tight: var(--eve-lens-dimension-4);
+  --eve-lens-space-gap-icon-label: var(
+    --eve-lens-dimension-6
+  ); /** Space between a small inline icon and its label. */
   --eve-lens-space-gap-related: var(--eve-lens-dimension-8);
   --eve-lens-space-gap-grid: var(
     --eve-lens-dimension-12

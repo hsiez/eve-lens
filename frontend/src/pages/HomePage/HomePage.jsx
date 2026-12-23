@@ -339,6 +339,7 @@ export function HomePage({
                     }
                   >
                     <PlaygroundTab
+                      onNewChat={() => openTab("playground")}
                       agents={agents}
                       restoring={restoringChat}
                       onOpenTrace={openTrace}

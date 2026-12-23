@@ -6,6 +6,8 @@ import { useState, useId, useRef, useCallback } from "react";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
 import { Tooltip } from "../Tooltip/Tooltip";
+import { EntityEditor, insertEntity } from "./EntityEditor";
+import { CommandPicker } from "./CommandPicker";
 import { AttachmentShelf } from "./AttachmentShelf";
 import {
   SendMessageIcon,
@@ -14,6 +16,7 @@ import {
   CloseIcon,
 } from "../icons";
 export function MessageComposer({
+  commands,
   onSend,
   onValidateAttachments,
   onCancel,
@@ -32,6 +35,9 @@ export function MessageComposer({
   actions,
   allowAttachments = false,
 }) {
+  const editor = useRef(null);
+  const input = useRef(null);
+  const commandButton = useRef(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -39,9 +45,10 @@ export function MessageComposer({
   const busy = useRef(false);
   const nextFile = useRef(0);
   const fileInput = useRef(null);
-  const attachButton = useRef(null);
   const lifetime = useRef(null);
-  const attachForm = useCallback(() => {
+  const form = useRef(null);
+  const attachForm = useCallback((node) => {
+    form.current = node;
     const controller = new AbortController();
     lifetime.current = controller;
     return () => controller.abort();
@@ -93,38 +100,28 @@ export function MessageComposer({
     onCancel?.();
   }
   const feedback = connectionError || cancelError || responseError || error;
+  const empty = !draft.trim() && !attachments.length;
   const actionProps = {
     "aria-describedby": feedback ? `${id}-error` : undefined,
     variant: "primary",
     type: turnActive ? "button" : "submit",
     pending: turnActive ? cancelPending : pending || sending,
-    disabled:
-      disabled ||
-      (turnActive
-        ? !onCancel
-        : !onSend || (!draft.trim() && !attachments.length)),
+    disabled: disabled || (turnActive ? !onCancel : !onSend || empty),
     onClick: turnActive ? interrupt : undefined,
   };
   async function submit(event) {
     event.preventDefault();
-    if (
-      busy.current ||
-      pending ||
-      disabled ||
-      turnActive ||
-      !onSend ||
-      (!draft.trim() && !attachments.length)
-    )
+    if (busy.current || pending || disabled || turnActive || !onSend || empty)
       return;
     busy.current = true;
     setSending(true);
     setError("");
-    const submitted = draft;
+
     const submittedFiles = attachments;
     const signal = lifetime.current.signal;
     let readingFile = false;
     try {
-      const parts = submitted.trim() ? [{ type: "text", text: submitted }] : [];
+      const parts = draft.trim() ? [{ type: "text", text: draft }] : [];
       if (submittedFiles.length) {
         await onValidateAttachments?.(
           {
@@ -151,9 +148,9 @@ export function MessageComposer({
           });
         }
       }
-      const message = submittedFiles.length ? parts : submitted;
+      const message = submittedFiles.length ? parts : draft;
       const upload = submittedFiles.length
-        ? { text: submitted, files: submittedFiles }
+        ? { text: draft, files: submittedFiles }
         : null;
       const delivery =
         upload && onSendFiles
@@ -165,7 +162,8 @@ export function MessageComposer({
           new Map(current).set(delivery.deliveryId, upload),
         );
       }
-      setDraft((current) => (current === submitted ? "" : current));
+      setDraft((current) => (current === draft ? "" : current));
+
       setFiles((current) =>
         current.filter(
           (entry) => !submittedFiles.some((sent) => sent.id === entry.id),
@@ -185,6 +183,123 @@ export function MessageComposer({
         setSending(false);
       }
     }
+  }
+  function renderField(menuOpen, searchField, trigger, openShortcut) {
+    const description =
+      feedback && !turnActive ? `${id}-help ${id}-error` : `${id}-help`;
+    const placeholder = "Ask a question or give your agent a task…";
+    function handleKey(event, view) {
+      if (
+        event.nativeEvent.isComposing ||
+        event.nativeEvent.keyCode === 229 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      )
+        return;
+      if (
+        view &&
+        !commandButton.current?.disabled &&
+        ["/", "$", "@"].includes(event.key)
+      ) {
+        const {
+          doc,
+          selection: { from, empty },
+        } = view.state;
+        if (
+          empty &&
+          (event.key === "/"
+            ? !draft
+            : !from || /\s/.test(doc.textBetween(from - 1, from)))
+        ) {
+          event.preventDefault();
+          openShortcut(event.key);
+          return;
+        }
+      }
+      if (event.key !== "Enter" || event.shiftKey) return;
+      if (turnActive && view) {
+        event.preventDefault();
+        view.dispatch(view.state.tr.insertText("\n"));
+      } else if (!turnActive) {
+        event.preventDefault();
+        form.current.requestSubmit();
+      }
+    }
+    return (
+      <>
+        <div className="eve-lens-message-field">
+          {commands && !disabled && onSend ? (
+            <EntityEditor
+              editor={editor}
+              input={input}
+              value={draft}
+              onChange={setDraft}
+              onKeyDown={handleKey}
+              id={id}
+              aria-describedby={description}
+              aria-placeholder={placeholder}
+              className="eve-lens-input eve-lens-entity-editor"
+            />
+          ) : (
+            <textarea
+              ref={input}
+              className="eve-lens-input"
+              id={id}
+              rows={1}
+              placeholder={placeholder}
+              value={draft}
+              disabled={disabled || !onSend}
+              aria-describedby={description}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={handleKey}
+            />
+          )}
+          {searchField}
+        </div>
+        <p id={`${id}-help`} className="eve-lens-visually-hidden">
+          {turnActive
+            ? "Agent turn active. Use Stop to interrupt. Your draft is kept."
+            : "Enter to send. Shift+Enter for a new line."}
+        </p>
+        <div
+          className="eve-lens-composer-controls"
+          role="group"
+          aria-label="Message controls"
+        >
+          <div className="eve-lens-composer-tools">
+            {allowAttachments && !commands && (
+              <IconButton
+                ref={commandButton}
+                label="Attach files"
+                variant="ghost"
+                disabled={disabled || pending || sending || !onSend}
+                onClick={() => fileInput.current?.click()}
+              >
+                <AttachFileIcon />
+              </IconButton>
+            )}
+            {trigger}
+            {tools}
+          </div>
+          <div className="eve-lens-composer-actions">
+            {actions}
+            <IconButton
+              {...actionProps}
+              disabled={actionProps.disabled || !!menuOpen}
+              className="eve-lens-composer-action"
+              label={turnActive ? "Stop" : "Send message"}
+            >
+              {turnActive ? (
+                <InterruptTurnIcon fill="currentColor" />
+              ) : (
+                <SendMessageIcon />
+              )}
+            </IconButton>
+          </div>
+        </div>
+      </>
+    );
   }
   return (
     <div className="eve-lens-compose-area">
@@ -221,9 +336,11 @@ export function MessageComposer({
         aria-label="Message composer"
         onSubmit={submit}
       >
-        <label className="eve-lens-visually-hidden" htmlFor={id}>
-          Message
-        </label>
+        {(!commands || disabled || !onSend) && (
+          <label className="eve-lens-visually-hidden" htmlFor={id}>
+            Message
+          </label>
+        )}
         {allowAttachments && (
           <>
             <input
@@ -268,7 +385,7 @@ export function MessageComposer({
                             setFiles((current) =>
                               current.filter((entry) => entry.id !== fileId),
                             );
-                            attachButton.current?.focus();
+                            commandButton.current?.focus();
                           }}
                         >
                           <CloseIcon />
@@ -281,73 +398,30 @@ export function MessageComposer({
             )}
           </>
         )}
-        <textarea
-          className="eve-lens-input"
-          id={id}
-          rows={1}
-          placeholder="Ask a question or give your agent a task…"
-          value={draft}
-          disabled={disabled || !onSend}
-          aria-describedby={
-            feedback && !turnActive ? `${id}-help ${id}-error` : `${id}-help`
-          }
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (
-              !turnActive &&
-              event.key === "Enter" &&
-              !event.shiftKey &&
-              !event.ctrlKey &&
-              !event.metaKey &&
-              !event.altKey &&
-              !event.nativeEvent.isComposing &&
-              event.nativeEvent.keyCode !== 229
-            ) {
-              event.preventDefault();
-              event.currentTarget.form.requestSubmit();
+        {commands ? (
+          <CommandPicker
+            anchor={form}
+            commands={commands}
+            onAttach={
+              allowAttachments ? () => fileInput.current?.click() : undefined
             }
-          }}
-        />
-        <p id={`${id}-help`} className="eve-lens-visually-hidden">
-          {turnActive
-            ? "Agent turn active. Use Stop to interrupt. Your draft is kept."
-            : "Enter to send. Shift+Enter for a new line."}
-        </p>
-
-        <div
-          className="eve-lens-composer-controls"
-          role="group"
-          aria-label="Message controls"
-        >
-          <div className="eve-lens-composer-tools">
-            {allowAttachments && (
-              <IconButton
-                ref={attachButton}
-                label="Attach files"
-                variant="ghost"
-                disabled={disabled || pending || sending || !onSend}
-                onClick={() => fileInput.current?.click()}
-              >
-                <AttachFileIcon />
-              </IconButton>
-            )}
-            {tools}
-          </div>
-          <div className="eve-lens-composer-actions">
-            {actions}
-            <IconButton
-              {...actionProps}
-              className="eve-lens-composer-action"
-              label={turnActive ? "Stop" : "Send message"}
-            >
-              {turnActive ? (
-                <InterruptTurnIcon fill="currentColor" />
-              ) : (
-                <SendMessageIcon />
-              )}
-            </IconButton>
-          </div>
-        </div>
+            input={input}
+            trigger={commandButton}
+            disabled={disabled || pending || sending || !onSend}
+            turnActive={turnActive}
+            onCancel={onCancel}
+            onRequest={(item) => insertEntity(editor.current, item)}
+            onLiteral={(text) => {
+              const view = editor.current;
+              view.dispatch(view.state.tr.insertText(text));
+              view.focus();
+            }}
+          >
+            {renderField}
+          </CommandPicker>
+        ) : (
+          renderField()
+        )}
       </form>
     </div>
   );

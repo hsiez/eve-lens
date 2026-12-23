@@ -12,6 +12,8 @@
 
 ## Construction and verification
 
+- Keep each section title closer to the content it introduces than to the preceding section. Count padding on the first and last rows when judging the visible space. In compact menus, match group labels to the item text size and use muted text for labels and preserve the full row hit area.
+
 - Disclosures make space below their trigger. Opening or closing must not pull the trigger upward or move it away from a stationary cursor. Scroll-container auto-follow must yield to a reader's disclosure interaction. Verify nested disclosures, repeated opening/closing, bottom-of-scroll behavior, keyboard activation and both themes in a browser. Base UI continues to own disclosure state and keyboard behavior.
 
 - Run `npm run lint` from the repository root (or this frontend folder) before finishing. See `../docs/design-system/linting.md` for decision-value enforcement, the no-comment policy, reviewed effect sites and lifecycle cleanup requirements. New effects need an explicit external-system/lifetime review; do not add timers to defer React state resets or bypass lint.

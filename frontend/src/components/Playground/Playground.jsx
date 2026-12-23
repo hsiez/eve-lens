@@ -106,6 +106,7 @@ export function Playground({
   status = "idle",
   sessionStarted = false,
   composerActions,
+  commands,
   welcomeContext,
   conversationHeader,
   sessionId,
@@ -272,6 +273,7 @@ export function Playground({
               </span>
             </div>
             <MessageComposer
+              commands={commands}
               failedMessage={failedMessage}
               onSendFiles={sendFiles}
               retryUpload={retryUpload}

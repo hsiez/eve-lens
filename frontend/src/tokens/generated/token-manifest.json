@@ -807,6 +807,13 @@
           "description": "4px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.6": {
+          "value": "0.375rem",
+          "name": "eve-lens-dimension-6",
+          "reference": null,
+          "description": "6px equivalent at a 16px root; do not fix the user's root font size.",
+          "type": "dimension"
+        },
         "options.dimension.8": {
           "value": "0.5rem",
           "name": "eve-lens-dimension-8",
@@ -1177,6 +1184,27 @@
           "reference": null,
           "description": "Constant progress only, such as a time indicator; not ordinary UI entrances.",
           "type": "cubicBezier"
+        },
+        "decision.color.entity.tool": {
+          "value": "rgb(42.7450980392% 1.96078431373% 67.8431372549%)",
+          "name": "eve-lens-entity-tool",
+          "reference": "options.color.purple.9",
+          "description": "Inline tool references in chat and picker icons.",
+          "type": "color"
+        },
+        "decision.color.entity.skill": {
+          "value": "rgb(0% 30.5882352941% 60.7843137255%)",
+          "name": "eve-lens-entity-skill",
+          "reference": "options.color.blue.9",
+          "description": "Inline skill references in chat and picker icons.",
+          "type": "color"
+        },
+        "decision.color.entity.connection": {
+          "value": "rgb(0% 37.6470588235% 20.7843137255%)",
+          "name": "eve-lens-entity-connection",
+          "reference": "options.color.green.9",
+          "description": "Inline connection references in chat and picker icons.",
+          "type": "color"
         },
         "decision.color.illustration.light": {
           "value": "rgb(100% 100% 100%)",
@@ -2151,6 +2179,13 @@
           "description": "Preferred side length of a square image preview; allow narrow containers to constrain it.",
           "type": "dimension"
         },
+        "decision.size.icon.inline": {
+          "value": "0.75rem",
+          "name": "eve-lens-size-icon-inline",
+          "reference": "options.dimension.12",
+          "description": "Leading glyph beside an interface label in commands, activity and trace operations. Excludes standalone buttons and disclosure controls.",
+          "type": "dimension"
+        },
         "decision.size.icon.small": {
           "value": "0.75rem",
           "name": "eve-lens-size-icon-small",
@@ -2162,7 +2197,7 @@
           "value": "0.875rem",
           "name": "eve-lens-size-icon-compact",
           "reference": "options.dimension.14",
-          "description": "Compact icons paired with 14px interface labels at a 1:1 nominal size ratio.",
+          "description": "Compact control icons, including small icon buttons.",
           "type": "dimension"
         },
         "decision.size.icon.default": {
@@ -2229,10 +2264,10 @@
           "type": "dimension"
         },
         "decision.size.panel.reading": {
-          "value": "54rem",
+          "value": "40rem",
           "name": "eve-lens-size-panel-reading",
-          "reference": "options.dimension.864",
-          "description": "Maximum width for a centered reading column and its aligned controls.",
+          "reference": "options.dimension.640",
+          "description": "Maximum width shared by chat replies, the header and the composer.",
           "type": "dimension"
         },
         "decision.size.panel.wide": {
@@ -2366,6 +2401,13 @@
           "name": "eve-lens-space-gap-tight",
           "reference": "options.dimension.4",
           "description": "",
+          "type": "dimension"
+        },
+        "decision.space.gap.icon-label": {
+          "value": "0.375rem",
+          "name": "eve-lens-space-gap-icon-label",
+          "reference": "options.dimension.6",
+          "description": "Space between a small inline icon and its label.",
           "type": "dimension"
         },
         "decision.space.gap.related": {
@@ -3385,6 +3427,13 @@
           "description": "4px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.6": {
+          "value": "0.375rem",
+          "name": "eve-lens-dimension-6",
+          "reference": null,
+          "description": "6px equivalent at a 16px root; do not fix the user's root font size.",
+          "type": "dimension"
+        },
         "options.dimension.8": {
           "value": "0.5rem",
           "name": "eve-lens-dimension-8",
@@ -3755,6 +3804,27 @@
           "reference": null,
           "description": "Constant progress only, such as a time indicator; not ordinary UI entrances.",
           "type": "cubicBezier"
+        },
+        "decision.color.entity.tool": {
+          "value": "oklch(43% 0.22 305)",
+          "name": "eve-lens-entity-tool",
+          "reference": "options.color.purple.9",
+          "description": "Inline tool references in chat and picker icons.",
+          "type": "color"
+        },
+        "decision.color.entity.skill": {
+          "value": "oklch(43% 0.1811073 255)",
+          "name": "eve-lens-entity-skill",
+          "reference": "options.color.blue.9",
+          "description": "Inline skill references in chat and picker icons.",
+          "type": "color"
+        },
+        "decision.color.entity.connection": {
+          "value": "oklch(43% 0.147243 155)",
+          "name": "eve-lens-entity-connection",
+          "reference": "options.color.green.9",
+          "description": "Inline connection references in chat and picker icons.",
+          "type": "color"
         },
         "decision.color.illustration.light": {
           "value": "rgb(100% 100% 100%)",
@@ -4729,6 +4799,13 @@
           "description": "Preferred side length of a square image preview; allow narrow containers to constrain it.",
           "type": "dimension"
         },
+        "decision.size.icon.inline": {
+          "value": "0.75rem",
+          "name": "eve-lens-size-icon-inline",
+          "reference": "options.dimension.12",
+          "description": "Leading glyph beside an interface label in commands, activity and trace operations. Excludes standalone buttons and disclosure controls.",
+          "type": "dimension"
+        },
         "decision.size.icon.small": {
           "value": "0.75rem",
           "name": "eve-lens-size-icon-small",
@@ -4740,7 +4817,7 @@
           "value": "0.875rem",
           "name": "eve-lens-size-icon-compact",
           "reference": "options.dimension.14",
-          "description": "Compact icons paired with 14px interface labels at a 1:1 nominal size ratio.",
+          "description": "Compact control icons, including small icon buttons.",
           "type": "dimension"
         },
         "decision.size.icon.default": {
@@ -4807,10 +4884,10 @@
           "type": "dimension"
         },
         "decision.size.panel.reading": {
-          "value": "54rem",
+          "value": "40rem",
           "name": "eve-lens-size-panel-reading",
-          "reference": "options.dimension.864",
-          "description": "Maximum width for a centered reading column and its aligned controls.",
+          "reference": "options.dimension.640",
+          "description": "Maximum width shared by chat replies, the header and the composer.",
           "type": "dimension"
         },
         "decision.size.panel.wide": {
@@ -4944,6 +5021,13 @@
           "name": "eve-lens-space-gap-tight",
           "reference": "options.dimension.4",
           "description": "",
+          "type": "dimension"
+        },
+        "decision.space.gap.icon-label": {
+          "value": "0.375rem",
+          "name": "eve-lens-space-gap-icon-label",
+          "reference": "options.dimension.6",
+          "description": "Space between a small inline icon and its label.",
           "type": "dimension"
         },
         "decision.space.gap.related": {
@@ -5965,6 +6049,13 @@
           "description": "4px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.6": {
+          "value": "0.375rem",
+          "name": "eve-lens-dimension-6",
+          "reference": null,
+          "description": "6px equivalent at a 16px root; do not fix the user's root font size.",
+          "type": "dimension"
+        },
         "options.dimension.8": {
           "value": "0.5rem",
           "name": "eve-lens-dimension-8",
@@ -6335,6 +6426,27 @@
           "reference": null,
           "description": "Constant progress only, such as a time indicator; not ordinary UI entrances.",
           "type": "cubicBezier"
+        },
+        "decision.color.entity.tool": {
+          "value": "rgb(83.5294117647% 69.4117647059% 100%)",
+          "name": "eve-lens-entity-tool",
+          "reference": "options.color.purple.9",
+          "description": "Inline tool references in chat and picker icons.",
+          "type": "color"
+        },
+        "decision.color.entity.skill": {
+          "value": "rgb(61.1764705882% 78.0392156863% 100%)",
+          "name": "eve-lens-entity-skill",
+          "reference": "options.color.blue.9",
+          "description": "Inline skill references in chat and picker icons.",
+          "type": "color"
+        },
+        "decision.color.entity.connection": {
+          "value": "rgb(7.8431372549% 90.9803921569% 53.3333333333%)",
+          "name": "eve-lens-entity-connection",
+          "reference": "options.color.green.9",
+          "description": "Inline connection references in chat and picker icons.",
+          "type": "color"
         },
         "decision.color.illustration.light": {
           "value": "rgb(100% 100% 100%)",
@@ -7309,6 +7421,13 @@
           "description": "Preferred side length of a square image preview; allow narrow containers to constrain it.",
           "type": "dimension"
         },
+        "decision.size.icon.inline": {
+          "value": "0.75rem",
+          "name": "eve-lens-size-icon-inline",
+          "reference": "options.dimension.12",
+          "description": "Leading glyph beside an interface label in commands, activity and trace operations. Excludes standalone buttons and disclosure controls.",
+          "type": "dimension"
+        },
         "decision.size.icon.small": {
           "value": "0.75rem",
           "name": "eve-lens-size-icon-small",
@@ -7320,7 +7439,7 @@
           "value": "0.875rem",
           "name": "eve-lens-size-icon-compact",
           "reference": "options.dimension.14",
-          "description": "Compact icons paired with 14px interface labels at a 1:1 nominal size ratio.",
+          "description": "Compact control icons, including small icon buttons.",
           "type": "dimension"
         },
         "decision.size.icon.default": {
@@ -7387,10 +7506,10 @@
           "type": "dimension"
         },
         "decision.size.panel.reading": {
-          "value": "54rem",
+          "value": "40rem",
           "name": "eve-lens-size-panel-reading",
-          "reference": "options.dimension.864",
-          "description": "Maximum width for a centered reading column and its aligned controls.",
+          "reference": "options.dimension.640",
+          "description": "Maximum width shared by chat replies, the header and the composer.",
           "type": "dimension"
         },
         "decision.size.panel.wide": {
@@ -7524,6 +7643,13 @@
           "name": "eve-lens-space-gap-tight",
           "reference": "options.dimension.4",
           "description": "",
+          "type": "dimension"
+        },
+        "decision.space.gap.icon-label": {
+          "value": "0.375rem",
+          "name": "eve-lens-space-gap-icon-label",
+          "reference": "options.dimension.6",
+          "description": "Space between a small inline icon and its label.",
           "type": "dimension"
         },
         "decision.space.gap.related": {
@@ -8543,6 +8669,13 @@
           "description": "4px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.6": {
+          "value": "0.375rem",
+          "name": "eve-lens-dimension-6",
+          "reference": null,
+          "description": "6px equivalent at a 16px root; do not fix the user's root font size.",
+          "type": "dimension"
+        },
         "options.dimension.8": {
           "value": "0.5rem",
           "name": "eve-lens-dimension-8",
@@ -8913,6 +9046,27 @@
           "reference": null,
           "description": "Constant progress only, such as a time indicator; not ordinary UI entrances.",
           "type": "cubicBezier"
+        },
+        "decision.color.entity.tool": {
+          "value": "oklch(82% 0.1239728 305)",
+          "name": "eve-lens-entity-tool",
+          "reference": "options.color.purple.9",
+          "description": "Inline tool references in chat and picker icons.",
+          "type": "color"
+        },
+        "decision.color.entity.skill": {
+          "value": "oklch(82% 0.0998069 255)",
+          "name": "eve-lens-entity-skill",
+          "reference": "options.color.blue.9",
+          "description": "Inline skill references in chat and picker icons.",
+          "type": "color"
+        },
+        "decision.color.entity.connection": {
+          "value": "oklch(82% 0.2 155)",
+          "name": "eve-lens-entity-connection",
+          "reference": "options.color.green.9",
+          "description": "Inline connection references in chat and picker icons.",
+          "type": "color"
         },
         "decision.color.illustration.light": {
           "value": "rgb(100% 100% 100%)",
@@ -9887,6 +10041,13 @@
           "description": "Preferred side length of a square image preview; allow narrow containers to constrain it.",
           "type": "dimension"
         },
+        "decision.size.icon.inline": {
+          "value": "0.75rem",
+          "name": "eve-lens-size-icon-inline",
+          "reference": "options.dimension.12",
+          "description": "Leading glyph beside an interface label in commands, activity and trace operations. Excludes standalone buttons and disclosure controls.",
+          "type": "dimension"
+        },
         "decision.size.icon.small": {
           "value": "0.75rem",
           "name": "eve-lens-size-icon-small",
@@ -9898,7 +10059,7 @@
           "value": "0.875rem",
           "name": "eve-lens-size-icon-compact",
           "reference": "options.dimension.14",
-          "description": "Compact icons paired with 14px interface labels at a 1:1 nominal size ratio.",
+          "description": "Compact control icons, including small icon buttons.",
           "type": "dimension"
         },
         "decision.size.icon.default": {
@@ -9965,10 +10126,10 @@
           "type": "dimension"
         },
         "decision.size.panel.reading": {
-          "value": "54rem",
+          "value": "40rem",
           "name": "eve-lens-size-panel-reading",
-          "reference": "options.dimension.864",
-          "description": "Maximum width for a centered reading column and its aligned controls.",
+          "reference": "options.dimension.640",
+          "description": "Maximum width shared by chat replies, the header and the composer.",
           "type": "dimension"
         },
         "decision.size.panel.wide": {
@@ -10102,6 +10263,13 @@
           "name": "eve-lens-space-gap-tight",
           "reference": "options.dimension.4",
           "description": "",
+          "type": "dimension"
+        },
+        "decision.space.gap.icon-label": {
+          "value": "0.375rem",
+          "name": "eve-lens-space-gap-icon-label",
+          "reference": "options.dimension.6",
+          "description": "Space between a small inline icon and its label.",
           "type": "dimension"
         },
         "decision.space.gap.related": {
