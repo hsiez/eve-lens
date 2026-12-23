@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { mkdtemp, cp, symlink, rm, writeFile, access, readdir, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { startServer } from '../src/server.js';
 import { loadEve, isWithin } from '../src/eve-adapter.js';
 
@@ -75,4 +78,48 @@ test('empty and malformed traces are omitted and detail returns 404 until a vali
   const detail = await fetch(base + '/' + emptyId, { headers });
   assert.equal(detail.status, 200);
   assert.equal((await detail.json()).spans.length, 1);
+});
+
+test('installed Eve offers Lens login providers and cancels before authentication', {
+  skip: !process.env.EVE_LENS_TEST_NODE_MODULES,
+}, async t => {
+  const project = await mkdtemp(join(tmpdir(), 'eve-lens-login-'));
+  t.after(() => rm(project, { recursive: true, force: true }));
+  await cp(new URL('./fixtures/project/', import.meta.url), project, { recursive: true });
+  await symlink(resolve(process.env.EVE_LENS_TEST_NODE_MODULES), join(project, 'node_modules'));
+  const adapter = await loadEve(project);
+  const { loginConnectionForCommand } = await adapter.internal('setup/flows/model-login-options.js');
+  const { createPrompter } = await adapter.internal('setup/prompter.js');
+  const { runModelLogin } = await adapter.internal('setup/flows/model-login.js');
+  const { WizardCancelledError } = await adapter.internal('setup/step.js');
+  const prompter = createPrompter();
+  let choices;
+  prompter.select = async ({ options }) => {
+    choices = options.map(option => option.value);
+    throw new WizardCancelledError();
+  };
+  const result = await runModelLogin({ appRoot: project, prompter });
+  assert.equal(result.kind, 'cancelled');
+  for (const name of ['vercel', 'chatgpt', 'vercel-api-key', 'openai-api-key', 'anthropic-api-key']) {
+    assert.ok(choices.includes(loginConnectionForCommand(name)), name);
+  }
+});
+
+test('terminal setup recognizes project credentials without launching an agent or printing its key', {
+  skip: !process.env.EVE_LENS_TEST_NODE_MODULES,
+}, async t => {
+  const project = await mkdtemp(join(tmpdir(), 'eve-lens-setup-'));
+  t.after(() => rm(project, { recursive: true, force: true }));
+  await cp(new URL('./fixtures/project/', import.meta.url), project, { recursive: true });
+  await symlink(resolve(process.env.EVE_LENS_TEST_NODE_MODULES), join(project, 'node_modules'));
+  await writeFile(join(project, 'agent/agent.js'), "import { defineAgent } from 'eve'; export default defineAgent({ model: 'openai/gpt-5' });");
+  const tty = join(project, 'terminal.mjs');
+  await writeFile(tty, 'process.stdin.isTTY = process.stdout.isTTY = true;');
+  const run = () => promisify(execFile)(process.execPath, ['--import', tty, fileURLToPath(new URL('../src/login-child.js', import.meta.url))], {
+    cwd: project, timeout: 10000, env: { PATH: process.env.PATH, HOME: project, EVE_DEV: '1', NODE_OPTIONS: process.env.NODE_OPTIONS },
+  });
+  await writeFile(join(project, '.env.local'), 'AI_GATEWAY_API_KEY=fixture-only-key');
+  const { stdout, stderr } = await run();
+  assert.equal(stdout + stderr, '');
+  await assert.rejects(access(join(project, '.eve')));
 });

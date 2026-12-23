@@ -115,6 +115,7 @@ export function Playground({
   canCancel = false,
   disabled = false,
   onSend,
+  onValidateMessage,
   onValidateAttachments,
   onLoadAttachment,
   onRespond,
@@ -304,6 +305,7 @@ export function Playground({
               actions={composerActions}
               allowAttachments
               onSend={onSend}
+              onValidateMessage={onValidateMessage}
               onValidateAttachments={onValidateAttachments}
               turnActive={canCancel}
               onCancel={onCancel ? () => run("cancel", onCancel) : undefined}

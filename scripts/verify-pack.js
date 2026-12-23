@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
-const [project] = process.argv.slice(2);
+const [project, launcher] = process.argv.slice(2);
 if (!project) {
   const folder = await mkdtemp(join(tmpdir(), 'eve-lens-pack-'));
   try {
@@ -18,10 +18,16 @@ if (!project) {
     await rm(folder, { recursive: true, force: true });
   }
 } else {
-  const cli = join(project, 'node_modules/.bin/eve-lens');
+  const cli = join(launcher, 'node_modules/.bin/eve-lens');
+  const snapshot = async () => Promise.all([
+    readdir(project), readdir(join(project, 'node_modules')),
+    readFile(join(project, 'package.json'), 'utf8'), readFile(join(project, 'package-lock.json'), 'utf8'),
+  ]);
+  const before = await snapshot();
+  assert.ok(!before[1].includes('eve-lens'));
   const { default: manifest } = await import('../package.json', { with: { type: 'json' } });
   assert.equal(execFileSync(cli, ['--version'], { encoding: 'utf8' }).trim(), manifest.version);
-  const child = spawn(cli, ['start', '--project', project, '--no-open'], {
+  const child = spawn(cli, ['--project', project, '--no-open'], {
     stdio: ['ignore', 'pipe', 'inherit'],
     signal: AbortSignal.timeout(30_000),
     killSignal: 'SIGKILL',
@@ -46,9 +52,11 @@ if (!project) {
     assert.equal(session.status, 200);
     const cookie = session.headers.get('set-cookie').split(';')[0];
     assert.equal((await fetch(launch.url + '/api/v1/agents', { headers: { cookie, 'sec-fetch-site': 'same-origin' } })).status, 200);
+    assert.equal((await fetch(launch.url + '/api/v1/traces/search', { headers })).status, 200);
     child.kill('SIGTERM');
     assert.equal((await exited)[0], 0);
-    console.log('The packed CLI served the app, authenticated requests, and shut down cleanly.');
+    assert.deepEqual(await snapshot(), before);
+    console.log('The packed CLI served the app and searched traces without changing project files.');
   } finally {
     stdout.close();
     if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');

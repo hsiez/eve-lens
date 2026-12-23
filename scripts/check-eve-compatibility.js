@@ -60,7 +60,7 @@ async function install(version, dependencyRoot, baseline, tarball) {
     }));
   }
   const commands = [[baseline ? 'ci' : 'install']];
-  if (tarball) commands.push(['install', '--no-save', tarball]);
+  if (tarball) commands.push(['install', '--prefix', join(dependencyRoot, '..', 'launcher'), '--no-save', tarball]);
   for (const command of commands) {
     const result = run('npm', [...command, '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: dependencyRoot });
     if (result.status !== 0) throw new Error((result.stderr || result.stdout).trim());
@@ -98,7 +98,8 @@ async function probe(version, baseline, tarball) {
   try {
     const project = join(workspace, 'dependencies');
     const modules = await install(version, project, baseline, tarball);
-    const workbench = tarball ? join(modules, packageName) : repo;
+    const launcher = join(workspace, 'launcher');
+    const workbench = tarball ? join(launcher, 'node_modules', packageName) : repo;
     const tests = tarball ? [...integrationTests, 'test/search-integration.test.js'] : integrationTests;
     await prepareTests(workspace, version, workbench, tests);
     const env = {
@@ -113,7 +114,7 @@ async function probe(version, baseline, tarball) {
     process.stderr.write(result.stderr);
     if (result.status !== 0) return { version, status: 'Failed', details: 'One or more real-Eve checks failed or were skipped' };
     if (tarball) {
-      const cli = run(process.execPath, ['scripts/verify-pack.js', project], { env });
+      const cli = run(process.execPath, ['scripts/verify-pack.js', project, launcher], { env });
       process.stdout.write(cli.stdout);
       process.stderr.write(cli.stderr);
       if (cli.status !== 0) return { version, status: 'Failed', details: 'The installed workbench CLI failed' };

@@ -1,12 +1,20 @@
 # Eve Lens
 
-Local browser workbench and backend adapter for a project's installed Eve. Requires Node.js 24 or later and Eve 1.21.0 in the selected project's dependency tree.
+Local browser workbench and backend adapter for a project's installed Eve. Requires Node.js 24 or later and either Eve 1.21.0 or 1.25.0 in the selected project's dependency tree.
 
 See the [changelog](CHANGELOG.md) for recent changes.
 
 ## Launch
 
-From this checkout, install and build once, then launch:
+From a trusted Eve project, run the private build directly from its archive. Replace the path with the one you received.
+
+```sh
+npx --package=/absolute/path/to/eve-lens-VERSION.tgz eve-lens
+```
+
+npm can cache the package outside your project. Press Ctrl+C to stop. Lens adds no project dependency and keeps its search index only for this launch. [Eve runtime and login](#execution-and-trust) can still write project files.
+
+For development from this checkout, build once and launch with
 
 ```sh
 npm ci
@@ -15,13 +23,15 @@ npm run build:ui
 npm start -- --project /absolute/path/to/eve-project
 ```
 
-For an installed package, use `npx eve-lens start --project /absolute/path/to/eve-project`. The project defaults to the current directory. `--port 0` selects a free port. An interactive terminal shows the workbench link and a stop shortcut. Set `NO_COLOR=1` for plain text or `NO_MOTION=1` for static progress. Redirected output and `--json` print one JSON line containing `url`, `browserUrl`, `token`, `project`, and `eveVersion`. The CLI opens `browserUrl` automatically. `--no-open` disables browser launch for headless use and automation. The installed package includes the built frontend. Programmatic API requests use `Authorization: Bearer <token>`; the browser authenticates automatically through its session cookie.
+**First chat** — At startup, the interactive CLI offers model setup when Eve reports missing credentials. Choose a provider or **Skip for now** to browse traces. To switch providers later, use [a terminal login command](installer/README.md#connect-a-model). In chat, `/login` shows a copyable terminal command. Lens checks Eve’s model status before the first send in a new chat. A disconnected Gateway or signed-out ChatGPT model keeps the message in the composer. Other models and unknown status follow Eve’s normal send path. Trace browsing works without model login.
+
+Once published, run `npx eve-lens@next` for the beta or `npx eve-lens` for stable. Use `--project /absolute/path/to/eve-project` to select a folder. The project defaults to the current directory. `--port 0` selects a free port. An interactive terminal shows the workbench link and a stop shortcut. Set `NO_COLOR=1` for monochrome output or `NO_MOTION=1` for static progress. Combine both for plain, static output. Redirected output and `--json` print one JSON line containing `url`, `browserUrl`, `token`, `project`, and `eveVersion`. The CLI opens `browserUrl` automatically. `--no-open` disables browser launch for headless use and automation. The installed package includes the built frontend. Programmatic API requests use `Authorization: Bearer <token>`; the browser authenticates automatically through its session cookie.
 
 Eve Lens binds to 127.0.0.1. The launch link carries the initial credential in a URL fragment, which is never sent over HTTP and is removed before rendering. The app automatically exchanges it for a temporary HttpOnly, SameSite=Strict cookie, then discards the bearer credential. Refreshing or opening another tab in the same browser stays connected without entering a token. The cookie is scoped to the API path, named per bound port, and invalidated on every Eve Lens restart; a new CLI launch opens the new connection automatically.
 
 Requests from foreign origins and unexpected Host headers are rejected. Browser cookies are accepted only with same-origin browser request metadata; public HTML never issues a credential. Programmatic bearer authentication remains available. Treat the printed launch token and browser link as local execution credentials. No token-entry form, account setup, password storage, localStorage, or sessionStorage is required.
 
-For a private installation from a local archive, follow the [installer guide](installer/README.md). The registry installer requires a published stable release. See [terminal states](docs/design-system/cli.md) for command feedback.
+For private builds and version selection, follow the [launch guide](installer/README.md). See [terminal states](docs/design-system/cli.md) for command feedback.
 
 ## Try a live agent
 
@@ -37,11 +47,13 @@ npm --prefix examples/live-agent ci
 
 Run `npm run dev:live` to build the UI and open the workbench on this project. Choose **New Chat** and ask “Use get_time to show the current time in UTC and Tokyo.” Open **View trace** on the reply to inspect the model calls and the clock result. The agent disables optional default tools and provides a read-only UTC clock.
 
-Use this private npm project for manual installer testing, too. It pins Eve independently of the workbench. Local sessions, traces and search data stay under the example’s ignored `.eve/` and `.eve-lens/` directories. The automated tests still use the deterministic fixture and need no provider sign-in.
+Use this private npm project for manual launch testing, too. It pins Eve independently of the workbench. Eve records sessions and traces under the example’s ignored `.eve/` directory. The automated tests still use the deterministic fixture and need no provider sign-in.
 
 ## Workbench
 
 Choose **New chat** to run an agent or **Traces** to inspect recorded activity. Each dashboard keeps its query, column sizes and scroll position. Select a row to open the drawer, then expand it into a trace tab for a larger Tree or Timeline. Both views share span selection and raw JSON.
+
+Use **Refresh** to see new local traces from schedules, webhooks or other clients. Lens can show an external run when Eve records a trace in the selected project. For work without a trace, check Eve’s logs. Recent chats only include sessions created during this Lens launch.
 
 ## Using the search bar
 
@@ -84,7 +96,7 @@ See [OpenAPI](openapi.yaml) for routes, authentication and response formats. Sea
 
 ### How the backend searches
 
-Eve’s OTLP segment files remain the source of truth. A lazy worker uses the installed, version-checked Eve reader, summary and canonical-operation helpers to create a derived SQLite projection in `<selected-project>/.eve-lens/search-v1.sqlite`. Search does not start Eve, import authored agent modules, patch Eve or rewrite source trace files. A failed initialization, such as a temporary SQLite lock, returns an error for that request and is retried by the next search without restarting Eve Lens. The cache needs a writable `.eve-lens` directory; add `.eve-lens/` to the selected project’s gitignore. The database is created with owner-only file permissions and contains copies of searchable recorded content.
+Eve’s OTLP segment files remain the source of truth. The first search of each launch builds a temporary SQLite index in a worker using the installed Eve reader, summary and operation helpers. SQLite manages temporary storage and discards the index when the database closes. Search leaves no index in the project and does not start Eve, import authored agent modules or rewrite source traces. Failed initialization is retried on the next search.
 
 The projection contains summaries, metadata memberships, canonical tool-operation metadata and captured content values with their source locations. It does not store another complete span tree. Structured filters use normal database indexes. SQLite’s trigram text index narrows candidates for strings of at least three Unicode code points; a final literal substring check determines the match. Short strings use the same literal check without trigram acceleration. The search bar never passes user input directly to SQL or FTS operators. Parsing and database work run in the worker so the HTTP server can continue serving other requests.
 
@@ -92,11 +104,11 @@ Before each search, the worker reconciles the workspace spool. It compares segme
 
 Source pruning and removed segments are reflected on the next search. A source that cannot be listed is excluded from that response and reported through coverage. This is request-driven reconciliation, not a background watcher or an archive beyond Eve retention. Each trace has an indexing limit of 64 MiB of source segments, 10,000 segments and 40 content nesting levels; traces beyond these limits are omitted with an issue instead of silently returning complete coverage. Eve’s reader also skips individual segment files larger than 8 MiB. Source discovery still scans filesystem metadata on each search, even when payload parsing is skipped.
 
-The cache survives restarts. To rebuild it, stop Eve Lens and remove `.eve-lens/search-v1.sqlite` and any corresponding `-wal`/`-shm` files, then search again. SQLite rows and FTS entries are removed when traces are pruned; this is not a guarantee of forensic erasure from filesystems, backups or SQLite journals. Existing full-trace inspection remains separate and still uses Eve’s in-memory trace store.
+The first search after restarting may take longer on large histories. Cursors expire with the index. Restart pagination without a cursor after HTTP 409. Earlier builds may have left `.eve-lens/search-v1.sqlite` and its `-wal` and `-shm` files. Once all old instances are stopped, those derived files can be removed. Keep Eve’s original `.eve/` recordings.
 
 ## Execution and trust
 
-Inventory uses Eve's non-importing discovery API. Reading inventory, recorded traces or search results does not start the execution host, import authored agent modules, or compile artifacts. The first session creation starts Eve through its existing development-server launcher in a child process. Eve owns compilation, workers, workflows, source watching, and shutdown. Eve Lens requests localhost binding and a free port. Eve Lens reads the selected application's Eve server record and checks the recorded localhost server. Eve Lens checks the server ID before attaching, reporting readiness, checking uploads or sending a client request. If the server changes after attachment, restart Eve Lens to reconnect. Startup is serialized between Eve Lens processes by a temporary `.eve-lens-startup.lock` in the application directory. A stale server record falls back to startup.
+Inventory uses Eve's non-importing discovery API. Reading inventory, recorded traces or search results does not start the execution host, import authored agent modules, or compile artifacts. The first request for live capabilities, attachment preflight or a chat session can start Eve through its development-server launcher in a child process. Opening **+** in chat can request capabilities before you send a message. Eve owns compilation, workers, workflows, source watching, and shutdown. Eve Lens requests localhost binding and a free port. Eve Lens reads the selected application's Eve server record and checks the recorded localhost server. Eve Lens checks the server ID before attaching, reporting readiness, checking uploads or sending a client request. If the server changes after attachment, restart Eve Lens to reconnect. Startup is serialized between Eve Lens processes by a temporary `.eve-lens-startup.lock` in the application directory. A stale server record falls back to startup.
 
 **Attached servers retain their active configuration.** Eve Lens's host, port, and default-extension startup choices apply only to servers it starts. Attached servers can have different settings, including enabled development extensions. Closing Eve Lens leaves an attached server running. Closing Eve Lens stops a server it started, which also disconnects any other clients that subsequently attached to that server. Default development extensions are disabled for servers started by Eve Lens.
 
@@ -108,7 +120,7 @@ Eve Lens's token protects its own API. Direct access to Eve's localhost listener
 
 Authored code executes with the user's local privileges, as it does under Eve. Eve owns generated state and trace recording under the project's `.eve` directory. Eve Lens clears `EVE_DEV_STATE_DIR` for its launched host to use that project's default state path (which may be a symlink). Eve may create build caches. Eve Lens imports installed Eve helpers without rewriting agent channels or Eve library code.
 
-**Creating a chat session can change project dependencies.** Eve Lens respects the project's sandbox settings. Eve 1.21.0 can install `just-bash` to give the agent a shell, even before you send a message in the browser. If automatic installation is enabled and the package is missing, Eve can add it to `devDependencies` and update the lockfile. Browsing recorded traces alone does not trigger this installation.
+**Starting Eve can change project dependencies.** Eve Lens respects the project's sandbox settings. Eve 1.21.0 can install `just-bash` to give the agent a shell, even before you send a message in the browser. If automatic installation is enabled and the package is missing, Eve can add it to `devDependencies` and update the lockfile. Browsing recorded traces alone does not trigger this installation.
 
 Select an Eve application, workspace root, or workspace member. A standalone application or selected member has API ID `root`. A selected workspace lists its members by Eve's member names. Subagents appear inside their root agent's discovery manifest and execute through Eve's delegation behavior. Discovery stays within the selected directory; unrelated projects are excluded.
 
@@ -134,7 +146,7 @@ Run `npm run test:eve-compatibility` for every supported version, `npm run test:
 
 Dependabot opens fixture bump PRs where npm can track the release channel. To promote a passing version, update the fixture manifest and lockfile and add the exact version to the production allowlist in one PR. Retain earlier supported versions while their probes pass. For an incompatible version, keep the last passing support, adapt Eve Lens, and report Eve regressions or missing public APIs upstream. If a pinned temporary fork is needed, track its revision and removal condition in the upgrade issue.
 
-The integration fixture supplies a deterministic model through Eve's model interface. The compatibility harness supplies a local response to Eve's compiler model-catalog lookup and restricts fetch traffic during the tests to loopback. Run `node scripts/verify-pack.js` to build one tarball and test it against every supported Eve version. The verifier runs the real-Eve checks against the installed package and starts the installed CLI to check app assets, authentication, and shutdown.
+The integration fixture supplies a deterministic model through Eve's model interface. The compatibility harness supplies a local response to Eve's compiler model-catalog lookup and restricts fetch traffic during the tests to loopback. Run `node scripts/verify-pack.js` to build one tarball and test it against every supported Eve version. The verifier runs the real-Eve checks against the packaged CLI outside the project to check app assets, authentication, and shutdown.
 
 `test:playground` builds the app and drives the real Eve React hook against that deterministic fixture in Chromium. It verifies lazy session creation, streaming replies, independent tabs, retained drafts, closing without cancellation, and both-theme accessibility. Install Chromium once with `npm --prefix frontend exec -- playwright install chromium` if needed.
 

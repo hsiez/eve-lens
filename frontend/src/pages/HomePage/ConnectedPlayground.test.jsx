@@ -302,3 +302,41 @@ test("matches sent attachment bytes to the Eve delivery and falls back after a f
     screen.getByText("Preview unavailable for this attachment."),
   ).toBeVisible();
 });
+
+test("a disconnected model keeps the draft local until Eve reports a connection", async ({
+  onTestFinished,
+}) => {
+  const user = userEvent.setup();
+  const send = vi.fn();
+  useEveAgent.mockReturnValue({
+    events: [],
+    view: emptySessionView(),
+    messages: [],
+    status: "idle",
+    send,
+  });
+  const check = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ needsLogin: true }))
+    .mockResolvedValueOnce(Response.json({ needsLogin: false }));
+  vi.stubGlobal("fetch", check);
+  onTestFinished(() => vi.unstubAllGlobals());
+  const start = vi.fn();
+  render(<ConnectedPlayground baseUrl="/fixture" onStart={start} />);
+  const input = screen.getByRole("textbox", { name: "Message" });
+  await user.click(input);
+  await user.keyboard("Hello{Enter}");
+  expect(
+    await screen.findByText(/^npx eve-lens(@[0-9.]+-[\w.-]+)? login$/),
+  ).toBeVisible();
+  expect(input).toHaveTextContent("Hello");
+  expect(check).toHaveBeenCalledWith(
+    "/fixture/model-status",
+    expect.objectContaining({ method: "POST" }),
+  );
+  expect(start).not.toHaveBeenCalled();
+  expect(send).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Send message" }));
+  expect(send).toHaveBeenCalledWith("Hello");
+  expect(check).toHaveBeenCalledTimes(2);
+});

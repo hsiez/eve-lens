@@ -1,62 +1,71 @@
-# Eve Lens installer
+# Launch Eve Lens
 
-Use Node.js 24 or later in a project with Eve 1.21.0 already installed. Eve Lens leaves Eve setup to you.
+Use Node.js 24 or later in a project with Eve 1.21.0 or 1.25.0 already installed. Create the Eve project first.
 
-## Private installation
+## Run without installing
 
-Run `npm ci`, `npm --prefix frontend ci`, then `npm pack` in the Eve Lens checkout. Use the archive path printed by npm. In your Eve project run
-
-```sh
-npm install --save-dev /absolute/path/to/eve-lens-0.1.0.tgz
-npx eve-lens start
-```
-
-## Registry installation
-
-These commands require a published package and stable compatibility index. Use the private archive until both are available.
+From a trusted Eve project, use the supplied archive. Replace the example path with your file.
 
 ```sh
-npx eve-lens install
-npx eve-lens start
+npx --package=/absolute/path/to/eve-lens-VERSION.tgz eve-lens
 ```
 
-The installer reads your installed Eve version and looks up its exact match in the [latest stable compatibility index](https://github.com/hsiez/eve-lens/releases/latest/download/eve-compatibility.json). It pins Eve Lens in `devDependencies` and preserves existing installs in `dependencies`. It checks Eve again after npm finishes.
+After publication, use `npx eve-lens@next` for the beta and `npx eve-lens` for stable. npm may prompt before downloading to its cache. To run another command with a private archive, append it to the archive invocation, for example `login`.
 
-From `agent/`, `agents/`, or `agents/<name>/agent/`, install looks for the nearest package.json along the [Eve project layout](https://eve.dev/docs/concepts/project-structure). An inferred parent must declare Eve. Use `--project PATH` to select the project root from elsewhere. Starting a specific workspace member keeps that member selected.
+Keep the launch link private. Press Ctrl+C to stop. There is no Lens dependency to uninstall. The search index is temporary. Existing installs and old caches are left alone. Keep Eve’s `.eve/` recordings.
 
-## Upgrade
+Opening **+** can start Eve and run project code. Eve may install sandbox dependencies or write model settings. Lens uses a temporary startup lock when starting or attaching to Eve. See [execution and trust](../README.md#execution-and-trust).
 
-Preview changes with `npx eve-lens install --dry-run`. Rerun `npx eve-lens install` to apply the recommendation. If the installed version and pin already match, nothing changes. If the pin matches but the package is missing, the same command reinstalls it.
+## Compatibility
 
-An older Eve version can require an older Eve Lens release. Review the preview, then use `npx eve-lens install --allow-downgrade` to accept that change. Approval lets npm replace a newer eve-lens installation or pin and update the lockfile. It applies only to eve-lens. Run `npx eve-lens --version` to check the installed version.
+Launch checks the installed Eve version against the running copy of Lens. A match skips the release lookup. On a mismatch, Lens checks the stable compatibility index and suggests an exact one-off command, such as `npx eve-lens@0.2.0`. It exits without replacing dependencies. Until a stable index is published, use a supplied archive tested against your Eve version.
 
-When you run `npx eve-lens start` after changing Eve, a compatible workbench starts without checking for updates. If the installed workbench does not support Eve, an interactive terminal checks the stable index. When a newer compatible version is available, press Enter or Y to update the project and restart with the original arguments, or N to leave the project unchanged. Scripts without an interactive terminal receive a recovery command and a nonzero exit status. A missing recommendation leaves the project unchanged.
+## Connect a model
 
-Use `--no-color` for unstyled output or `--non-interactive` to skip prompts, animation and browser launch. For automation, `npx eve-lens install --dry-run --json` prints the proposed outcome without writing files. The result goes to stdout and errors go to stderr.
+The examples below use stable. For a published beta use `npx eve-lens@next login`. For a private archive, append `login` to the original archive command.
+
+Interactive launch checks whether Eve needs credentials for the configured model.
+
+Choose a provider in the terminal or select **Skip for now** to browse traces. If you skip, Lens offers setup on the next start while credentials are missing. In a workspace, choose the agent if several need setup. The connection is shared at the project root. Eve can update the chosen agent’s model.
+
+The check uses Eve’s credential resolution without sending a chat message. It skips custom or dynamic models it cannot identify, running Eve servers and launches with `--eve-headers`. It does not validate every key with the provider. JSON, CI, redirected input or output and `--non-interactive` never prompt. Use `npx eve-lens login` to reconnect or switch providers.
+
+| Connection | Command |
+| --- | --- |
+| Vercel account | `npx eve-lens login vercel` |
+| AI Gateway API key | `npx eve-lens login vercel-api-key` |
+| ChatGPT subscription | `npx eve-lens login chatgpt` |
+| OpenAI API key | `npx eve-lens login openai-api-key` |
+| Anthropic API key | `npx eve-lens login anthropic-api-key` |
+
+Eve runs its [local login flow](https://eve.dev/docs/guides/dev-tui). Enter keys only at Eve’s masked prompt. Eve can update the agent’s model, save the project connection and set the machine’s default connection. Login requires an interactive terminal.
+
+In chat, `/login` shows the command to copy into another terminal. Retry your message after connecting. If the running server still reports a missing connection, save your draft and restart the Eve server and Lens. A restart ends the current Lens session.
+
+## Launch options
+
+Use `--project PATH` to choose an Eve project, `--no-open` to skip browser launch or `--non-interactive` to skip prompts, motion and browser launch. Run `npx eve-lens --help` for all options. Use `--json --no-open` for automation. Keep the launch token private.
 
 ## Recovery
 
 | Problem | Next step |
 | --- | --- |
 | Eve is missing | Follow the [Eve setup guide](https://eve.dev/docs/getting-started) in your project. eve-lens leaves setup to you. |
-| Lockfile mismatch | Check the declared Eve range and package-lock.json. If the lockfile is correct, run `npm ci` to restore dependencies. |
-| No tested release | Check the [latest release](https://github.com/hsiez/eve-lens/releases/latest) for supported Eve versions. The installer never selects a nearby version. |
+| No tested release | Check the [latest release](https://github.com/hsiez/eve-lens/releases/latest) for supported Eve versions. Lens never selects a nearby version. |
 | Index unavailable | Check your connection and the release asset, then retry. |
-| npm failed | Review npm’s output and any changes to package.json and package-lock.json before retrying. |
 
 ## Local verification
 
-Run `node --test test/installer.test.js` from the repository root. The tests exercise the CLI against a temporary npm registry. The release workflow sets `EVE_LENS_TARBALL` to test the archive that will be published.
+Run `node --test test/launch.test.js` from the repository root. The tests exercise the CLI against a simulated release index. The release workflow sets `EVE_LENS_TARBALL` to test the archive that will be published.
 
 ## Prepare a release
 
 Release Please proposes a version and changelog on `main`. Use Conventional Commit squash titles, such as `feat(chat): preview sent files`. Use `fix` for user-facing fixes and `chore` for internal changes. The release PR changes the version. Publication runs separately.
 
-1. Review the release PR. For the first release, move the historical `Unreleased` notes into the proposed version section. Keep the Git history intact.
-2. Run **Workbench release** with **Publish** off. The workflow checks the version, packs Eve Lens, exercises the install command against a local registry, and verifies the installed workbench CLI in each supported Eve fixture. The Actions run includes the tarball and proposed release notes.
-3. For an approved release, merge the release PR and push a matching Git tag on that commit. Run **Workbench release** from `main` with that tag and **Publish** on.
-4. The workflow publishes the verified `eve-lens` tarball to npm, then publishes the matching GitHub Release. Stable releases carry `eve-compatibility.json` forward and update the Eve versions tested in this run. Prereleases use the npm `next` channel.
+1. Check that the npm version, lockfile and changelog match. Use **Workbench release** in **verify** mode to pack and test without staging.
+2. After merging and passing checks, tag the tested commit on main as `vVERSION`. Select **stage** on main with that tag. The GitHub `npm` environment requires reviewer approval. The job stages the tested tarball with npm trusted publishing and stops. Prereleases use `next`, stable releases use `latest`.
+3. Compare the workflow artifact digest with the staged version and check the channel and publisher. For a rehearsal, stop here. Staged content is private. Never approve a rehearsal.
+4. Only for an authorized release, a maintainer approves that exact staging ID on npm with 2FA. This makes the package public.
+5. Run **finalize** from main with the same tag. It rechecks the package, public npm integrity and channel before publishing the GitHub release. Stable releases also carry forward the compatibility index.
 
-Configure npm Trusted Publishing for `.github/workflows/release.yml` and the `npm` environment before using the live workflow. An unpublished npm name may need an initial authorized publication before Trusted Publishing can be configured. GitHub Actions needs permission to create pull requests before Release Please can open one. The release workflow clears the pending label after publication so Release Please can propose the next version.
-
-If npm succeeds and GitHub fails, rerun the failed jobs to reuse the verified tarball. If another stable release has landed, verify a fresh release plan before publishing. The npm job checks registry integrity on retry and skips matching versions. GitHub resumes an existing draft and publishes it after the compatibility asset uploads. If a fresh build produces different bytes, use the original verified artifact. Do not move the tag, overwrite an npm version, or replace the index on a published release.
+Use GitHub Actions trusted publishing for `hsiez/eve-lens`, workflow `release.yml`, environment `npm`. Configure the environment for main only. The workflow needs staging permission and uses no long-lived npm token. If approval or a registry check fails, inspect the existing stage and verified artifact before retrying. Never move a tag or overwrite a published version.

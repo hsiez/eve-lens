@@ -7,7 +7,6 @@ import {
   mkdir,
   writeFile,
   rm,
-  stat,
   readdir,
   access,
 } from 'node:fs/promises';
@@ -18,7 +17,6 @@ import { startServer } from '../src/server.js';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { checkResponse } from './helpers/contract.js';
-import { DatabaseSync } from 'node:sqlite';
 
 const attributes = (values) =>
   Object.entries(values).map(([key, value]) => ({
@@ -47,14 +45,13 @@ const rawSpan = (trace, n, name, attrs = {}, parent, code = 0) => ({
 });
 
 test(
-  'worker-backed search retries initialization after a temporary SQLite lock',
+  'worker-backed search retries initialization when Eve becomes available again',
   { skip: !process.env.EVE_LENS_TEST_NODE_MODULES, timeout: 20000 },
   async (t) => {
     const project = await mkdtemp(join(tmpdir(), 'eve-lens-search-retry-'));
-    let server, blocking;
+    let server;
     t.after(async () => {
       await server?.close();
-      blocking?.close();
       await rm(project, { recursive: true, force: true });
     });
     await cp(new URL('./fixtures/project/', import.meta.url), project, {
@@ -68,20 +65,19 @@ test(
       join(project, 'agent/agent.js'),
       'throw new Error("SEARCH MUST NOT EXECUTE AUTHORED MODULES"); export default {};'
     );
-    await mkdir(join(project, '.eve-lens'));
-    blocking = new DatabaseSync(join(project, '.eve-lens/search-v1.sqlite'));
-    blocking.exec('BEGIN EXCLUSIVE; CREATE TABLE locked_startup (id INTEGER);');
     server = await startServer(await loadEve(project));
+    await rm(join(project, 'node_modules'));
     const search = () =>
       fetch(server.url + '/api/v1/traces/search', {
         headers: { authorization: 'Bearer ' + server.token },
       });
     const failed = await search();
     assert.equal(failed.status, 503);
-    assert.match((await failed.json()).error, /database is locked/);
-    blocking.exec('ROLLBACK');
-    blocking.close();
-    blocking = undefined;
+    assert.match((await failed.json()).error, /Eve is not installed/);
+    await symlink(
+      resolve(process.env.EVE_LENS_TEST_NODE_MODULES),
+      join(project, 'node_modules')
+    );
     for (const response of await Promise.all([search(), search()])) {
       assert.equal(response.status, 200);
       const result = await response.json();
@@ -93,7 +89,7 @@ test(
 );
 
 test(
-  'installed Eve parsing, operation pairing and worker-backed HTTP search remain passive and durable',
+  'installed Eve parsing, operation pairing and worker-backed HTTP search leave no project cache and rebuild from recordings',
   { skip: !process.env.EVE_LENS_TEST_NODE_MODULES },
   async (t) => {
     const project = await mkdtemp(join(tmpdir(), 'eve-lens-search-real-'));
@@ -267,10 +263,7 @@ test(
       Array.from({ length: 6 }, () => search('output:ECONNRESET'))
     );
     assert.ok(concurrent.every((result) => result.total === 1));
-    assert.equal(
-      (await stat(join(project, '.eve-lens/search-v1.sqlite'))).mode & 0o777,
-      0o600
-    );
+    await assert.rejects(access(join(project, '.eve-lens')), { code: 'ENOENT' });
     assert.deepEqual(await readdir(join(project, '.eve')), ['traces']);
     const listing = await (
       await fetch(server.url + '/api/v1/agents', {
@@ -315,13 +308,16 @@ test(
     });
     const page = await search('', '&limit=1');
     assert.ok(page.nextCursor);
+    const next = '&limit=1&cursor=' + encodeURIComponent(page.nextCursor);
+    assert.equal((await search('', next)).results.length, 1);
     await server.close();
     server = await startServer(await loadEve(project));
-    const continued = await search(
-      '',
-      '&limit=1&cursor=' + encodeURIComponent(page.nextCursor)
-    );
-    assert.equal(continued.results.length, 1);
+    const stale = await fetch(server.url + '/api/v1/traces/search?q=' + next, {
+      headers: { authorization: 'Bearer ' + server.token },
+    });
+    assert.equal(stale.status, 409);
+    assert.equal((await search()).total, 2);
+    await assert.rejects(access(join(project, '.eve-lens')), { code: 'ENOENT' });
     await rm(join(project, '.eve/traces/v1', second), { recursive: true });
     assert.equal((await search('output:ECONNRESET')).total, 0);
   }

@@ -18,6 +18,7 @@ import {
 export function MessageComposer({
   commands,
   onSend,
+  onValidateMessage,
   onValidateAttachments,
   onCancel,
   turnActive = false,
@@ -121,6 +122,14 @@ export function MessageComposer({
     const signal = lifetime.current.signal;
     let readingFile = false;
     try {
+      if (onValidateMessage) {
+        const problem = await onValidateMessage(draft, signal);
+        signal.throwIfAborted();
+        if (problem) {
+          setError(problem);
+          return;
+        }
+      }
       const parts = draft.trim() ? [{ type: "text", text: draft }] : [];
       if (submittedFiles.length) {
         await onValidateAttachments?.(

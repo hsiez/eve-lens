@@ -1,3 +1,4 @@
+import { invocation } from "../../../../src/cli-invocation.js";
 import React, { useCallback, useState } from "react";
 import { useEveAgent } from "eve/react";
 import { activity, activeTurn, deliveries, turns } from "eve/events";
@@ -6,8 +7,25 @@ import {
   cacheSentAttachments,
 } from "../../components/Playground/attachmentData";
 import { Playground } from "../../components/Playground/Playground";
+import { CopyButton } from "../../components/CopyButton/CopyButton";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { TraceIcon } from "../../components/icons";
+
+function loginHelp(query = "") {
+  const provider = query
+    .trim()
+    .match(
+      /^\/?login\s+(vercel|chatgpt|vercel-api-key|openai-api-key|anthropic-api-key)$/i,
+    )?.[1]
+    ?.toLowerCase();
+  const command = invocation + " login" + (provider ? " " + provider : "");
+  return (
+    <>
+      Run <code>{command}</code> in your project terminal, then retry.{" "}
+      <CopyButton value={command} label="Copy command" iconOnly />
+    </>
+  );
+}
 
 export default function ConnectedPlayground({
   baseUrl,
@@ -106,7 +124,20 @@ export default function ConnectedPlayground({
   }
   return (
     <Playground
+      onValidateMessage={async (draft, signal) => {
+        if (/^\s*\/login(?:\s|$)/i.test(draft)) return loginHelp(draft);
+        if (sessionId) return;
+        const response = await fetch(baseUrl + "/model-status", {
+          method: "POST",
+          signal,
+          mode: "same-origin",
+          redirect: "error",
+        });
+        if (response.ok && (await response.json()).needsLogin)
+          return <>Model disconnected. {loginHelp()}</>;
+      }}
       commands={{
+        login: loginHelp,
         async load(signal) {
           const response = await fetch(baseUrl + "/capabilities", {
             method: "POST",

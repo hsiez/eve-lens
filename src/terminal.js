@@ -2,24 +2,15 @@ import { styleText } from 'node:util';
 
 const orbit = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
 
-const installVerbs = {
-  install: ['Install', 'Installed'],
-  upgrade: ['Update', 'Updated'],
-  downgrade: ['Downgrade', 'Downgraded'],
-  pin: ['Pin', 'Pinned'],
-  reinstall: ['Reinstall', 'Reinstalled'],
-};
-
-const sweepFrames = 28;
+const sweepFrames = 15;
 const brush = '⠿⠿⠿⠿⠿';
 
 const roles = {
   primary: 'bold', secondary: 'dim', action: 'magenta', link: 'underline',
-  success: 'green', warning: 'yellow', error: 'red', info: 'blue',
+  success: 'green', warning: 'yellow', error: 'red',
 };
 
-function wrapNotice(text, columns) {
-  const indent = '     ';
+function wrapNotice(text, columns, indent = '     ') {
   const available = columns - indent.length;
   const lines = [];
   for (const paragraph of text.split('\n')) {
@@ -45,56 +36,38 @@ export function terminal(stream, env = process.env, options = {}) {
   const muted = text => paint('secondary', text);
   const purple = color && stream.getColorDepth?.(env) >= 8;
   const command = text => purple ? '\x1b[38;5;141m' + text + '\x1b[39m' : paint('action', text);
-  let previousLabel;
+  let previousPhase;
   const line = (text = '') => {
-    previousLabel = undefined;
+    previousPhase = undefined;
     stream.write(text + '\n');
   };
   const width = () => stream.columns || 80;
 
-  function fields(rows, inset = 2, align = 'left', valueRole) {
-    const indent = ' '.repeat(inset);
+  const rail = interactive ? muted('│') : '';
+  function section(name) {
+    if (!interactive) return;
+    if (name === 'eve-lens') line(rail);
+    line(rail + '  ' + muted(name));
+    if (name === 'eve-lens') line(rail);
+  }
+
+  function fields(rows, inset = 2, prefix = '') {
+    const indent = prefix + ' '.repeat(inset);
     const labelWidth = Math.max(8, ...rows.map(([label]) => label.length));
-    const size = labelWidth + (align === 'right' ? 3 : 2);
+    const size = labelWidth + 2;
     for (const [label, value] of rows) {
-      const stacked = inset + size + value.length > width();
-      const key = align === 'right' ? label.padStart(labelWidth) : label;
-      const gap = stacked ? '\n' + indent + '  ' : ' '.repeat(size - key.length);
-      line(indent + muted(key) + gap + (valueRole ? paint(valueRole, value) : value));
+      const stacked = (prefix ? 1 : 0) + inset + size + value.length > width();
+      const gap = stacked ? '\n' + indent + '  ' : ' '.repeat(size - label.length);
+      line(indent + muted(label) + gap + value);
     }
   }
 
-  function planVersion(plan) {
-    return plan.from ? plan.from + (interactive ? ' → ' : ' -> ') + plan.version : plan.version;
-  }
-
-  function destination(plan, inset) {
-    fields([['Project', plan.project], ['Save to', plan.target]], inset, 'right');
-  }
-
-  function planDetails(plan, inset) {
-    fields([['eve-lens', planVersion(plan)]], inset, 'right');
-    line();
-    destination(plan, inset);
-  }
-
-  function installPreview(plan) {
-    const [verb] = installVerbs[plan.action];
-    line('  ' + bold(verb + ' eve-lens') + ' ' + planVersion(plan));
-    line();
-    destination(plan, 2);
-    line();
-    notice('info', 'i', '', 'No changes made.');
-    line();
-  }
-
-  function installReceipt(plan, location) {
-    const rows = [['Version', planVersion(plan)], ['Project', plan.project]];
-    if (plan.action) rows.push(['Location', location], ['Saved to', plan.target]);
-    success(plan.action ? installVerbs[plan.action][1] + ' eve-lens' : 'eve-lens is up to date');
-    line();
-    fields(rows, 5, 'right', 'info');
-    line();
+  function running(project, url) {
+    success('Workbench ready');
+    line(rail);
+    fields([['Project', project], ['Stop', 'Ctrl+C']], 2, rail);
+    line(rail);
+    line((interactive ? muted('└') + '  ' : '') + paint('link', url) + '\n');
   }
 
   function notice(role, symbol, heading = '', detail = '') {
@@ -107,16 +80,18 @@ export function terminal(stream, env = process.env, options = {}) {
     line('  ' + paint(role, symbol) + '  ' + [title, body].filter(Boolean).join('\n     '));
   }
 
-  const success = heading => notice('success', '✓', heading);
+  function success(heading) {
+    if (!interactive) return line(heading);
+    line(paint('success', '◼') + '  ' + bold(wrapNotice(heading, width(), '│  ')));
+  }
   const warning = (heading, detail) => notice('warning', '!', heading, detail);
   const error = (message, heading) => notice('error', '×', interactive ? heading : '', message);
   const link = url => line((interactive ? '     ' : '') + paint('link', url) + '\n');
   function action(text, label) {
     if (!interactive) return line((label ? label + '\n' : '') + text);
     if (label) line('\n  ' + label);
-    line('  ' + muted('↳') + '  ' + command(text) + '\n');
+    line(muted('↳') + '  ' + command(text) + '\n');
   }
-  const question = text => '  ' + paint('info', '?') + '  ' + text + (width() < text.length + 13 ? '\n     ' : ' ') + '(Y/n) ';
 
   function sweep(previous, label, frame) {
     const before = '   ' + previous;
@@ -133,31 +108,31 @@ export function terminal(stream, env = process.env, options = {}) {
 
   async function progress(label, operation) {
     if (!interactive) return operation();
-    if (!color || env.NO_MOTION || width() < 20 || width() <= label.length + 5) {
-      line('  ' + label + '…');
+    if (env.NO_MOTION || width() < 20 || width() <= label.length + 3) {
+      line(rail + '  ' + label + '…');
       return operation();
     }
-    const previous = previousLabel;
-    previousLabel = undefined;
-    let index = 0;
+    const previous = previousPhase;
+    previousPhase = undefined;
+    let orbitFrame = 0;
     let timer;
     const draw = () => {
-      stream.write('\r  ' + orbit[index % orbit.length] + '  ' + label);
-      index++;
+      stream.write('\r' + orbit[orbitFrame % orbit.length] + '  ' + label);
+      orbitFrame++;
     };
     const spin = () => {
       draw();
       timer = setInterval(draw, 100);
     };
-    if (previous && previous !== label && width() > previous.length + 5) {
+    if (previous && previous !== label && width() > previous.length + 3) {
       let frame = 0;
       const advance = () => {
-        if (++frame > sweepFrames) {
+        if (frame === sweepFrames) {
           clearInterval(timer);
           spin();
           return;
         }
-        stream.write('\r  ' + sweep(previous, label, frame));
+        stream.write('\r' + sweep(previous, label, ++frame));
       };
       advance();
       timer = setInterval(advance, 20);
@@ -166,14 +141,14 @@ export function terminal(stream, env = process.env, options = {}) {
     }
     try {
       const result = await operation();
-      if (index) previousLabel = label;
+      if (orbitFrame > 0) previousPhase = label;
       return result;
     } finally {
       clearInterval(timer);
       stream.write('\r\x1b[2K');
     }
   }
-  return { interactive, json: Boolean(options.json), bold, command, line, fields, planDetails, installPreview, installReceipt, success, action, link, warning, error, question, progress };
+  return { interactive, bold, command, line, section, running, fields, success, action, link, warning, error, progress };
 }
 
 export function projectCommand(command, project) {

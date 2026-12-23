@@ -29,15 +29,25 @@ export function createSessions(adapter, { eveHeaders, runtimeFactory = startRunt
     if (!entry.runtime.alive) throw new Error('Eve connection has stopped. Restart Eve Lens to execute again.');
     return { client: await entry.promise, agent };
   }
+  async function agentInfo(agentId) {
+    const { client } = await connection(agentId);
+    return client.info({ signal: AbortSignal.timeout(10000) });
+  }
   function get(id) {
     const entry = sessions.get(id);
     if (!entry) throw Object.assign(new Error('Session not found in this Eve Lens launch.'), { status: 404 });
     return entry.session;
   }
   return {
+    async modelStatus(agentId) {
+      const { agent } = await agentInfo(agentId);
+      const endpoint = agent.model?.endpoint;
+      const needsLogin = (endpoint?.kind === 'gateway' && endpoint.connected === false) ||
+        (endpoint?.kind === 'chatgpt' && endpoint.state === 'signed-out');
+      return { needsLogin };
+    },
     async capabilities(agentId) {
-      const { client } = await connection(agentId);
-      const info = await client.info({ signal: AbortSignal.timeout(10000) });
+      const info = await agentInfo(agentId);
       const tools = info.tools.static.map(({ name, description, requiresApproval }) => ({ kind: 'tool', name, description, requiresApproval }));
       const skills = info.skills.static.map(({ name, description }) => ({ kind: 'skill', name, description }));
       const integrations = info.connections.map(({ connectionName, description, protocol }) => ({ kind: 'connection', name: connectionName, description, protocol }));

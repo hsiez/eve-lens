@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Eve Lens local backend
   version: 0.1.0
-  description: Project-scoped API using installed Eve 1.21.0. Bind to
+  description: Project-scoped API using installed Eve 1.21.0 or 1.25.0. Bind to
     127.0.0.1 only. API requests require a launch bearer token or the automatically established browser session. Only the exact bound
     local application Origin is accepted when present; foreign origins and
     unexpected Host headers are rejected. Eve-owned discovery, trace and event fields remain
@@ -484,6 +484,34 @@ paths:
               schema: {type: string, format: binary}
         '404':
           description: Preview unavailable
+  /agents/{agentId}/model-status:
+    post:
+      operationId: inspectPlaygroundModelStatus
+      description: Checks Eve for a disconnected Gateway or signed-out ChatGPT model. May start or attach a runtime. Does not send a prompt or create a session.
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: False also covers models with unknown authentication status.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [needsLogin]
+                properties:
+                  needsLogin: {type: boolean}
+        "401": *a2
+        "403": *a3
+        "502":
+          description: Model information unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /agents/{agentId}/capabilities:
     post:
       operationId: inspectPlaygroundCapabilities
@@ -572,7 +600,7 @@ paths:
   /agents/{agentId}/eve/v1/session:
     post:
       operationId: createPlaygroundSession
-      description: Eve-native playground proxy. Creates a session lazily on the selected agent; accepts the Eve 1.21.0 JSON contract. Credentials are resolved server-side. Request bodies are streamed unchanged to Eve. Eve validates JSON and enforces its configured attachment upload policy; this proxy adds no attachment size or media-type policy.
+      description: Eve-native playground proxy. Creates a session lazily on the selected agent; accepts the installed Eve version's JSON contract. Credentials are resolved server-side. Request bodies are streamed unchanged to Eve. Eve validates JSON and enforces its configured attachment upload policy; this proxy adds no attachment size or media-type policy.
       parameters:
         - name: agentId
           in: path

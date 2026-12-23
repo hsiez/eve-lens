@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-beta.6
 
-The first local build targets stable Eve 1.21.0. It uses Eve’s in-process development server, compiled channel metadata and local trace reader.
+- Launch the workbench from an Eve project without adding eve-lens to its dependencies. The beta uses `npx eve-lens@next` after npm approval.
+- Connect a model in the terminal or skip setup to browse traces. Use `/login` in chat to copy the terminal command.
+- Search recorded traces without leaving a search database in the project. The first search after a restart rebuilds the index.
+
+## Earlier development builds
 
 ### Added
 
@@ -35,4 +39,4 @@ The first local build targets stable Eve 1.21.0. It uses Eve’s in-process deve
 - Attachment preparation validates metadata first, reads files sequentially, and abandons preparation when its composer closes.
 - The simulator fills the viewport without borrowing a panel-width token for height, and parent work disclosures no longer have a vertical border.
 
-The integration targets Eve 1.21.0. Eve remains responsible for session state, event reduction, execution, encoding, and final upload validation. The workbench adds no agent tools or extensions. The reviewed effect count remains nine.
+Eve remains responsible for session state, event reduction, execution, encoding, and final upload validation. The workbench adds no agent tools or extensions.

@@ -205,3 +205,30 @@ test('attachment preflight is authenticated, metadata-only, cancellable and crea
   assert.equal(starts(), 0);
   assert.deepEqual(sessions.list(), []);
 });
+
+test('first-send model check exposes only explicit login needs and never creates a session', async t => {
+  const { adapter, sessions, calls, client, starts } = fixture();
+  const server = await startServer(adapter, { sessions });
+  t.after(() => server.close());
+  const url = server.url + '/api/v1/agents/support/model-status';
+  assert.equal((await fetch(url, { method: 'POST' })).status, 401);
+  assert.equal(starts(), 0);
+  const request = () => fetch(url, { method: 'POST', headers: { authorization: 'Bearer ' + server.token } });
+  for (const [endpoint, needsLogin] of [
+    [{ kind: 'gateway', connected: false }, true],
+    [{ kind: 'gateway', connected: true, team: 'private' }, false],
+    [{ kind: 'chatgpt', state: 'signed-out' }, true],
+    [{ kind: 'chatgpt', state: 'ready', accountLabel: 'private' }, false],
+    [{ kind: 'external' }, false],
+    [undefined, false],
+  ]) {
+    client.info = async () => ({ agent: { model: { endpoint } } });
+    assert.deepEqual(await (await request()).json(), { needsLogin });
+  }
+  client.info = async () => { throw new Error('private'); };
+  const failure = await request();
+  assert.equal(failure.status, 502);
+  assert.doesNotMatch(await failure.text(), /private/);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(sessions.list(), []);
+});
