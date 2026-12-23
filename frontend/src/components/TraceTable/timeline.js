@@ -28,27 +28,28 @@ export function traceTimeline(traces, reloads, sort) {
   let cursor = 0;
   let stripe = "base";
   let previousStripe = stripe;
-  function appendMarker(nextStripe) {
-    rows.push({
-      kind: "reload",
-      reload: markers[cursor++],
-      stripe: previousStripe,
-      nextStripe,
-    });
-    previousStripe = nextStripe;
-  }
-  for (const trace of traces) {
-    const startedAt = timestamp(trace.startedAt);
+  function appendLatestReload(startedAt, nextStripe) {
+    const first = cursor;
     while (
       cursor < markers.length &&
       (!Number.isFinite(startedAt) ||
         direction * (timestamp(markers[cursor].observedAt) - startedAt) <= 0)
     )
-      appendMarker(stripe);
+      cursor++;
+    if (cursor === first) return;
+    rows.push({
+      kind: "reload",
+      reload: markers[direction === 1 ? cursor - 1 : first],
+      stripe: previousStripe,
+      nextStripe,
+    });
+  }
+  for (const trace of traces) {
+    appendLatestReload(timestamp(trace.startedAt), stripe);
     rows.push({ kind: "trace", trace, stripe });
     previousStripe = stripe;
     stripe = stripe === "base" ? "alternate" : "base";
   }
-  while (cursor < markers.length) appendMarker(previousStripe);
+  appendLatestReload(undefined, previousStripe);
   return rows;
 }

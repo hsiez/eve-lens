@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   mkdtemp,
+  mkdir,
   cp,
   symlink,
   rm,
@@ -27,6 +28,16 @@ try {
   await symlink(
     resolve(process.env.EVE_LENS_TEST_NODE_MODULES),
     join(project, "node_modules"),
+  );
+  await cp(
+    new URL("../../examples/live-agent/agent/tools/", import.meta.url),
+    join(project, "agent/tools"),
+    { recursive: true },
+  );
+  await mkdir(join(project, "agent/skills"), { recursive: true });
+  await writeFile(
+    join(project, "agent/skills/review.md"),
+    "Review the submitted draft for clarity.",
   );
   const agentPath = join(project, "agent/agent.js");
   await writeFile(
@@ -125,7 +136,23 @@ export default defineSandbox(() => environment.open());
       .waitFor();
     return panel;
   }
-  let chat = await newChat();
+  const chatBundle = Promise.withResolvers();
+  await page.route(
+    "**/assets/PlaygroundTab-*.js",
+    async (route) => {
+      await chatBundle.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  const openingChat = newChat();
+  const skeleton = page.locator(
+    '.eve-lens-loading-skeleton[data-appearance="composer"] .eve-lens-loading-row > span',
+  );
+  const skeletonBounds = await skeleton
+    .boundingBox({ timeout: 5000 })
+    .finally(() => chatBundle.resolve());
+  let chat = await openingChat;
   assert.ok(chatAssetRequests().length > 0, "Opening chat loads its assets");
   const creationRequests = () =>
     requests.filter(
@@ -137,9 +164,97 @@ export default defineSandbox(() => environment.open());
     0,
     "Opening a playground must not start Eve or create a session",
   );
-  await chat
-    .getByRole("textbox", { name: "Message", exact: true })
-    .fill("Fixture prompt one");
+  const composer = chat.getByRole("textbox", { name: "Message", exact: true });
+  const composerBox = chat.getByRole("form", { name: "Message composer" });
+  const startBounds = await composerBox.boundingBox();
+  assert.deepEqual(
+    skeletonBounds,
+    startBounds,
+    "The loading placeholder matches the empty chat composer",
+  );
+  const startBottom = startBounds.y + startBounds.height;
+  assert.ok(
+    page.viewportSize().height - startBottom < 64,
+    "New chat starts at the bottom of the workspace",
+  );
+  const picker = page.getByRole("combobox", { name: "Search commands" });
+  async function checkCommandPosition(panel, section = "Tools") {
+    await page
+      .getByRole("group", { name: section, exact: true })
+      .waitFor({ timeout: 60000 });
+    await page.waitForFunction(() => {
+      const popup = document.querySelector(".eve-lens-command-popup");
+      return popup && popup.getBoundingClientRect().top < window.innerHeight;
+    });
+    const [field, box, menu] = await Promise.all([
+      picker.boundingBox(),
+      panel.getByRole("form", { name: "Message composer" }).boundingBox(),
+      page.locator(".eve-lens-command-popup").boundingBox(),
+    ]);
+    assert.ok(
+      field.y >= box.y && field.y + field.height <= box.y + box.height,
+      "The composer is the command field",
+    );
+    assert.ok(
+      menu.y + menu.height < box.y,
+      "The menu ends above the entire composer",
+    );
+    assert.ok(
+      Math.abs(menu.x - box.x) < 1 && Math.abs(menu.width - box.width) < 1,
+      "Menu and composer edges align",
+    );
+  }
+  await composer.pressSequentially("Budget $20");
+  assert.equal(await composer.textContent(), "Budget $20");
+  assert.equal(
+    requests.filter(({ url }) => url.endsWith("/capabilities")).length,
+    0,
+    "Typing a price must not start Eve",
+  );
+  for (const literal of ["/tmp/logs", "Email @alex", "Set $HOME"]) {
+    await composer.fill("");
+    await composer.pressSequentially(literal);
+    await picker.press("Escape");
+    await page.keyboard.type(" now");
+    assert.equal(
+      await composer.textContent(),
+      literal + " now",
+      "Escape retains literal text and immediately restores typing",
+    );
+  }
+  await composer.fill("");
+  await chat.getByRole("button", { name: "Chat options" }).click();
+  const chooserOpened = page.waitForEvent("filechooser");
+  await page.getByRole("option", { name: /Files/ }).click();
+  await (await chooserOpened).setFiles([]);
+  await composer.press("/");
+  await page.getByRole("group", { name: "Management" }).waitFor();
+  assert.equal(await page.getByRole("listbox").getByRole("group").count(), 1);
+  await picker.press("Escape");
+  await composer.pressSequentially("Use now");
+  for (let i = 0; i < 3; i++) await composer.press("ArrowLeft");
+  await composer.pressSequentially("$review");
+  await checkCommandPosition(chat, "Skills");
+  assert.equal(await page.getByRole("listbox").getByRole("group").count(), 1);
+  assert.equal(await picker.inputValue(), "$review");
+  await page.getByRole("option", { name: "review" }).click({ timeout: 60000 });
+  await composer
+    .locator('.eve-lens-entity[data-kind="skill"]')
+    .filter({ hasText: "review" })
+    .waitFor();
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Backspace");
+  assert.equal(await composer.textContent(), "Use now");
+  await composer.press("ControlOrMeta+z");
+  assert.equal(await composer.textContent(), "Use skill review now");
+  await composer.press("ControlOrMeta+a");
+  await composer.press("Backspace");
+  assert.equal(
+    creationRequests().length,
+    0,
+    "Inspecting and staging a real skill must not start a session",
+  );
+  await composer.fill("Fixture prompt one");
   await chat.getByRole("button", { name: "Send message", exact: true }).click();
   await page
     .getByText("Eve Lens fixture reply", { exact: true })
@@ -204,7 +319,7 @@ export default defineSandbox(() => environment.open());
   assert.equal(
     await chat
       .getByRole("textbox", { name: "Message", exact: true })
-      .inputValue(),
+      .textContent(),
     "Unsent draft",
   );
   assert.equal(
@@ -220,7 +335,7 @@ export default defineSandbox(() => environment.open());
   assert.equal(
     await chat
       .getByRole("textbox", { name: "Message", exact: true })
-      .inputValue(),
+      .textContent(),
     "",
   );
   await chat
@@ -247,7 +362,7 @@ export default defineSandbox(() => environment.open());
   assert.equal(
     await chat
       .getByRole("textbox", { name: "Message", exact: true })
-      .inputValue(),
+      .textContent(),
     "Unsent draft",
   );
   assert.equal(
@@ -260,6 +375,29 @@ export default defineSandbox(() => environment.open());
     "utf8",
   );
   await page.evaluate(axe);
+  await chat.getByRole("button", { name: "Chat options", exact: true }).click();
+  await page.getByRole("option", { name: /compact/ }).waitFor();
+  const commandPanel = page.getByRole("listbox", { name: "Commands" });
+  await commandPanel.waitFor();
+  await checkCommandPosition(chat);
+  const activeBounds = await chat
+    .getByRole("form", { name: "Message composer" })
+    .boundingBox();
+  assert.ok(
+    Math.abs(activeBounds.y + activeBounds.height - startBottom) < 1,
+    "Opening a session preserves the composer baseline",
+  );
+  assert.deepEqual(
+    await commandPanel.evaluate(
+      async (panel) => (await window.axe.run(panel)).violations,
+    ),
+    [],
+    "Command picker accessibility",
+  );
+  await picker.press("Escape");
+  await composer.waitFor();
+  assert.equal(await composer.textContent(), "Unsent draft");
+  await commandPanel.waitFor({ state: "hidden" });
   for (const theme of ["light", "dark"]) {
     await page.evaluate((theme) => {
       document.documentElement.dataset.eveLensTheme = theme;
@@ -622,7 +760,7 @@ export default defineSandbox(() => environment.open());
   assert.equal(
     await chat
       .getByRole("textbox", { name: "Message", exact: true })
-      .inputValue(),
+      .textContent(),
     "Keep this attachment draft",
   );
   await chat
@@ -840,8 +978,20 @@ export default defineSandbox(() => environment.open());
     "Resume replays the selected session after a browser reload without a new session",
   );
   await restored
-    .getByRole("textbox", { name: "Message", exact: true })
-    .fill("Continue the restored session");
+    .getByRole("button", { name: "Chat options", exact: true })
+    .click();
+  await picker.fill("get_time");
+  await page.getByRole("option", { name: /get_time/ }).waitFor();
+  await picker.press("Enter");
+  const resumedInput = restored.getByRole("textbox", {
+    name: "Message",
+    exact: true,
+  });
+  await resumedInput
+    .locator('.eve-lens-entity[data-kind="tool"]')
+    .filter({ hasText: "get_time" })
+    .waitFor();
+  await page.keyboard.type("Continue the restored session");
   await restored
     .getByRole("button", { name: "Send message", exact: true })
     .click();
@@ -854,6 +1004,14 @@ export default defineSandbox(() => environment.open());
     2,
     "Continuing a restored session uses its existing Eve handle",
   );
+  const sentTool = page
+    .getByRole("article", { name: "user message" })
+    .filter({ hasText: "Continue the restored session" })
+    .locator('.eve-lens-entity[data-kind="tool"]')
+    .filter({ hasText: "get_time" });
+  await sentTool.waitFor();
+  await page.reload();
+  await sentTool.waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "Real Eve hook, native streaming proxy, sent and reopened mixed attachments, local attachments above 64 KiB, preflight of authored size/type and native part limits before reading files, rejection/retry, streamed messages, independent tabs, retained drafts and accessibility passed.",

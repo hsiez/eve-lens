@@ -9,6 +9,7 @@ export function PlaygroundTab({
   agents,
   initialAgentId,
   baseUrlForAgent,
+  onNewChat,
   onOpenTrace,
   onOpenSessionTraces,
   onValidateAttachments,
@@ -61,6 +62,7 @@ export function PlaygroundTab({
     <div className="eve-lens-home-live-playground">
       {agentId ? (
         <ConnectedPlayground
+          onNewChat={onNewChat}
           key={agentId}
           baseUrl={baseUrlForAgent(agentId)}
           agentSelector={agents.length ? agentSelector : undefined}

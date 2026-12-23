@@ -101,6 +101,33 @@ function Interactive({
     />
   );
 }
+export const InlineEntities = {
+  render: () => (
+    <Interactive
+      initiallyWaiting={false}
+      initialMessages={[
+        {
+          id: "fixture-entities",
+          role: "user",
+          parts: [
+            {
+              type: "text",
+              text: "Use [[tool:read_file]] to compare the plan with [[connection:Linear]], then [[skill:review]] the changes.",
+            },
+          ],
+        },
+      ]}
+      commands={{
+        load: async () => [
+          { kind: "tool", name: "read_file" },
+          { kind: "connection", name: "Linear", protocol: "MCP" },
+          { kind: "skill", name: "review" },
+        ],
+      }}
+    />
+  ),
+};
+
 export const SentAttachmentPreviews = {
   parameters: { layout: "fullscreen" },
   render: () => (
@@ -565,7 +592,7 @@ export const MarkdownReply = {
         parts: [
           {
             type: "text",
-            text: "What can you do? Keep **this** exactly as I typed it.",
+            text: "What can you do? Show **examples** from https://example.org/docs and include `npm test`.",
           },
         ],
       },

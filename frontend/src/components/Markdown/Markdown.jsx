@@ -72,16 +72,19 @@ const components = {
 export const Markdown = memo(function Markdown({
   children = "",
   className,
+  remarkPlugins = [],
+  components: overrides,
+  showHtmlSource = false,
   ...props
 }) {
   const id = useId();
   return (
     <div {...props} className={classes("eve-lens-markdown", className)}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={components}
+        remarkPlugins={[remarkGfm, ...remarkPlugins]}
+        components={overrides ? { ...components, ...overrides } : components}
         remarkRehypeOptions={{ clobberPrefix: `eve-lens-markdown-${id}-` }}
-        skipHtml
+        skipHtml={!showHtmlSource}
         urlTransform={safeUrl}
       >
         {children}

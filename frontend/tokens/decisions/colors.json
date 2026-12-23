@@ -1,6 +1,23 @@
 {
   "decision": {
     "color": {
+      "entity": {
+        "tool": {
+          "$type": "color",
+          "$value": "{options.color.purple.9}",
+          "$description": "Inline tool references in chat and picker icons."
+        },
+        "skill": {
+          "$type": "color",
+          "$value": "{options.color.blue.9}",
+          "$description": "Inline skill references in chat and picker icons."
+        },
+        "connection": {
+          "$type": "color",
+          "$value": "{options.color.green.9}",
+          "$description": "Inline connection references in chat and picker icons."
+        }
+      },
       "illustration": {
         "light": {
           "$type": "color",

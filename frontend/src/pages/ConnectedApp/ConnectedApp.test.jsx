@@ -60,7 +60,7 @@ test("the connected workbench searches all agents and opens details through the 
   ).toBeNull();
   await user.click(dashboard());
   await waitFor(() =>
-    expect(screen.getAllByText("Agent Reloaded")).toHaveLength(2),
+    expect(screen.getAllByText("Agent Reloaded")).toHaveLength(1),
   );
   const rows = screen.getAllByRole("row");
   expect(rows[1]).toHaveTextContent("Research execution");
@@ -68,18 +68,12 @@ test("the connected workbench searches all agents and opens details through the 
   expect(rows[2]).toHaveTextContent(
     `Agent Reloaded · ${clock.format(new Date("2026-11-28T11:55:00Z"))}`,
   );
-  expect(rows[3]).toHaveTextContent(
-    `Agent Reloaded · ${clock.format(new Date("2026-11-28T11:52:00Z"))}`,
-  );
   expect(rows[2].querySelector("time")).toHaveAttribute(
     "aria-label",
     expect.stringContaining("Agent: Support"),
   );
-  expect(rows[3].querySelector("time")).toHaveAttribute(
-    "aria-label",
-    expect.stringContaining("Agent: Research"),
-  );
-  expect(rows[4]).toHaveTextContent("Support execution");
+  expect(rows[3]).toHaveTextContent("Support execution");
+  expect(client.reloads).toHaveBeenCalledTimes(2);
   await user.click(
     await screen.findByRole("button", {
       name: "Research execution",

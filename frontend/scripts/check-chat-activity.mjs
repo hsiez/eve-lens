@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { checkInlineEditor } from "./check-inline-editor.mjs";
 
 export async function checkChatActivity(page, base, theme, axe) {
   const open = async (id) => {
@@ -18,6 +19,9 @@ export async function checkChatActivity(page, base, theme, axe) {
     );
     assert.deepEqual(violations, [], `Chat activity in ${theme}`);
   };
+  await page.setViewportSize({ width: 390, height: 750 });
+  await open("workbench-playground--inline-entities");
+  await checkInlineEditor(page);
   await page.setViewportSize({ width: 1100, height: 900 });
   await open("workbench-messagecomposer--chat-running");
   const stop = page.getByRole("button", { name: "Stop", exact: true });
@@ -30,12 +34,12 @@ export async function checkChatActivity(page, base, theme, axe) {
       radius: Number.parseFloat(getComputedStyle(node).borderRadius),
     };
   });
-  assert.equal(geometry.width, 24);
+  assert.equal(geometry.width, 32);
   assert.equal(geometry.height, geometry.width);
   assert.ok(geometry.radius >= geometry.width / 2);
   const glyph = await stop.locator("svg").boundingBox();
-  assert.equal(glyph.width, 12);
-  assert.equal(glyph.height, 12);
+  assert.equal(glyph.width, 16);
+  assert.equal(glyph.height, 16);
   const input = page.getByRole("textbox", { name: "Message", exact: true });
   await input.fill("Keep this draft");
   await stop.click();
@@ -145,6 +149,14 @@ export async function checkChatActivity(page, base, theme, axe) {
     .getByRole("region", { name: "read_logs output", exact: true })
     .waitFor();
   assert.equal(await logs.getAttribute("aria-expanded"), "true");
+  const title = await logs.locator(".eve-lens-activity-title").boundingBox();
+  const details = await page
+    .getByRole("region", { name: "read_logs output", exact: true })
+    .boundingBox();
+  assert.ok(
+    Math.abs(details.x - title.x) < 1,
+    "Expanded output aligns with its activity label",
+  );
   assert.equal(
     await page
       .getByRole("button", {

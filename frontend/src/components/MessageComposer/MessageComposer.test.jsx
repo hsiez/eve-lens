@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { test, expect, vi } from "vitest";
-import { render, screen, act, fireEvent } from "@testing-library/react";
+import { render, screen, act, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Playground } from "../Playground/Playground";
 import { MessageComposer } from "./MessageComposer";
@@ -679,4 +679,243 @@ test("simultaneous optimistic IDs cannot claim an ambiguous upload", async () =>
   expect(
     screen.queryByRole("button", { name: "Remove report.txt" }),
   ).toBeNull();
+});
+
+test("a tool request stays editable and only travels with the submitted message", async () => {
+  const user = userEvent.setup();
+  const send = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValue({});
+  const commands = {
+    load: async () => [
+      {
+        kind: "tool",
+        name: "get_time",
+        description: "Read the clock",
+        requiresApproval: true,
+      },
+    ],
+  };
+  render(<MessageComposer commands={commands} onSend={send} />);
+  const input = screen.getByRole("textbox", { name: "Message" });
+  await user.click(screen.getByRole("button", { name: "Chat options" }));
+  const search = await screen.findByRole("combobox");
+  await user.type(search, "get_time");
+  const tool = screen.getByRole("option", { name: "get_time" });
+  expect(tool).toHaveAccessibleDescription("Approval required");
+  expect(screen.queryByRole("button", { name: "Insert as text" })).toBeNull();
+  await user.keyboard("{Enter}");
+  expect(send).not.toHaveBeenCalled();
+  await user.paste("In UTC");
+  await user.keyboard("{Enter}");
+  expect(send).toHaveBeenCalledWith("[[tool:get_time]] In UTC");
+  expect(input).toHaveTextContent("tool get_time In UTC");
+  await user.keyboard("{Enter}");
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(input.textContent).toBe("");
+});
+
+test("connector references preserve the draft and clear requires confirmation", async () => {
+  const user = userEvent.setup();
+  const commands = {
+    clear: vi.fn(),
+    load: async () => [
+      {
+        kind: "connection",
+        name: "calendar",
+        description: "Calendar access",
+        protocol: "MCP",
+      },
+    ],
+  };
+  const send = vi.fn();
+  render(<MessageComposer commands={commands} onSend={send} />);
+  const input = screen.getByRole("textbox", { name: "Message" });
+  input.focus();
+  await user.paste("Draft ");
+  await user.keyboard("@");
+  const connector = await screen.findByRole("option", { name: /calendar/ });
+  expect(connector).toHaveAccessibleDescription("MCP · Sign-in status unknown");
+  expect(screen.getAllByRole("option")).toHaveLength(1);
+  await user.click(connector);
+  await user.click(screen.getByRole("button", { name: "Chat options" }));
+  await user.click(await screen.findByRole("option", { name: /clear/ }));
+  expect(commands.clear).not.toHaveBeenCalled();
+  await user.click(
+    screen.getByRole("button", { name: "Clear session context" }),
+  );
+  expect(commands.clear).toHaveBeenCalledTimes(1);
+  expect(send).not.toHaveBeenCalled();
+  expect(input).toHaveTextContent("Draft connection calendar");
+});
+
+test("an unavailable inventory leaves local commands usable and a retry loads current tools", async () => {
+  const user = userEvent.setup();
+  const load = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("Unavailable"))
+    .mockResolvedValue([
+      { kind: "tool", name: "review", description: "Review a report" },
+    ]);
+  const send = vi.fn();
+  render(<MessageComposer commands={{ load }} onSend={send} />);
+  await user.click(screen.getByRole("button", { name: "Chat options" }));
+  await screen.findByText("Agent capabilities unavailable.");
+  expect(screen.getByRole("option", { name: /help/ })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Retry" }));
+  await user.click(await screen.findByRole("option", { name: /review/ }));
+  expect(send).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Send message" }));
+  expect(send).toHaveBeenCalledWith("[[tool:review]] ");
+});
+
+test("the command picker shows all nonempty sections together and filters out unmatched headings", async () => {
+  const user = userEvent.setup();
+  const commands = {
+    load: async () => [
+      { kind: "skill", name: "review", description: "Check quality" },
+      { kind: "tool", name: "clock", description: "Read time" },
+      { kind: "connection", name: "calendar", description: "Read events" },
+    ],
+  };
+  render(<MessageComposer commands={commands} onSend={vi.fn()} />);
+  await user.click(screen.getByRole("button", { name: "Chat options" }));
+  const list = within(await screen.findByRole("listbox"));
+  for (const label of ["Tools", "Connections", "Management"]) {
+    expect(await list.findByRole("group", { name: label })).toBeVisible();
+  }
+  expect(list.queryByRole("option", { name: /review/ })).toBeNull();
+  await user.type(screen.getByRole("combobox"), "tools");
+  expect(list.getAllByRole("group")).toHaveLength(1);
+  expect(list.getAllByRole("option")).toHaveLength(1);
+  await user.keyboard("{Enter}");
+  expect(screen.getByRole("textbox")).toHaveTextContent("tool clock");
+});
+
+test("shortcuts scope the picker while plus keeps file selection and the draft", async () => {
+  const user = userEvent.setup();
+  const commands = {
+    load: vi.fn(async () => [
+      { kind: "skill", name: "review" },
+      { kind: "tool", name: "clock" },
+      { kind: "connection", name: "calendar" },
+    ]),
+    compact: vi.fn(),
+  };
+  render(
+    <MessageComposer allowAttachments commands={commands} onSend={vi.fn()} />,
+  );
+  const input = screen.getByRole("textbox", { name: "Message" });
+  input.focus();
+  await user.keyboard("/");
+  expect(
+    await screen.findByRole("group", { name: "Management" }),
+  ).toBeVisible();
+  expect(screen.getAllByRole("group")).toHaveLength(1);
+  expect(commands.load).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("option", { name: "compact" }));
+  expect(commands.compact).not.toHaveBeenCalled();
+  expect(
+    screen.getByRole("button", { name: "Summarize session context" }),
+  ).toBeVisible();
+  await user.keyboard("{Escape}");
+  input.focus();
+  await user.keyboard("$");
+  expect(commands.load).not.toHaveBeenCalled();
+  await user.click(await screen.findByRole("option", { name: "Show skills" }));
+  expect(await screen.findByRole("option", { name: "review" })).toBeVisible();
+  expect(screen.getAllByRole("option")).toHaveLength(1);
+  await user.type(screen.getByRole("combobox"), "clock");
+  expect(await screen.findByText("No matching skills")).toBeVisible();
+  await user.keyboard("{Escape}");
+  input.focus();
+  await user.paste("reports/december $20");
+  await user.click(screen.getByRole("button", { name: "Chat options" }));
+  const choose = vi.spyOn(screen.getByLabelText("Choose attachments"), "click");
+  await user.click(await screen.findByRole("option", { name: /Files/ }));
+  expect(choose).toHaveBeenCalledOnce();
+  expect(input).toHaveTextContent("reports/december $20");
+});
+
+test("a price never loads skills, even when the digits are pasted", async () => {
+  const user = userEvent.setup();
+  const load = vi.fn(async () => []);
+  render(<MessageComposer commands={{ load }} onSend={vi.fn()} />);
+  const input = screen.getByRole("textbox", { name: "Message" });
+  input.focus();
+  await user.keyboard("$");
+  await user.paste("20");
+  expect(input).toHaveTextContent("$20");
+  expect(load).not.toHaveBeenCalled();
+});
+
+test("dollar stages a skill request even when a tool has the same name", async () => {
+  const user = userEvent.setup();
+  const send = vi.fn();
+  const commands = {
+    load: async () => [
+      { kind: "tool", name: "review" },
+      { kind: "skill", name: "review" },
+    ],
+  };
+  render(<MessageComposer commands={commands} onSend={send} />);
+  const input = screen.getByRole("textbox", { name: "Message" });
+  input.focus();
+  await user.keyboard("$review");
+  expect(await screen.findByRole("group", { name: "Skills" })).toBeVisible();
+  await user.keyboard("{Enter}");
+  expect(input).toHaveTextContent("skill review");
+  expect(send).not.toHaveBeenCalled();
+  await user.paste("Check my draft");
+  await user.keyboard("{Enter}");
+  expect(send).toHaveBeenCalledWith("[[skill:review]] Check my draft");
+});
+
+test("failed deliveries restore inline references in place", () => {
+  render(
+    <MessageComposer
+      commands={{ load: async () => [] }}
+      onSend={vi.fn()}
+      failedMessage={{
+        id: "lost",
+        content: "Check [[connection:Linear]] with [[skill:review]].",
+      }}
+    />,
+  );
+  expect(screen.getByRole("textbox")).toHaveTextContent(
+    "Check connection Linear with skill review.",
+  );
+});
+
+test("pasted Markdown stays unchanged in delivery and references in code stay literal", async () => {
+  const user = userEvent.setup();
+  const send = vi.fn();
+  const source =
+    "Check **[[tool:read_file]]** and `[[skill:plain]]` at https://example.org.\n\n```txt\n[[connection:example]]\n```";
+  render(<MessageComposer commands={{ load: async () => [] }} onSend={send} />);
+  const input = screen.getByRole("textbox", { name: "Message" });
+  input.focus();
+  await user.paste(source);
+  expect(input.querySelectorAll(".eve-lens-entity")).toHaveLength(1);
+  expect(input).toHaveTextContent("[[skill:plain]]");
+  expect(input).toHaveTextContent("[[connection:example]]");
+  await user.keyboard("{Enter}");
+  expect(send).toHaveBeenCalledWith(source);
+});
+
+test("sending a mixed draft preserves Markdown, newlines and reference source", async () => {
+  const user = userEvent.setup();
+  const send = vi.fn();
+  render(<MessageComposer commands={{ load: async () => [] }} onSend={send} />);
+  const input = screen.getByRole("textbox", { name: "Message" });
+  input.focus();
+  const source = "- [[skill:review]] 👩‍💻\n- مرحبا\n\n1. 漢字";
+  await user.paste(source.replaceAll("\n", "\r\n"));
+  expect(input).toHaveTextContent("• skill review");
+  await user.keyboard("{Enter}");
+  expect(send).not.toHaveBeenCalled();
+  expect(input).toHaveTextContent("2.");
+  await user.click(screen.getByRole("button", { name: "Send message" }));
+  expect(send).toHaveBeenCalledExactlyOnceWith(source + "\n2. ");
 });

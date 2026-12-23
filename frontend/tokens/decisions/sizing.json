@@ -38,6 +38,11 @@
         }
       },
       "icon": {
+        "inline": {
+          "$type": "dimension",
+          "$value": "{options.dimension.12}",
+          "$description": "Leading glyph beside an interface label in commands, activity and trace operations. Excludes standalone buttons and disclosure controls."
+        },
         "small": {
           "$type": "dimension",
           "$value": "{options.dimension.12}",
@@ -46,7 +51,7 @@
         "compact": {
           "$type": "dimension",
           "$value": "{options.dimension.14}",
-          "$description": "Compact icons paired with 14px interface labels at a 1:1 nominal size ratio."
+          "$description": "Compact control icons, including small icon buttons."
         },
         "default": {
           "$type": "dimension",
@@ -99,8 +104,8 @@
         },
         "reading": {
           "$type": "dimension",
-          "$value": "{options.dimension.864}",
-          "$description": "Maximum width for a centered reading column and its aligned controls."
+          "$value": "{options.dimension.640}",
+          "$description": "Maximum width shared by chat replies, the header and the composer."
         },
         "wide": {
           "$type": "dimension",

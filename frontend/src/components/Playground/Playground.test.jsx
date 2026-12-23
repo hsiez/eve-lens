@@ -504,12 +504,56 @@ test("keeps delegated agent activity and the parent reply in one conversation", 
   expect(screen.queryByText(/caught-up/)).toBeNull();
 });
 
-test("typesets agent Markdown while preserving literal user input and native message identity", () => {
+test("sent Markdown keeps references in prose, literal code, and safe links without loading remote images", () => {
+  const text = [
+    "Use **[[tool:read_file]]** with *care* at https://example.org/docs.",
+    "",
+    "[Guide](https://example.org/help) [Unsafe](javascript:alert) ![Diagram](https://example.org/pic)",
+    "",
+    "`[[skill:literal]]`",
+    "",
+    "```js",
+    "[[tool:literal]]",
+    "```",
+    "",
+    "<script>alert(1)</script>",
+  ].join("\n");
+  render(
+    <Playground
+      messages={[
+        { id: "user-code", role: "user", parts: [{ type: "text", text }] },
+      ]}
+    />,
+  );
+  const article = screen.getByRole("article", { name: "user message" });
+  const user = within(article);
+  expect(article.querySelectorAll(".eve-lens-entity")).toHaveLength(1);
+  expect(article.querySelector("strong [data-kind=tool]")).toHaveTextContent(
+    "read_file",
+  );
+  expect(user.getByText("care").tagName).toBe("EM");
+  expect(
+    user.getByRole("link", { name: "https://example.org/docs" }),
+  ).toHaveAttribute("href", "https://example.org/docs");
+  expect(user.getByRole("link", { name: "Guide" })).toHaveAttribute(
+    "rel",
+    "noopener noreferrer",
+  );
+  expect(user.queryByRole("link", { name: "Unsafe" })).toBeNull();
+  expect(user.getByText("[[skill:literal]]").tagName).toBe("CODE");
+  expect(user.getByRole("region", { name: "Code block" })).toHaveTextContent(
+    "[[tool:literal]]",
+  );
+  expect(article.querySelector("script,img")).toBeNull();
+  expect(article).toHaveTextContent("<script>alert(1)</script>");
+});
+
+test("typesets both message roles while preserving native message identity", () => {
   const messages = [
     {
       id: "user-md",
       role: "user",
-      parts: [{ type: "text", text: "Keep **this** literal." }],
+      parts: [{ type: "text", text: "Review **this** change." }],
     },
     {
       id: "agent-md",
@@ -526,9 +570,9 @@ test("typesets agent Markdown while preserving literal user input and native mes
   const { rerender } = render(<Playground messages={messages} />);
   expect(
     within(screen.getByRole("article", { name: "user message" })).getByText(
-      "Keep **this** literal.",
-    ),
-  ).toBeVisible();
+      "this",
+    ).tagName,
+  ).toBe("STRONG");
   const reply = screen.getByRole("article", { name: "assistant message" });
   expect(within(reply).getAllByRole("listitem")).toHaveLength(2);
   expect(within(reply).getByText("Read files").tagName).toBe("STRONG");

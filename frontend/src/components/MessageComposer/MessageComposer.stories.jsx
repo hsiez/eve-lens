@@ -192,3 +192,44 @@ export const AttachmentPreflight = {
     );
   },
 };
+
+export const Commands = {
+  decorators: [
+    (Story) => (
+      <div style={{ display: "grid", alignItems: "end", height: "80dvh" }}>
+        <Story />
+      </div>
+    ),
+  ],
+  render: () => (
+    <MessageComposer
+      onSend={async () => {}}
+      allowAttachments
+      commands={{
+        load: async () => [
+          { kind: "skill", name: "review", description: "Review a draft" },
+          {
+            kind: "tool",
+            name: "write_file",
+            description: "Edit a file",
+            requiresApproval: true,
+          },
+          {
+            kind: "connection",
+            name: "calendar",
+            description: "Read events",
+            protocol: "MCP",
+          },
+        ],
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Chat options" }),
+    );
+    await within(document.body).findByRole("option", {
+      name: /write_file/,
+    });
+  },
+};

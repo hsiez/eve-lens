@@ -484,6 +484,40 @@ paths:
               schema: {type: string, format: binary}
         '404':
           description: Preview unavailable
+  /agents/{agentId}/capabilities:
+    post:
+      operationId: inspectPlaygroundCapabilities
+      description: Reads static tools, static skills and configured connections from Eve info. May start or attach a runtime without creating a session or sending a turn.
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: Available command picker metadata. Connection sign-in status is unknown.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [kind, name]
+                  properties:
+                    kind: {type: string, enum: [tool, skill, connection]}
+                    name: {type: string}
+                    description: {type: string}
+                    requiresApproval: {type: boolean}
+                    protocol: {type: string}
+        "401": *a2
+        "403": *a3
+        "502":
+          description: Agent inventory unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /agents/{agentId}/attachments/preflight:
     post:
       operationId: preflightPlaygroundAttachments
