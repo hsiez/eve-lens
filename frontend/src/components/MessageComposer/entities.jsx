@@ -7,20 +7,24 @@ export const entityIcons = {
   connection: ConnectionIcon,
 };
 
-export function splitEntities(text, code = []) {
+const references = /\[\[(tool|skill|connection):([^\]\r\n]+)\]\]/g;
+const draftTokens = new RegExp(
+  references.source + "|^([ \\t]*)-(?=[ \\t])",
+  "gm",
+);
+
+export function splitEntities(text, code = [], draft = false) {
   const parts = [];
   let start = 0;
   let block = 0;
-  for (const match of text.matchAll(
-    /\[\[(tool|skill|connection):([^\]\r\n]+)\]\]/g,
-  )) {
-    while (block < code.length && code[block].end.offset <= match.index)
-      block++;
-    if (block < code.length && code[block].start.offset <= match.index)
-      continue;
-    if (match.index > start) parts.push(text.slice(start, match.index));
-    parts.push({ kind: match[1], name: match[2] });
-    start = match.index + match[0].length;
+  for (const match of text.matchAll(draft ? draftTokens : references)) {
+    const [raw, kind, name, indent] = match;
+    const index = match.index + (indent?.length ?? 0);
+    while (block < code.length && code[block].end.offset <= index) block++;
+    if (block < code.length && code[block].start.offset <= index) continue;
+    if (index > start) parts.push(text.slice(start, index));
+    parts.push(kind ? { kind, name } : { kind: "bullet", index });
+    start = match.index + raw.length;
   }
   if (start < text.length) parts.push(text.slice(start));
   return parts;

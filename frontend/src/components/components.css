@@ -3498,6 +3498,28 @@
   :where(.eve-lens-command-list .eve-lens-menu-item:not([data-highlighted])) {
     color: var(--eve-lens-text-secondary);
   }
+  :where(.eve-lens-draft-bullet > span) {
+    display: inline-block;
+    user-select: none;
+    color: var(--eve-lens-text-muted);
+  }
+  @keyframes eve-lens-dash-to-bullet {
+    from {
+      transform: scale(1.5, 0.32);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.eve-lens-draft-bullet[data-enter] > span) {
+      animation: eve-lens-dash-to-bullet var(--eve-lens-motion-duration-enter)
+        var(--eve-lens-motion-easing-enter);
+    }
+  }
+  .eve-lens-entity-editor::highlight(eve-lens-draft-marker) {
+    color: var(--eve-lens-text-muted);
+  }
   .eve-lens-entity-editor::highlight(eve-lens-draft-link) {
     color: var(--eve-lens-text-link);
     text-decoration: underline;
@@ -3515,6 +3537,7 @@
   :where(.eve-lens-entity-editor) {
     position: relative;
     white-space: break-spaces;
+    text-indent: var(--list-indent, 0) hanging each-line;
     overflow-wrap: anywhere;
     overflow-y: auto;
     font-variant-ligatures: none;

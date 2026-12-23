@@ -1,14 +1,11 @@
 import React, { useLayoutEffect, useRef } from "react";
+import { listEdit } from "./listEditing";
 import { draftHighlights, codeRanges } from "./draftMarkdown";
 import { Entity, entityIcons, splitEntities } from "./entities";
 
 function nodeText(node) {
   if (node.nodeName === "BR") return node.nextSibling ? "\n" : "";
   return node.dataset?.reference ?? node.textContent;
-}
-
-function serialize(root) {
-  return Array.from(root.childNodes, nodeText).join("");
 }
 
 function offsets(root, fallback) {
@@ -77,13 +74,27 @@ function createEditor(root, templates, onChange) {
   function snapshot() {
     return { text, ...offsets(root, caret) };
   }
-  function render(state, focus) {
+  function render(state, focus, animateAt) {
     text = state.text;
     caret = { start: state.start, end: state.end };
     previousType = undefined;
-    const code = text.includes("[[") ? codeRanges(text) : [];
-    const nodes = splitEntities(text, code).map((part) => {
+    const code =
+      text.includes("[[") || /^[ \t]*-[ \t]/m.test(text)
+        ? codeRanges(text)
+        : [];
+    const nodes = splitEntities(text, code, true).map((part) => {
       if (typeof part === "string") return part;
+      if (part.kind === "bullet") {
+        const node = root.ownerDocument.createElement("span");
+        node.className = "eve-lens-draft-bullet";
+        node.contentEditable = "false";
+        node.dataset.reference = "-";
+        const glyph = root.ownerDocument.createElement("span");
+        glyph.textContent = "•";
+        node.append(glyph);
+        if (part.index === animateAt) node.dataset.enter = "";
+        return node;
+      }
       const node = templates
         .querySelector('[data-kind="' + part.kind + '"]')
         .cloneNode(true);
@@ -100,8 +111,7 @@ function createEditor(root, templates, onChange) {
       select(root, caret, text.length);
     }
   }
-  function remember(type) {
-    const state = snapshot();
+  function remember(type, state = snapshot()) {
     const now = performance.now();
     if (
       !type ||
@@ -125,7 +135,7 @@ function createEditor(root, templates, onChange) {
     render(state, true);
     onChange(text);
   }
-  function replace(value, focus = true) {
+  function replace(value, focus = true, animateAt) {
     const { start, end } = remember();
     const after = start + value.length;
     render(
@@ -135,18 +145,82 @@ function createEditor(root, templates, onChange) {
         end: after,
       },
       focus,
+      animateAt,
     );
     onChange(text);
+  }
+  function editList(action) {
+    const next = listEdit(snapshot(), action);
+    if (!next) return false;
+    remember();
+    render(next, true);
+    onChange(text);
+    return true;
+  }
+  function updateDraft() {
+    const markers = [];
+    text = "";
+    for (const child of root.childNodes) {
+      if (child.dataset?.reference === "-") markers.push(text.length);
+      text += nodeText(child);
+    }
+    caret = offsets(root, caret);
+    onChange(text);
+    if (composing) return;
+    if (text.endsWith("\n") && root.lastChild?.nodeName !== "BR")
+      root.append(root.ownerDocument.createElement("br"));
+    if (markers.length || /^[ \t]*-[ \t]/m.test(text)) {
+      const expected = splitEntities(text, codeRanges(text), true).filter(
+        (part) => part.kind === "bullet",
+      );
+      if (
+        markers.length !== expected.length ||
+        expected.some((part, i) => part.index !== markers[i])
+      ) {
+        render({ text, ...caret }, true);
+        return;
+      }
+    }
+    highlights?.update(text);
   }
   function beforeInput(event) {
     if (composing || event.isComposing) return;
     const type = event.inputType;
+    if (type === "insertText" && event.data && event.cancelable) {
+      const state = snapshot();
+      const { start, end } = state;
+      if (
+        /[\r\n]/.test(event.data) ||
+        ((start === 0 || text[start - 1] === "\n") &&
+          (text.startsWith("[[", start) || text.startsWith("- ", start)))
+      ) {
+        event.preventDefault();
+        replace(event.data.replace(/\r\n?/g, "\n"));
+        return;
+      }
+      if (
+        event.data === " " &&
+        start === end &&
+        text[start - 1] === "-" &&
+        /^[ \t]*-$/.test(
+          text.slice(text.lastIndexOf("\n", start - 1) + 1, start),
+        )
+      ) {
+        event.preventDefault();
+        replace(" ", true, start - 1);
+        return;
+      }
+      remember(type, state);
+      return;
+    }
     if (type === "historyUndo" || type === "historyRedo") {
       event.preventDefault();
       restore(type === "historyUndo");
     } else if (type === "insertParagraph" || type === "insertLineBreak") {
       event.preventDefault();
-      replace("\n");
+      if (!editList("Enter")) replace("\n");
+    } else if (type === "deleteContentBackward" && editList("Backspace")) {
+      event.preventDefault();
     } else if (type.startsWith("format") || type === "insertFromDrop") {
       event.preventDefault();
     } else remember(type);
@@ -165,17 +239,12 @@ function createEditor(root, templates, onChange) {
         document.activeElement === root,
       );
     },
-    input() {
-      text = serialize(root);
-      if (!composing) highlights?.update(text);
-      caret = offsets(root, caret);
-      onChange(text);
-    },
+    input: updateDraft,
     composition(active) {
       if (active && !composing) remember();
       composing = active;
       if (active) highlights?.clear();
-      else highlights?.update(text);
+      else updateDraft();
     },
     blur() {
       caret = offsets(root, caret);
@@ -212,6 +281,19 @@ function createEditor(root, templates, onChange) {
         event.nativeEvent.keyCode === 229
       )
         return;
+      if (
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        ((event.key === "Tab" &&
+          editList(event.shiftKey ? "outdent" : "Tab")) ||
+          (event.key === "Enter" &&
+            !event.shiftKey &&
+            editList("numberedEnter")))
+      ) {
+        event.preventDefault();
+        return;
+      }
       if (
         event.key === "ArrowLeft" &&
         !event.metaKey &&

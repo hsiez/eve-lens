@@ -15,6 +15,19 @@ const styles = new Map([
   ["delete", "strike"],
 ]);
 
+export function listMarker(line) {
+  const match =
+    /^([ \t]*)([-+*]|\d{1,9}[.)])[ \t]+(\[[ xX]\](?:[ \t]+|$))?/.exec(line);
+  if (!match || /^\s*(?:[-*]\s*){3,}$/.test(line)) return;
+  const [prefix, indent, bullet, task] = match;
+  return {
+    prefix,
+    indent,
+    bullet,
+    task: Boolean(task),
+  };
+}
+
 export function codeRanges(text) {
   if (!/[\x60~]|^(?: {4}|\t)/m.test(text)) return [];
   const ranges = [];
@@ -30,6 +43,7 @@ export function draftHighlights(root) {
   if (!registry || !win.Highlight || !win.StaticRange) return;
   const active = [];
   let frame;
+  let hanging = "";
   function clear() {
     win.cancelAnimationFrame(frame);
     for (const [name, range] of active) {
@@ -39,9 +53,42 @@ export function draftHighlights(root) {
     }
     active.length = 0;
   }
+  function setIndent(marker) {
+    if (hanging === marker) return;
+    hanging = "";
+    root.style.removeProperty("--list-indent");
+    if (!marker) return;
+    const range = root.ownerDocument.createRange();
+    range.setStart(root, 0);
+    let remaining = marker.length;
+    for (const child of root.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE && child.length >= remaining) {
+        range.setEnd(child, remaining);
+        break;
+      }
+      remaining -= child.dataset?.reference?.length ?? child.textContent.length;
+    }
+    const width = range.getBoundingClientRect().width;
+    if (width) {
+      root.style.setProperty("--list-indent", width + "px");
+      hanging = marker;
+    }
+  }
   function draw(text) {
     const spans = [];
     visit(parser.parse(text), (node) => {
+      if (node.type === "listItem") {
+        const start = node.position.start.offset;
+        const marker = listMarker(
+          text.slice(start, node.position.end.offset).split("\n", 1)[0],
+        );
+        if (marker)
+          spans.push({
+            style: "marker",
+            start,
+            end: start + marker.prefix.length,
+          });
+      }
       const style = styles.get(node.type);
       if (
         !style ||
@@ -54,6 +101,14 @@ export function draftHighlights(root) {
         end: node.position.end.offset,
       });
     });
+    const first = spans[0];
+    const marker =
+      first?.style === "marker" &&
+      /^[ \t]*$/.test(text.slice(0, first.start)) &&
+      text.split("\n").every((line) => !line.trim() || listMarker(line))
+        ? text.slice(0, first.end)
+        : "";
+    setIndent(marker);
     if (!spans.length) return;
     let offset = 0;
     for (const child of root.childNodes) {
@@ -85,9 +140,12 @@ export function draftHighlights(root) {
       clear();
       if (
         text.length <= 16384 &&
-        /[\x60~*_#:@[]|www\.|^(?: {4}|\t)/im.test(text)
+        /[\x60~*_#:@[]|www\.|^[ \t]*(?:[-+]|\d+[.)])\s|^(?: {4}|\t)/im.test(
+          text,
+        )
       )
         frame = win.requestAnimationFrame(() => draw(text));
+      else setIndent("");
     },
   };
 }

@@ -251,6 +251,8 @@ export function MessageComposer({
           {turnActive
             ? "Agent turn active. Use Stop to interrupt. Your draft is kept."
             : "Enter to send. Shift+Enter for a new line."}
+          {commands &&
+            " Enter continues numbered lists. Shift+Enter continues any list. Leave the next item blank to exit. Tab indents and Shift+Tab outdents."}
         </p>
         <div
           className="eve-lens-composer-controls"

@@ -903,3 +903,19 @@ test("pasted Markdown stays unchanged in delivery and references in code stay li
   await user.keyboard("{Enter}");
   expect(send).toHaveBeenCalledWith(source);
 });
+
+test("sending a mixed draft preserves Markdown, newlines and reference source", async () => {
+  const user = userEvent.setup();
+  const send = vi.fn();
+  render(<MessageComposer commands={{ load: async () => [] }} onSend={send} />);
+  const input = screen.getByRole("textbox", { name: "Message" });
+  input.focus();
+  const source = "- [[skill:review]] 👩‍💻\n- مرحبا\n\n1. 漢字";
+  await user.paste(source.replaceAll("\n", "\r\n"));
+  expect(input).toHaveTextContent("• skill review");
+  await user.keyboard("{Enter}");
+  expect(send).not.toHaveBeenCalled();
+  expect(input).toHaveTextContent("2.");
+  await user.click(screen.getByRole("button", { name: "Send message" }));
+  expect(send).toHaveBeenCalledExactlyOnceWith(source + "\n2. ");
+});
