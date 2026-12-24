@@ -77,9 +77,12 @@
     padding-block-start: var(--eve-lens-space-inset-default);
   }
 
-  .architecture-details-grid > figure:not(:only-child)
-    :is(.architecture-details-tree-frame, .architecture-details-library-overlap) {
+  .architecture-details-grid > figure:not(:only-child) .architecture-details-tree-frame {
     zoom: var(--architecture-illustration-scale);
+  }
+
+  .architecture-details-grid .architecture-details-library-cutout {
+    border-color: var(--eve-lens-border-control);
   }
 
   .architecture-details-grid > figure:not(:only-child) > .architecture-details-scene {
@@ -257,16 +260,17 @@
 }
 
 .architecture-details-libraries {
-  --architecture-library-depth: var(--eve-lens-space-inset-default);
+  --library-scale: var(--architecture-illustration-scale, 1);
+  --architecture-library-depth: calc(var(--library-scale) * var(--eve-lens-space-inset-default));
 
   padding-block: var(--eve-lens-space-inset-tight)
     calc(var(--eve-lens-space-inset-tight) + var(--architecture-library-depth));
 }
 
 .architecture-details-library-overlap {
-  --architecture-overlap-offset: var(--eve-lens-size-control-compact);
+  --architecture-overlap-offset: calc(var(--library-scale) * var(--eve-lens-size-control-compact));
   --architecture-overlap-size: calc(
-    3 * var(--eve-lens-size-control-compact) + var(--eve-lens-space-inset-compact)
+    3 * var(--architecture-overlap-offset) + var(--library-scale) * var(--eve-lens-space-inset-compact)
   );
   --architecture-overlap-tracks: var(--architecture-overlap-offset)
     var(--architecture-overlap-size) var(--architecture-overlap-offset);
@@ -279,7 +283,7 @@
     var(--architecture-overlap-tracks) /
     var(--architecture-overlap-tracks);
   font-family: var(--eve-lens-font-data);
-  font-size: var(--eve-lens-font-size-ui);
+  font-size: calc(var(--library-scale) * var(--eve-lens-font-size-ui));
 }
 
 .architecture-details-library-overlap > [data-library="eve"] {
@@ -293,7 +297,8 @@
 .architecture-details-library-face {
   isolation: isolate;
   display: grid;
-  padding: var(--eve-lens-space-inset-tight) var(--eve-lens-space-inset-compact);
+  padding: calc(var(--library-scale) * var(--eve-lens-space-inset-tight))
+    calc(var(--library-scale) * var(--eve-lens-space-inset-compact));
   color: var(--eve-lens-text-muted);
   white-space: nowrap;
 }

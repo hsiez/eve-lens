@@ -16,6 +16,15 @@ try {
     await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
     await video.waitFor();
     assert.equal(await demo.count(), 0);
+    const libraries = page.getByRole("group", { name: "eve and Lens overlap" });
+    const card = page.getByRole("figure").filter({ has: libraries });
+    const illustration = await libraries.boundingBox();
+    const bounds = await card.boundingBox();
+    assert.ok(
+      illustration.x > bounds.x &&
+        illustration.x + illustration.width < bounds.x + bounds.width,
+      `Shared libraries diagram must fit inside the card at ${width}px`,
+    );
     const box = await video.boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= width);
     assert.ok(Math.abs(box.width / box.height - 0.8) < 0.01);
