@@ -61,7 +61,9 @@ export default function Home() {
       <dl className={`eve-lens-footprint ${linked.variable}`} aria-label="Lens footprint">
         <div>
           <dt>Compressed package</dt>
-          <dd>~1 <span>MB</span></dd>
+          <dd className="eve-lens-package-size">
+            <span>~</span>1 <span>MB</span>
+          </dd>
         </div>
         <div>
           <dt>eve config changes required</dt>

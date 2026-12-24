@@ -391,8 +391,20 @@
   white-space: nowrap;
 }
 
-.eve-lens-footprint dd span {
-  font-size: 0.65em;
+.eve-lens-package-size {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  column-gap: var(--eve-lens-space-gap-tight);
+}
+
+.eve-lens-package-size > span:first-child {
+  justify-self: end;
+}
+
+.eve-lens-package-size > span:last-child {
+  justify-self: start;
+  font-size: 0.5em;
 }
 
 .eve-lens-footprint dt {
