@@ -29,13 +29,18 @@ the reusable components and design-system stylesheet. Add components to that
 package boundary when the website needs them. Marketing styles live in
 `app/demo.css`, and their decisions live in `../frontend/tokens/decisions`.
 
-The demo keeps the three sample tabs pinned. The plus button uses the shared
+Below 52rem wide or on coarse-pointer screens under 32rem tall, the silent 4:5 demo loops while fully inside the viewport’s safe area. Scrolling it partially offscreen returns it to the opening desktop overview.
+Tap the loop or press Space while focused to pause or resume. With reduced motion enabled, playback starts only on request.
+See [the video project](../video/README.md) to recapture and render it.
+
+On wider screens the demo keeps the three sample tabs pinned. The plus button uses the shared
 `TabHome` launcher and workspace reducer. Fresh chats let visitors choose an
 agent and use canned replies. Only the recorded sample reply links to its trace.
 
-With the website running, check both desktop and mobile navigation from the
+With the website running, check desktop navigation and mobile playback from the
 repository root using `node frontend/scripts/check-marketing-demo.mjs`. The
 script accepts an optional local URL when the site runs on a different port.
+Set `CHROME` to a local Chromium executable with H.264 support if the bundled browser cannot play the MP4.
 
 ## Vercel
 

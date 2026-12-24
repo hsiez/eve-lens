@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import axe from "axe-core";
 import { chromium } from "playwright";
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   const errors = [];
@@ -10,10 +10,166 @@ try {
   const demo = page.locator(".eve-lens-demo:visible");
   const button = (name) => demo.getByRole("button", { name, exact: true });
   const tab = (name) => demo.getByRole("tab", { name, exact: true });
-  for (const width of [1280, 390]) {
+  const video = page.locator(".eve-lens-demo-section video");
+  for (const width of [320, 390, 561, 831]) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
+    await video.waitFor();
+    assert.equal(await demo.count(), 0);
+    const libraries = page.getByRole("img", { name: "eve and Lens overlap" });
+    const card = page.getByRole("figure").filter({ has: libraries });
+    const illustration = await libraries.boundingBox();
+    const bounds = await card.boundingBox();
+    assert.ok(
+      illustration.x > bounds.x &&
+        illustration.x + illustration.width < bounds.x + bounds.width,
+      `Shared libraries diagram must fit inside the card at ${width}px`,
+    );
+    const artwork = await libraries.evaluate((svg) => {
+      const frame = svg.getBoundingClientRect();
+      return [...svg.querySelectorAll("rect, text")].map((part) => {
+        const rect = part.getBoundingClientRect();
+        return {
+          name: part.textContent || "overlap",
+          inside:
+            rect.left >= frame.left &&
+            rect.right <= frame.right &&
+            rect.top >= frame.top &&
+            rect.bottom <= frame.bottom &&
+            rect.width > 0 &&
+            rect.height > 0,
+        };
+      });
+    });
+    assert.deepEqual(
+      artwork.filter((part) => part.inside).map((part) => part.name),
+      ["overlap", "eve", "Lens"],
+      `Shared diagram must show its overlap and labels at ${width}px`,
+    );
+    const box = await video.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width);
+    assert.ok(Math.abs(box.width / box.height - 0.8) < 0.01);
+    assert.ok(
+      await video.evaluate(
+        (node) =>
+          node.paused &&
+          !node.autoplay &&
+          !node.controls &&
+          node.playsInline &&
+          node.loop,
+      ),
+    );
+  }
+  const playback = page.getByRole("button", {
+    name: "Play or pause Lens demo",
+  });
+  await playback.click();
+  await page.waitForFunction(
+    () => document.querySelector("video").currentTime > 0,
+  );
+  await playback.press("Space");
+  assert.ok(await video.evaluate((node) => node.paused));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const [width, height] of [
+    [390, 720],
+    [740, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
+    await video.waitFor();
+    const center = () =>
+      video.evaluate((node) => node.scrollIntoView({ block: "center" }));
+    const partial = () =>
+      video.evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        window.scrollBy(0, rect.top + rect.height / 2);
+      });
+    const waitForPlayback = () =>
+      page.waitForFunction(() => {
+        const clip = document.querySelector(".eve-lens-demo-section video");
+        return clip?.muted && clip.currentTime > 0 && !clip.paused;
+      });
+    await partial();
+    await page.waitForFunction(
+      () => document.querySelector("video").readyState >= 1,
+    );
+    assert.ok(
+      await video.evaluate(
+        (node) => node.paused && node.currentTime === 0 && !node.autoplay,
+      ),
+    );
+    await center();
+    await waitForPlayback();
+    await video.evaluate((node) => {
+      node.currentTime = 12;
+    });
+    await partial();
+    await page.waitForFunction(() => {
+      const clip = document.querySelector(".eve-lens-demo-section video");
+      return clip.paused && clip.currentTime === 0;
+    });
+    await center();
+    await waitForPlayback();
+    assert.ok(await video.evaluate((node) => node.currentTime < 1));
+    await playback.click();
+    await partial();
+    await page.waitForFunction(
+      () => document.querySelector("video").currentTime === 0,
+    );
+    await center();
+    await video.evaluate(
+      (node) =>
+        new Promise((resolve) => {
+          const observer = new IntersectionObserver(
+            ([entry]) => {
+              if (entry.intersectionRatio < 1) return;
+              observer.disconnect();
+              resolve();
+            },
+            { threshold: 1 },
+          );
+          observer.observe(node);
+        }),
+    );
+    assert.ok(await video.evaluate((node) => node.paused));
+  }
+  const phone = await browser.newPage({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 844, height: 390 },
+  });
+  await phone.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      document.documentElement.style.setProperty("--site-safe-bottom", "34px");
+      window.dispatchEvent(new Event("resize"));
+    });
+  });
+  await phone.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
+  const landscape = phone.locator(".eve-lens-demo-section video");
+  await landscape.evaluate((clip) => clip.scrollIntoView({ block: "center" }));
+  await phone.waitForFunction(
+    () => document.querySelector("video").currentTime > 0,
+  );
+  await landscape.evaluate((clip) => {
+    window.scrollBy(
+      0,
+      clip.getBoundingClientRect().bottom - (window.innerHeight - 16),
+    );
+  });
+  await phone.waitForFunction(() => {
+    const clip = document.querySelector("video");
+    return clip.paused && clip.currentTime === 0;
+  });
+  const frame = await landscape.boundingBox();
+  assert.ok(frame.y >= 0 && frame.y + frame.height <= 390);
+  await phone.close();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [1280, 832]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
     await demo.locator('tr[data-row-kind="trace"]').first().waitFor();
+    assert.equal(await video.count(), 0);
     await tab("Trace view").click();
     const stats = demo.getByRole("group", { name: "Trace stats" });
     await stats.waitFor();

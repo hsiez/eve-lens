@@ -427,6 +427,18 @@ const sampleSessions = [
   },
 ];
 
+const captureCommands = process.env.NEXT_PUBLIC_LENS_CAPTURE === "1"
+  ? {
+      load: async () => [
+        { kind: "skill", name: "verify-deploy" },
+        { kind: "skill", name: "review-changes" },
+        { kind: "tool", name: "read_logs" },
+        { kind: "connection", name: "GitHub", protocol: "MCP" },
+        { kind: "connection", name: "Vercel", protocol: "MCP" },
+      ],
+    }
+  : undefined;
+
 function DemoChat({
   sessionId,
   onOpenTrace,
@@ -438,7 +450,7 @@ function DemoChat({
 }) {
   const [agentId, setAgentId] = useState(sessionId ? sampleAgent.id : "");
   const [messages, setMessages] = useState(() =>
-    sessionId ? initialMessages : [],
+    sessionId && !captureCommands ? initialMessages : [],
   );
 
   async function sendMessage(message: unknown) {
@@ -448,6 +460,10 @@ function DemoChat({
         : Array.isArray(message)
           ? message
           : [];
+    if (captureCommands) {
+      setMessages([{ id: "user-1", role: "user", parts }, initialMessages[1]]);
+      return;
+    }
     setMessages((current) => [
       ...current,
       { id: `user-${current.length}`, role: "user", parts },
@@ -467,6 +483,7 @@ function DemoChat({
   return (
     <div className="eve-lens-home-live-playground">
       <UiPlayground
+        commands={captureCommands}
         messages={messages.map((message) =>
           message.id === "sample-response"
             ? {

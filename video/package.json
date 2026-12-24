@@ -1,0 +1,16 @@
+{
+  "name": "lens-demo-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "capture": "node capture.mjs",
+    "render": "remotion render index.jsx Lens ../website/public/lens-demo.mp4 --codec=h264 --crf=21 --concurrency=3 --muted",
+    "poster": "remotion still index.jsx Lens ../website/public/lens-demo.jpg --frame=0"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "remotion": "4.0.551",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  }
+}

@@ -60,6 +60,11 @@
     "system": "Selected trace request",
     "cleanup": "Abort request controller and invalidate stale result delivery."
   },
+  "website/app/components/EveLensSite.tsx#EveLensSite.useEffect": {
+    "count": 1,
+    "system": "Mobile video playback and browser viewport intersection",
+    "cleanup": "Disconnect the observer, pause and rewind the captured video when the layout or motion preference changes or the site unmounts."
+  },
   "website/app/components/LocalMachineDiagram.tsx#LocalMachineDiagram.useEffect": {
     "count": 2,
     "system": "Browser intersection observer, visibility and motion preference listeners, and playback clock for the architecture diagram",

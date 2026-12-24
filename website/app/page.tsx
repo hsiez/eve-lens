@@ -47,7 +47,7 @@ export default function Home() {
               Beta
             </span>
           </div>
-          <p>The local workbench for eve agents.</p>
+          <p>The local GUI for eve agents.</p>
           <div className="eve-lens-start">
             <LaunchCommand packageName={name} repository={repository} />
             <div className="eve-lens-requirements">
@@ -58,10 +58,12 @@ export default function Home() {
         </header>
       }
     >
-      <dl className="eve-lens-footprint" aria-label="Lens footprint">
+      <dl className={`eve-lens-footprint ${linked.variable}`} aria-label="Lens footprint">
         <div>
           <dt>Compressed package</dt>
-          <dd>~1 MB</dd>
+          <dd className="eve-lens-package-size">
+            <span>~</span>1 <span>MB</span>
+          </dd>
         </div>
         <div>
           <dt>eve config changes required</dt>
@@ -73,17 +75,29 @@ export default function Home() {
         </div>
       </dl>
       <WorkbenchArchitecture />
-      <footer className="eve-lens-footer">
-        <p>
-          <a href={`https://www.npmjs.com/package/${name}/v/${version}`}>
-            v{version}
-          </a>{" "}·{" "}
-          <a href={repository}>Open source on GitHub ↗</a> ·{" "}
-          <a href={`${repository}/blob/main/LICENSE`}>MIT license</a>
-        </p>
-        <p>
-          Lens is an independent project, unaffiliated with eve or Vercel.
-        </p>
+      <footer id="footer" className={`eve-lens-footer ${linked.variable}`}>
+        <div className="eve-lens-footer-brand">
+          <a href="#" aria-label="Lens, back to top" className="eve-lens-wordmark">
+            LENS
+          </a>
+          <a
+            className="eve-lens-release"
+            href={`https://www.npmjs.com/package/${name}/v/${version}`}
+          >
+            npm v{version} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <nav aria-label="Project">
+          <a href={repository}>GitHub <span aria-hidden="true">↗</span></a>
+          <a href={`${repository}/blob/main/CHANGELOG.md`}>Changelog</a>
+          <a href={`${repository}/blob/main/LICENSE`} aria-label="MIT license">
+            MIT<span> license</span>
+          </a>
+        </nav>
+        <div className="eve-lens-footer-notice">
+          <span>© 2026 H5</span>
+          <span>Lens is an independent project, unaffiliated with eve or Vercel.</span>
+        </div>
       </footer>
     </EveLensSite>
   );

@@ -1,3 +1,9 @@
+html {
+  --site-safe-top: env(safe-area-inset-top, 0px);
+  --site-safe-bottom: env(safe-area-inset-bottom, 0px);
+  scroll-padding-block: var(--site-safe-top) var(--site-safe-bottom);
+}
+
 .eve-lens-site {
   --site-page-gutter: var(--eve-lens-space-inset-spacious);
   --site-section-spacing: clamp(
@@ -7,8 +13,10 @@
   );
   container: eve-lens-site / inline-size;
   min-height: 100dvh;
-  padding-block-start: var(--eve-lens-space-inset-generous);
-  padding-inline: var(--site-page-gutter);
+  padding-top: calc(var(--site-safe-top) + var(--eve-lens-space-inset-generous));
+  padding-bottom: var(--site-safe-bottom);
+  padding-left: calc(env(safe-area-inset-left, 0px) + var(--site-page-gutter));
+  padding-right: calc(env(safe-area-inset-right, 0px) + var(--site-page-gutter));
   background: var(--eve-lens-surface-page);
   color: var(--eve-lens-text-primary);
 }
@@ -54,6 +62,43 @@
     margin-inline: calc(-1 * var(--site-page-gutter));
     border-inline: 0;
     border-radius: 0;
+  }
+}
+
+@media (width < 52rem), (pointer: coarse) and (height < 32rem) {
+  .eve-lens-demo-section {
+    inline-size: auto;
+    block-size: auto;
+    aspect-ratio: 4 / 5;
+    --available-height: calc(100svh - var(--site-safe-top) - var(--site-safe-bottom));
+    margin-inline: max(var(--site-page-gutter) / -2, 50% - 0.38 * var(--available-height));
+    padding: 0;
+    border: 0;
+    border-radius: var(--eve-lens-size-radius-panel);
+  }
+
+  .eve-lens-demo-section .eve-lens-demo {
+    display: none;
+  }
+
+  .eve-lens-demo-loop {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .eve-lens-demo-loop:focus-visible {
+    outline: var(--eve-lens-size-focus-outline) solid var(--eve-lens-focus-ring);
+    outline-offset: calc(-1 * var(--eve-lens-size-focus-outline));
+  }
+
+  .eve-lens-demo-loop video {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 }
 
@@ -266,7 +311,7 @@
 
 @media (width <= 35rem) {
   .eve-lens-site {
-    padding-block-start: var(--eve-lens-space-inset-spacious);
+    padding-top: calc(var(--site-safe-top) + var(--eve-lens-space-inset-spacious));
   }
 
   .eve-lens-intro {
@@ -296,16 +341,6 @@
   }
 }
 
-.eve-lens-footer a {
-  color: var(--eve-lens-text-secondary);
-  text-decoration: underline;
-  text-underline-offset: var(--eve-lens-space-gap-tight);
-}
-
-.eve-lens-footer a:hover {
-  color: var(--eve-lens-text-primary);
-}
-
 :is(.eve-lens-start, .eve-lens-footer) a:focus-visible {
   outline: var(--eve-lens-size-focus-outline) solid var(--eve-lens-focus-ring);
   outline-offset: var(--eve-lens-size-border-control);
@@ -318,54 +353,183 @@
 }
 
 .eve-lens-footprint {
+  --stat-divider: var(--eve-lens-size-border-control) dashed var(--eve-lens-border-default);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--eve-lens-space-gap-related);
   margin-block: var(--site-section-spacing) 0;
-  text-align: start;
+  border-block: var(--stat-divider);
+  text-align: center;
 }
 
 .eve-lens-footprint > div {
+  position: relative;
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: var(--eve-lens-space-gap-related);
+  gap: var(--eve-lens-space-gap-group);
+  padding: var(--eve-lens-space-inset-generous) var(--eve-lens-space-inset-default);
+}
+
+.eve-lens-footprint > div + div::before {
+  content: "";
+  position: absolute;
+  inset-block: calc(-1 * var(--eve-lens-space-gap-group));
+  inset-inline-start: 0;
+  border-inline-start: var(--stat-divider);
 }
 
 .eve-lens-footprint dd {
   grid-row: 1;
   margin: 0;
-  font-family: var(--eve-lens-font-data);
+  font-family: var(--wordmark-linked), var(--eve-lens-font-data);
   font-size: clamp(
-    var(--eve-lens-font-size-context-heading),
-    4vw,
-    var(--eve-lens-font-size-marketing-heading-compact)
+    var(--eve-lens-font-size-marketing-heading-compact),
+    5cqi,
+    var(--eve-lens-font-size-marketing-heading)
   );
-  line-height: var(--eve-lens-font-line-height-marketing-heading);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.eve-lens-package-size {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  column-gap: var(--eve-lens-space-gap-tight);
+}
+
+.eve-lens-package-size > span:first-child {
+  justify-self: end;
+}
+
+.eve-lens-package-size > span:last-child {
+  justify-self: start;
+  font-size: 0.5em;
 }
 
 .eve-lens-footprint dt {
   color: var(--eve-lens-text-secondary);
-  font-size: var(--eve-lens-font-size-ui);
+  font-size: var(--eve-lens-font-size-body);
   text-wrap: balance;
 }
 
-@container eve-lens-site (width < 32rem) {
+@container eve-lens-site (width < 44rem) {
+  .eve-lens-footprint {
+    position: relative;
+    grid-template-columns: 1fr;
+    border-block: 0;
+  }
+
+  .eve-lens-footprint::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 44%;
+    border-inline-start: var(--stat-divider);
+  }
+
+  .eve-lens-footprint > div {
+    grid-template-columns: 44% 1fr;
+    grid-template-rows: auto;
+    align-items: center;
+    padding: var(--eve-lens-space-inset-spacious) 0;
+  }
+
+  .eve-lens-footprint > div + div::before {
+    inset: 0 0 auto;
+    border-inline-start: 0;
+    border-block-start: var(--stat-divider);
+  }
+
+  .eve-lens-footprint dd {
+    grid-column: 1;
+    font-size: min(11cqi, var(--eve-lens-font-size-marketing-heading-compact));
+  }
+
   .eve-lens-footprint dt {
-    font-size: var(--eve-lens-font-size-caption);
+    text-align: start;
   }
 }
 
 .eve-lens-footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--eve-lens-space-gap-section) var(--eve-lens-space-gap-group);
+  padding-block: var(--eve-lens-space-inset-spacious);
+}
+
+.eve-lens-footer-brand {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+}
+
+.eve-lens-footer nav {
+  display: flex;
+  align-self: end;
+  gap: var(--eve-lens-space-gap-section);
+}
+
+.eve-lens-footer .eve-lens-wordmark {
+  font-size: var(--eve-lens-font-size-marketing-heading-compact);
+  color: var(--eve-lens-text-primary);
+}
+
+.eve-lens-footer-notice {
+  grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--eve-lens-space-gap-related);
-  border-block-start: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
-  padding-block: var(--eve-lens-space-gap-section);
+  gap: var(--eve-lens-space-gap-related) var(--eve-lens-space-gap-section);
+  border-block-start: var(--eve-lens-size-border-control) dashed var(--eve-lens-border-default);
+  padding-block-start: var(--eve-lens-space-gap-section);
+  font-size: var(--eve-lens-font-size-caption);
+  text-wrap: pretty;
 }
 
-.eve-lens-footer p {
-  margin: 0;
+.eve-lens-footer a {
+  display: block;
+  align-content: center;
+  min-block-size: var(--eve-lens-size-control-comfortable);
+  color: var(--eve-lens-text-secondary);
+  text-decoration: none;
+}
+
+.eve-lens-footer .eve-lens-release {
+  font-size: var(--eve-lens-font-size-caption);
+}
+
+.eve-lens-footer .eve-lens-release,
+.eve-lens-footer a [aria-hidden] {
+  font-family: var(--eve-lens-font-data);
+}
+
+.eve-lens-footer a:not(.eve-lens-wordmark):hover {
+  color: var(--eve-lens-text-primary);
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + var(--eve-lens-space-gap-related) + var(--eve-lens-space-gap-tight)) /
+    100% var(--eve-lens-size-border-control) no-repeat;
+}
+
+@container eve-lens-site (width < 27rem) {
+  .eve-lens-footer,
+  .eve-lens-footer nav {
+    column-gap: var(--eve-lens-space-gap-related);
+  }
+
+  .eve-lens-footer nav {
+    font-size: var(--eve-lens-font-size-caption);
+  }
+}
+
+@container eve-lens-site (width < 22rem) {
+  .eve-lens-footer a [aria-hidden] {
+    display: none;
+  }
+}
+
+@container eve-lens-site (width < 20rem) {
+  .eve-lens-footer nav a span:not([aria-hidden]) {
+    display: none;
+  }
 }
 
 .eve-lens-details {
