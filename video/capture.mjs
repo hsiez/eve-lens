@@ -7,8 +7,8 @@ await mkdir("public", { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
   const page = await browser.newPage({
-    viewport: { width: 960, height: 900 },
-    deviceScaleFactor: 3,
+    viewport: { width: 1280, height: 960 },
+    deviceScaleFactor: 2,
     reducedMotion: "reduce",
     timezoneId: "UTC",
   });
@@ -35,13 +35,11 @@ try {
     });
   };
   await demo.locator('tr[data-row-kind="trace"]').first().waitFor();
-  await page.addStyleTag({
-    content: ".eve-lens-demo { --eve-lens-size-panel-reading: 320px; }",
-  });
   await demo.getByRole("tab", { name: "Chat", exact: true }).click();
   await demo.evaluate((node) => node.scrollIntoView({ block: "center" }));
   const editor = demo.getByRole("textbox", { name: "Message" });
   await button("Chat options").waitFor();
+  await shot("start");
   await button("Chat options").click();
   await option("Files").waitFor();
   await shot("menu");
@@ -88,20 +86,10 @@ try {
   await demo.getByRole("treeitem", { name: /read_logs/ }).waitFor();
   await shot("trace");
   await button("Timeline").click();
-  const narrow = await page.addStyleTag({
-    content:
-      ".eve-lens-home-trace-page-viewer { width: 380px; } .eve-lens-span-timeline { --timeline-operations-width: 220px; }",
-  });
   await shot("timeline");
   await button("Close span inspector").click();
   await shot("waterfall");
   await demo.getByText("read_logs", { exact: true }).first().click();
-  await narrow.evaluate((node) => node.remove());
-  await button("Tree").click();
-  await page.addStyleTag({
-    content:
-      ".eve-lens-home-trace-page-viewer { --trace-outline-width: 566px; }",
-  });
   const pre = demo.locator(".eve-lens-trace-raw-panel pre");
   await pre.evaluate((node) => (node.scrollTop = node.scrollHeight));
   await shot("result");

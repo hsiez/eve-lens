@@ -11,7 +11,7 @@ import {
 } from "remotion";
 
 const fps = 24;
-const seconds = 24;
+const seconds = 32;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" };
 const ease = Easing.bezier(0.45, 0, 0.18, 1);
 const move = (t, keys) =>
@@ -22,157 +22,158 @@ const move = (t, keys) =>
     { ...clamp, easing: ease },
   );
 const shots = [
-  [0, "menu"],
-  [1.8, "file"],
-  [2.6, "commands"],
-  [4.4, "skills"],
-  [6.2, "skill"],
-  [6.9, "connections"],
-  [8.8, "ready"],
-  [9.5, "draft"],
-  [11.4, "reply"],
-  [14.9, "trace"],
-  [17.2, "waterfall"],
-  [19.9, "timeline"],
-  [21.1, "result"],
+  [0, "trace"],
+  [1.8, "start"],
+  [3.45, "menu"],
+  [5.1, "file"],
+  [5.9, "commands"],
+  [7.4, "skills"],
+  [9, "skill"],
+  [9.65, "connections"],
+  [11.4, "ready"],
+  [12.1, "draft"],
+  [14.7, "reply"],
+  [18.8, "trace"],
+  [21.3, "waterfall"],
+  [25.6, "timeline"],
+  [26.9, "result"],
+  [31.4, "trace"],
+];
+
+const overview = [527, 319.5, 1054];
+const camera = [
+  [0, ...overview],
+  [0.75, ...overview],
+  [1.8, 747, 288, 614],
+  [3.35, 375, 410, 346],
+  [3.5, 375, 410, 346],
+  [4.6, 355, 347, 370],
+  [5.05, 355, 347, 370],
+  [5.85, 345, 424, 316],
+  [11.35, 345, 424, 316],
+  [12.55, 392, 363, 414],
+  [13.25, 392, 363, 414],
+  [14.6, 676, 370, 414],
+  [14.7, 676, 370, 414],
+  [15.65, 647, 256, 434],
+  [16.25, 647, 256, 434],
+  [17.9, 366, 264, 400],
+  [18.75, 366, 264, 400],
+  [19.8, 192, 291, 382],
+  [21.5, 192, 291, 382],
+  [22.85, 247, 312, 494],
+  [23.2, 247, 312, 494],
+  [24.9, 553, 312, 365],
+  [25.65, 553, 312, 365],
+  [26.8, 226, 373, 409],
+  [27.3, 226, 373, 409],
+  [28.65, 450, 404, 366],
+  [29.65, 450, 404, 366],
+  [31.2, ...overview],
+  [32, ...overview],
 ];
 
 const cursor = [
-  [0, 505, 425],
-  [0.45, 505, 425],
-  [1.7, 362, 196],
-  [1.9, 362, 196],
-  [2.55, 417, 525],
-  [3.4, 417, 525],
-  [4.2, 378, 418],
-  [6.1, 383, 385],
-  [6.3, 383, 385],
-  [7, 457, 454],
-  [8.65, 365, 413],
-  [8.9, 365, 413],
-  [9.7, 520, 537],
-  [11.25, 598, 581],
-  [11.5, 598, 581],
-  [13.3, 561, 439],
-  [14.8, 309, 390],
-  [14.9, 309, 390],
-  [15, 216, 374],
-  [15.7, 216, 374],
-  [17.1, 355, 171],
-  [17.4, 355, 171],
-  [18.6, 314, 301],
-  [19.8, 266, 329],
-  [20.1, 266, 329],
-  [21, 310, 447],
+  [0, 545, 328],
+  [0.55, 545, 328],
+  [1.7, 807, 30],
+  [1.86, 807, 30],
+  [3.32, 232, 581],
+  [3.53, 232, 581],
+  [4.96, 255, 196],
+  [5.15, 255, 196],
+  [5.9, 306, 534],
+  [7.6, 306, 534],
+  [8.9, 274, 385],
+  [9.1, 274, 385],
+  [9.7, 319, 452],
+  [11.3, 259, 414],
+  [11.5, 259, 414],
+  [12.7, 407, 560],
+  [14.6, 822, 581],
+  [14.8, 822, 581],
+  [15.8, 702, 269],
+  [16.3, 702, 269],
+  [18.66, 212, 341],
+  [18.85, 212, 341],
+  [19.63, 118, 360],
+  [21.2, 355, 171],
+  [21.4, 355, 171],
+  [22.65, 88, 333],
+  [23, 88, 333],
+  [25.3, 525, 329],
+  [25.65, 525, 329],
+  [26.7, 301, 492],
+  [28.9, 546, 552],
+  [29.8, 546, 552],
+  [31.3, 1000, 171],
+  [31.45, 1000, 171],
 ];
 
-function framing(t) {
-  if (t < 11.4) {
-    const width = move(t, [
-      [1.8, 400],
-      [2.5, 352],
-      [9.5, 352],
-      [11.4, 360],
-    ]);
-    return [464 - width / 2, 622 - width * 1.25, width];
-  }
-  if (t < 14.9)
-    return [
-      284,
-      move(t, [
-        [11.4, 125],
-        [12, 52],
-      ]),
-      360,
-    ];
-  if (t < 21.1) return [1, 147, 380];
-  return [577, 201, 336];
-}
-
-function Scene({ t }) {
-  const name = shots.filter(([start]) => start <= t).at(-1)[1];
-  const [left, top, width] = framing(t);
-  const position = (axis) =>
+function coordinates(t, keys) {
+  return keys[0].slice(1).map((_, i) =>
     move(
       t,
-      cursor.map((point) => [point[0], point[axis]]),
-    );
-  const press = Math.max(
-    0,
-    ...[1.8, 6.2, 8.8, 11.4, 14.9, 17.2, 19.9].map(
-      (at) => 1 - Math.abs(t - at) / 0.17,
+      keys.map((row) => [row[0], row[i + 1]]),
     ),
-  );
-  return (
-    <AbsoluteFill
-      style={{
-        transformOrigin: "top left",
-        transform: `scale(${864 / width}) translate(${-left}px, ${-top}px)`,
-      }}
-    >
-      <Img
-        src={staticFile(name + ".png")}
-        style={{ width: 928, height: 639, flexShrink: 0 }}
-      />
-      <svg
-        width="17"
-        height="21"
-        viewBox="0 0 19 23"
-        style={{
-          position: "absolute",
-          left: position(1),
-          top: position(2),
-          transformOrigin: "top left",
-          transform: `scale(${1 - press * 0.24})`,
-          opacity: move(t, [
-            [0, 0],
-            [0.4, 1],
-            [2, 1],
-            [2.5, 0],
-            [4.6, 0],
-            [5, 1],
-            [11.5, 1],
-            [11.75, 0],
-            [13, 0],
-            [13.4, 1],
-            [14.9, 1],
-            [14.94, 0],
-            [15.2, 0],
-            [15.5, 1],
-            [20, 1],
-            [20.6, 0],
-          ]),
-        }}
-      >
-        <path
-          d="M1 1L17 13L10 14L13 20L9 22L6 15L1 20Z"
-          fill="white"
-          stroke="#111"
-          strokeWidth="1.3"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </AbsoluteFill>
   );
 }
 
 function Demo() {
   const t = useCurrentFrame() / fps;
+  const name = shots.filter(([start]) => start <= t).at(-1)[1];
+  const [cx, cy, width] = coordinates(t, camera);
+  const [x, y] = coordinates(t, cursor);
+  const zoom = 864 / width;
+  const press = Math.max(
+    0,
+    ...[1.8, 3.45, 5.1, 9, 11.4, 14.7, 18.8, 21.3, 25.6, 31.4].map(
+      (at) => 1 - Math.abs(t - at) / 0.16,
+    ),
+  );
   return (
-    <AbsoluteFill>
-      <Scene t={t} />
-      {t > 23.5 && (
-        <AbsoluteFill
+    <AbsoluteFill style={{ backgroundColor: "#1b1b1b" }}>
+      <AbsoluteFill
+        style={{
+          transformOrigin: "top left",
+          transform: `translate(432px,540px) scale(${zoom}) translate(${-cx}px,${-cy}px)`,
+        }}
+      >
+        <Img
+          src={staticFile(name + ".png")}
+          style={{ width: 1054, height: 639, flexShrink: 0 }}
+        />
+        <svg
+          width="17"
+          height="21"
+          viewBox="0 0 19 23"
           style={{
+            position: "absolute",
+            left: x,
+            top: y,
+            transformOrigin: "top left",
+            transform: `scale(${Math.max(1, 1.55 / zoom) * (1 - press * 0.24)})`,
             opacity: move(t, [
-              [23.5, 0],
-              [23.95, 1],
+              [0, 0],
+              [0.45, 1],
+              [5.2, 1],
+              [5.75, 0],
+              [7.55, 0],
+              [7.95, 1],
+              [31.45, 1],
+              [31.95, 0],
             ]),
           }}
         >
-          <Scene t={0} />
-        </AbsoluteFill>
-      )}
+          <path
+            d="M1 1L17 13L10 14L13 20L9 22L6 15L1 20Z"
+            fill="white"
+            stroke="#111"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 }
