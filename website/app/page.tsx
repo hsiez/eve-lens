@@ -75,17 +75,36 @@ export default function Home() {
         </div>
       </dl>
       <WorkbenchArchitecture />
-      <footer className="eve-lens-footer">
-        <p>
-          <a href={`https://www.npmjs.com/package/${name}/v/${version}`}>
-            v{version}
-          </a>{" "}·{" "}
-          <a href={repository}>Open source on GitHub ↗</a> ·{" "}
+      <footer id="footer" className={`eve-lens-footer ${linked.variable}`}>
+        <div className="eve-lens-footer-brand">
+          <a href="#" aria-label="Lens, back to top" className="eve-lens-wordmark">
+            LENS
+          </a>
+          <a
+            className="eve-lens-release"
+            href={`https://www.npmjs.com/package/${name}/v/${version}`}
+          >
+            npm v{version} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <nav aria-labelledby="footer-guides">
+          <h2 id="footer-guides">Get started</h2>
+          <a href={`${repository}#launch`}>Launch Lens</a>
+          <a href={`${repository}/blob/main/installer/README.md#connect-a-model`}>
+            Connect a model
+          </a>
+          <a href={`${repository}#try-a-live-agent`}>Try a live agent</a>
+        </nav>
+        <nav aria-labelledby="footer-project">
+          <h2 id="footer-project">Project</h2>
+          <a href={repository}>GitHub <span aria-hidden="true">↗</span></a>
+          <a href={`${repository}/blob/main/CHANGELOG.md`}>Changelog</a>
           <a href={`${repository}/blob/main/LICENSE`}>MIT license</a>
-        </p>
-        <p>
-          Lens is an independent project, unaffiliated with eve or Vercel.
-        </p>
+        </nav>
+        <div className="eve-lens-footer-notice">
+          <span>© 2026 Harley Siezar</span>
+          <span>Lens is an independent project, unaffiliated with eve or Vercel.</span>
+        </div>
       </footer>
     </EveLensSite>
   );
