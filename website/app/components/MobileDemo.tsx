@@ -4,10 +4,14 @@ import {
   type ComponentType,
   type PropsWithChildren,
 } from "react";
+import { Conversation } from "eve-lens-ui/components/Conversation";
+import { Duration } from "eve-lens-ui/components/Duration";
+import { PayloadViewer } from "eve-lens-ui/components/PayloadViewer";
+import { TraceHeader } from "eve-lens-ui/components/TraceHeader";
+import { TracePath } from "eve-lens-ui/components/TracePath";
+import type { DemoTrace } from "./DemoExperience";
 import { Button } from "eve-lens-ui/components/Button";
 import {
-  ActivityDisclosureIcon,
-  AgentIcon,
   ChatIcon,
   OpenExecutionIcon,
   RefreshIcon,
@@ -25,33 +29,38 @@ const scenes = [
   { name: "Inspect", Icon: ToolIcon },
 ];
 
-type Call = {
-  name: string;
-  duration: string;
-  input: Record<string, string | number>;
-  output: string;
-};
+type SharedComponent = ComponentType<Record<string, unknown>>;
+const UiConversation = Conversation as unknown as SharedComponent;
+const UiPayloadViewer = PayloadViewer as unknown as SharedComponent;
+const UiTracePath = TracePath as unknown as SharedComponent;
+const UiTraceHeader = TraceHeader as unknown as SharedComponent;
 
 export function MobileDemo({
-  prompt,
-  summary,
+  messages,
   trace,
-  calls,
 }: {
-  prompt: string;
-  summary: string;
-  trace: {
-    label: string;
-    durationMs: number;
-    stepCount: number;
-    costUsd: number;
-  };
-  calls: Call[];
+  messages: { id: string; role: string; parts: { text: string }[] }[];
+  trace: DemoTrace;
 }) {
+  const calls = trace.spans.flatMap((span) => {
+    const attributes: Record<string, unknown> = span.attributes;
+    const input = attributes["gen_ai.tool.call.arguments"];
+    const output = attributes["gen_ai.tool.call.result"];
+    const name =
+      attributes["gen_ai.tool.name"] ?? attributes["agent.action.name"];
+    if (
+      typeof input !== "string" ||
+      typeof output !== "string" ||
+      typeof name !== "string"
+    )
+      return [];
+    return [{ span, name, input, output }];
+  });
   const [scene, setScene] = useState(0);
   const [selected, setSelected] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const call = calls[selected];
+  if (!call) return null;
 
   function navigate(next: number, index = selected) {
     setSelected(index);
@@ -69,7 +78,11 @@ export function MobileDemo({
         ))}
       </ol>
       <div className="lens-tour-body">
-        <h3 ref={heading} tabIndex={-1}>
+        <h3
+          ref={heading}
+          tabIndex={-1}
+          className={scene === 1 ? "eve-lens-visually-hidden" : undefined}
+        >
           <span className="eve-lens-visually-hidden">
             {scenes[scene].name}, step {scene + 1} of 3.{" "}
           </span>
@@ -77,62 +90,67 @@ export function MobileDemo({
         </h3>
         {scene === 0 && (
           <>
-            <p className="lens-tour-prompt">{prompt}</p>
-            <div>
-              <strong className="lens-tour-agent">
-                <AgentIcon aria-hidden="true" /> Support
-              </strong>
-              <p>{summary}</p>
-            </div>
-          </>
-        )}
-        {scene !== 2 ? (
-          <div className="lens-tour-metrics">
-            <SelectedIcon aria-hidden="true" />
-            {trace.stepCount} steps · {trace.durationMs / 1000} s · $
-            {trace.costUsd.toFixed(4)}
-          </div>
-        ) : (
-          <>
+            <UiConversation
+              appearance="chat"
+              headingLevel={4}
+              messages={messages.map((message) => ({
+                ...message,
+                content: message.parts.map((part) => part.text).join(""),
+              }))}
+            />
             <div className="lens-tour-metrics">
-              <SelectedIcon aria-hidden="true" /> Completed in {call.duration}
-            </div>
-            <div className="lens-tour-field">
-              Input
-              <dl>
-                {Object.entries(call.input).map(([key, value]) => (
-                  <div key={key}>
-                    <dt>{key}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <div className="lens-tour-field">
-              Output<p>{call.output}</p>
+              <SelectedIcon aria-hidden="true" />
+              {trace.stepCount} steps ·{" "}
+              <Duration
+                milliseconds={trace.durationMs}
+                unitClassName="eve-lens-home-trace-page-metric-label"
+              />{" "}
+              · ${trace.costUsd.toFixed(4)}
             </div>
           </>
         )}
         {scene === 1 && (
-          <div className="lens-tour-path">
-            <strong className="lens-tour-agent">
-              <AgentIcon aria-hidden="true" /> Support
-            </strong>
-            {calls.map(({ name, duration }, index) => (
-              <UiButton
-                key={name}
-                data-selected={index === selected || undefined}
-                aria-label={name + ", " + duration}
-                variant="ghost"
-                onClick={() => navigate(2, index)}
-              >
-                <ToolIcon aria-hidden="true" />
-                <span>{name.replaceAll("_", "_\u200b")}</span>
-                <small>{duration}</small>
-                <ActivityDisclosureIcon aria-hidden="true" />
-              </UiButton>
-            ))}
-          </div>
+          <>
+            <UiTraceHeader trace={trace} />
+            <UiTracePath
+              spans={calls.map(({ span }) => span)}
+              selectedSpanId={call.span.spanId}
+              onSelectSpan={(id: string) =>
+                navigate(
+                  2,
+                  calls.findIndex(({ span }) => span.spanId === id),
+                )
+              }
+            />
+          </>
+        )}
+        {scene === 2 && (
+          <>
+            <div className="lens-tour-metrics">
+              <SelectedIcon aria-hidden="true" /> Completed in
+              <Duration
+                milliseconds={
+                  Number(
+                    BigInt(call.span.endTimeNs) - BigInt(call.span.startTimeNs),
+                  ) / 1_000_000
+                }
+                unitClassName="eve-lens-home-trace-page-metric-label"
+              />
+            </div>
+            <UiPayloadViewer
+              label="Input"
+              toolbar="Input"
+              value={call.input}
+              highlightJson
+              copyKind="input"
+            />
+            <UiPayloadViewer
+              label="Output"
+              toolbar="Output"
+              value={call.output}
+              copyKind="output"
+            />
+          </>
         )}
       </div>
       <div className="lens-tour-actions">

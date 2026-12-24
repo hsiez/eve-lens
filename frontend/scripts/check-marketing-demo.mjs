@@ -11,7 +11,8 @@ try {
   const button = (name) => demo.getByRole("button", { name, exact: true });
   const tab = (name) => demo.getByRole("tab", { name, exact: true });
   const tour = page.locator(".lens-tour");
-  const action = (name) => tour.getByRole("button", { name });
+  const action = (name) => tour.getByRole("button", { name, exact: true });
+  const span = (name) => tour.getByRole("treeitem", { name });
   for (const width of [320, 390, 560]) {
     await page.setViewportSize({ width, height: 700 });
     await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
@@ -32,8 +33,17 @@ try {
       );
     };
     await checkScene("Run");
+    const messages = tour.getByRole("log", { name: "Messages" });
+    assert.equal(await messages.getByRole("article").count(), 2);
     await action("View execution trace").click();
     await checkScene("Trace");
+    assert.ok(
+      await tour.getByRole("group", { name: "Trace stats" }).isVisible(),
+    );
+    await span("read_logs").press("ArrowDown");
+    assert.ok(
+      await span("search").evaluate((node) => node === document.activeElement),
+    );
     await action("Back").click();
     await action("View execution trace").click();
     for (const [name, result] of [
@@ -44,12 +54,20 @@ try {
         "Check the rollout, startup logs, and service health.",
       ],
     ]) {
-      await action(name).click();
+      if (name === "Inspect") await action(name).click();
+      else await span(name).click();
       await checkScene("Inspect");
-      assert.ok(await tour.getByText(result, { exact: true }).isVisible());
+      assert.ok(await action("Copy Input").isVisible());
+      assert.ok(await action("Copy Output").isVisible());
+      assert.ok(
+        await tour
+          .getByRole("region", { name: "Output", exact: true })
+          .getByText(result, { exact: true })
+          .isVisible(),
+      );
       await action("Trace").click();
     }
-    await action("read_logs").click();
+    await span("read_logs").press("Enter");
     await action("Replay").click();
     await checkScene("Run");
     assert.deepEqual(errors, []);

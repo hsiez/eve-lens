@@ -317,7 +317,7 @@ const sampleTraces = [
   };
 });
 
-type DemoTrace = (typeof sampleTraces)[number];
+export type DemoTrace = (typeof sampleTraces)[number];
 type TraceLocation = { activationId?: string; spanId?: string };
 
 const sampleAgent = { id: "support", name: "Support" };
@@ -396,25 +396,6 @@ const initialTraceView = {
   spanId: "logs",
 };
 
-const deploymentCalls = initialTraceView.trace.spans.flatMap((span) => {
-  const attributes: Record<string, unknown> = span.attributes;
-  const input = attributes["gen_ai.tool.call.arguments"];
-  const output = attributes["gen_ai.tool.call.result"];
-  const name = attributes["gen_ai.tool.name"] ?? attributes["agent.action.name"];
-  if (
-    typeof input !== "string" ||
-    typeof output !== "string" ||
-    typeof name !== "string"
-  ) return [];
-  const elapsed = BigInt(span.endTimeNs) - BigInt(span.startTimeNs);
-  return [{
-    name,
-    duration: `${Number(elapsed) / 1_000_000} ms`,
-    input: JSON.parse(input),
-    output,
-  }];
-});
-
 type DemoProps = {
   theme: string;
   onThemeChange: (theme: string) => void;
@@ -425,10 +406,8 @@ export function DemoExperience(props: DemoProps) {
   if (!mobile) return <WorkbenchDemo {...props} />;
   return (
     <MobileDemo
-      prompt={deploymentPrompt}
-      summary={deploymentSummary}
+      messages={initialMessages}
       trace={initialTraceView.trace}
-      calls={deploymentCalls}
     />
   );
 }
