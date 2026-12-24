@@ -1,6 +1,6 @@
 {
   "name": "h5-lens",
-  "version": "0.2.0-beta.7",
+  "version": "0.2.0",
   "description": "Lens, a local workbench for running eve agents and inspecting traces",
   "type": "module",
   "bin": {
