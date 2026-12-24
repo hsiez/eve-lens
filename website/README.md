@@ -29,9 +29,9 @@ the reusable components and design-system stylesheet. Add components to that
 package boundary when the website needs them. Marketing styles live in
 `app/demo.css`, and their decisions live in `../frontend/tokens/decisions`.
 
-At widths up to 35rem the demo guides visitors through Run, Trace, and Inspect.
-It uses the sample deployment chat and shows calls with both input and output.
-Select a call to inspect it, return to the trace, or replay the walkthrough.
+Below 52rem, the sample conversation opens a single-pane trace. Details
+reveals the full metrics. Select a call to inspect its input and output,
+then return to the selected operation or the conversation.
 
 On wider screens the demo keeps the three sample tabs pinned. The plus button uses the shared
 `TabHome` launcher and workspace reducer. Fresh chats let visitors choose an

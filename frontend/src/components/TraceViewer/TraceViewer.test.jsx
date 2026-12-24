@@ -419,3 +419,27 @@ test("empty and activation-only traces keep the toolbar without an empty split p
   expect(screen.queryByRole("separator")).toBeNull();
   expect(screen.getByRole("button", { name: "Open in tab" })).toBeVisible();
 });
+
+test("single pane opens the activated call and returns focus to the selected operation", async () => {
+  const user = userEvent.setup();
+  const spans = viewerTrace.spans.filter((span) =>
+    ["logs", "source-tool"].includes(span.spanId),
+  );
+  render(<TraceViewer.SinglePane trace={{ ...viewerTrace, spans }} />);
+  const logs = screen.getByRole("treeitem", { name: /read_logs/ });
+  await user.click(logs);
+  expect(screen.queryByRole("tree")).toBeNull();
+  expect(screen.getByRole("region", { name: "Input" })).toHaveTextContent(
+    "api",
+  );
+  expect(screen.getByRole("region", { name: "Output" })).toHaveTextContent(
+    "ECONNREFUSED",
+  );
+  await user.click(screen.getByRole("button", { name: "Trace" }));
+  expect(logs).toHaveFocus();
+  expect(logs).toHaveAttribute("aria-selected", "true");
+  await user.keyboard("{ArrowDown}{Enter}");
+  expect(screen.getByRole("region", { name: "Output" })).toHaveTextContent(
+    "Check service health",
+  );
+});

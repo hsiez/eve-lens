@@ -113,3 +113,16 @@ export const ActivationOnly = {
     </Frame>
   ),
 };
+
+export const SinglePane = {
+  render: () => (
+    <TraceViewer.SinglePane
+      trace={{
+        ...viewerTrace,
+        spans: viewerTrace.spans.filter((span) =>
+          ["logs", "source-tool", "skill"].includes(span.spanId),
+        ),
+      }}
+    />
+  ),
+};

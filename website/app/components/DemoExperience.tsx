@@ -402,7 +402,7 @@ type DemoProps = {
 };
 
 export function DemoExperience(props: DemoProps) {
-  const mobile = useMediaQuery("(width <= 35rem)", { defaultMatches: true });
+  const mobile = useMediaQuery("(width < 52rem)", { defaultMatches: true });
   if (!mobile) return <WorkbenchDemo {...props} />;
   return (
     <MobileDemo

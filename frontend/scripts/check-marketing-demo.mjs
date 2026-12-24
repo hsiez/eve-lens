@@ -13,51 +13,71 @@ try {
   const tour = page.locator(".lens-tour");
   const action = (name) => tour.getByRole("button", { name, exact: true });
   const span = (name) => tour.getByRole("treeitem", { name });
-  for (const width of [320, 390, 560]) {
-    await page.setViewportSize({ width, height: 700 });
-    await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
-    await action("View execution trace").waitFor();
-    assert.equal(await demo.count(), 0);
-    const checkScene = async (name) => {
-      await tour
-        .locator('[aria-current="step"]')
-        .filter({ hasText: name })
-        .waitFor();
-      assert.ok(
-        await tour.evaluate(
-          (node) =>
-            node.getBoundingClientRect().right <= window.innerWidth &&
-            node.scrollWidth <= node.clientWidth &&
-            node.scrollHeight <= node.clientHeight,
-        ),
-      );
-    };
-    await checkScene("Run");
-    const messages = tour.getByRole("log", { name: "Messages" });
-    assert.equal(await messages.getByRole("article").count(), 2);
-    await action("View execution trace").click();
-    await checkScene("Trace");
+  const checkFit = async () => {
     assert.ok(
-      await tour.getByRole("group", { name: "Trace stats" }).isVisible(),
+      await tour.evaluate((node) => {
+        const bounds = node.getBoundingClientRect();
+        return (
+          bounds.left >= 0 &&
+          bounds.right <= window.innerWidth &&
+          [
+            node,
+            ...node.querySelectorAll(
+              '[role="treeitem"], pre, header, .eve-lens-trace-path-name-text, button',
+            ),
+          ].every((element) => element.scrollWidth <= element.clientWidth + 1)
+        );
+      }),
     );
+  };
+  for (const [width, height, scale] of [
+    [320, 568, 1],
+    [390, 664, 1],
+    [320, 568, 2],
+    [390, 664, 1.5],
+    [561, 620, 1],
+    [667, 375, 1],
+    [768, 820, 1],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
+    await page.evaluate(
+      (value) => (document.documentElement.style.fontSize = value * 100 + "%"),
+      scale,
+    );
+    await action("View trace").waitFor();
+    assert.equal(await demo.count(), 0);
+    await checkFit();
+    assert.equal(await tour.getByRole("log").getByRole("article").count(), 2);
+    await action("View trace").click();
+    await span("read_logs").waitFor();
+    await checkFit();
+    const stats = tour.getByRole("group", { name: "Trace stats" });
+    assert.equal(await stats.isVisible(), false);
+    if (scale === 1) {
+      const first = await span("read_logs").boundingBox();
+      assert.ok(first.y - (await tour.boundingBox()).y < 150);
+    }
+    await action("Details").click();
+    await stats.waitFor();
+    await checkFit();
+    await action("Details").click();
     await span("read_logs").press("ArrowDown");
     assert.ok(
       await span("search").evaluate((node) => node === document.activeElement),
     );
-    await action("Back").click();
-    await action("View execution trace").click();
     for (const [name, result] of [
-      ["Inspect", "API ready. Health check returned 200 OK."],
       ["search", "Check service health after the deployment."],
+      ["read_logs", "API ready. Health check returned 200 OK."],
       [
         "deployment_verification",
         "Check the rollout, startup logs, and service health.",
       ],
     ]) {
-      if (name === "Inspect") await action(name).click();
+      if (name === "search") await span(name).press("Enter");
       else await span(name).click();
-      await checkScene("Inspect");
-      assert.ok(await action("Copy Input").isVisible());
+      await action("Copy Input").waitFor();
+      assert.equal(await tour.getByRole("tree").count(), 0);
       assert.ok(await action("Copy Output").isVisible());
       assert.ok(
         await tour
@@ -65,15 +85,18 @@ try {
           .getByText(result, { exact: true })
           .isVisible(),
       );
+      await checkFit();
       await action("Trace").click();
+      assert.ok(
+        await span(name).evaluate((node) => node === document.activeElement),
+      );
     }
-    await span("read_logs").press("Enter");
-    await action("Replay").click();
-    await checkScene("Run");
+    await action("Back to chat").click();
+    await action("View trace").waitFor();
     assert.deepEqual(errors, []);
-    console.log("Verified the guided demo at", width);
+    console.log("Verified single pane at", width, height, scale);
   }
-  for (const width of [1280, 768]) {
+  for (const width of [1280, 832]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
     await demo.locator('tr[data-row-kind="trace"]').first().waitFor();

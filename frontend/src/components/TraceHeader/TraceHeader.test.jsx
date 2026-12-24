@@ -77,3 +77,16 @@ test("keyboard focus skips full costs and reveals partial token coverage", async
   expect(hint).not.toBeInTheDocument();
   expect(tokens).toHaveFocus();
 });
+
+test("compact headers keep duration and outcome visible while details toggle", async () => {
+  const user = userEvent.setup();
+  render(<TraceHeader compact trace={tracePageTrace} />);
+  expect(screen.getByText("Errors recorded")).toBeVisible();
+  expect(screen.getByText("4.80 s")).toBeVisible();
+  const trigger = screen.getByRole("button", { name: "Details" });
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await user.click(trigger);
+  expect(screen.getByRole("group", { name: "Trace stats" })).toBeVisible();
+  await user.keyboard("{Enter}");
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+});

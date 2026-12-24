@@ -16,7 +16,10 @@ import { TraceEmptyState } from "../TraceEmptyState/TraceEmptyState";
 import { Notice } from "../Notice/Notice";
 import { LoadingState } from "../LoadingState/LoadingState";
 import { Button } from "../Button/Button";
-import { SpanWaterfall } from "../SpanWaterfall/SpanWaterfall";
+import { Duration } from "../Duration/Duration";
+import { TraceHeader } from "../TraceHeader/TraceHeader";
+import { PayloadViewer } from "../PayloadViewer/PayloadViewer";
+import { SpanWaterfall, spanTiming } from "../SpanWaterfall/SpanWaterfall";
 import { IconButton } from "../IconButton/IconButton";
 import { OpenExecutionIcon, TimelineIcon, TraceIcon } from "../icons";
 import { getOperationIcon } from "../TraceObject/operationIcons";
@@ -61,11 +64,11 @@ function measureTimeline(handle) {
   previewPaneSize(root, "--trace-timeline-max-height", bounds.max);
   return bounds;
 }
-function focusPathSpan(path, id) {
+function focusPathSpan(path, id, preventScroll = true) {
   const targets = path?.querySelectorAll("[data-span-id]") ?? [];
   const target =
     [...targets].find((item) => item.dataset.spanId === id) ?? targets[0];
-  target?.focus({ preventScroll: true });
+  target?.focus({ preventScroll });
   return Boolean(target);
 }
 function useViewer() {
@@ -608,7 +611,82 @@ function Failure({ unavailable, action, children }) {
     </Notice>
   );
 }
+function SinglePane({ trace, children }) {
+  const [selectedId, setSelectedId] = useState();
+  const [inspecting, setInspecting] = useState(false);
+  const restore = useRef(false);
+  const selected = trace.spans.find((span) => span.spanId === selectedId);
+  const input = selected?.attributes?.["gen_ai.tool.call.arguments"];
+  const output = selected?.attributes?.["gen_ai.tool.call.result"];
+  const showDetails = inspecting && selected;
+  return (
+    <div className="eve-lens-single-pane">
+      <div
+        hidden={Boolean(showDetails)}
+        ref={(node) => {
+          if (node && !showDetails && restore.current) {
+            restore.current = false;
+            focusPathSpan(node, selectedId, false);
+          }
+        }}
+      >
+        <TraceHeader compact trace={trace} />
+        <TracePath
+          spans={trace.spans}
+          selectedSpanId={selectedId}
+          onSelectSpan={(id) => {
+            setSelectedId(id);
+            setInspecting(true);
+          }}
+        />
+        {children}
+      </div>
+      {showDetails && (
+        <section
+          aria-label="Operation details"
+          className="eve-lens-operation-details"
+        >
+          <div className="eve-lens-operation-heading">
+            <Button
+              variant="ghost"
+              ref={(node) => node?.focus()}
+              onClick={() => {
+                restore.current = true;
+                setInspecting(false);
+              }}
+            >
+              <OpenExecutionIcon aria-hidden="true" /> Trace
+            </Button>
+            <strong>{describeSpan(selected).label}</strong>
+            <Duration milliseconds={spanTiming(selected)?.durationMs} />
+          </div>
+          {input == null && output == null ? (
+            <TraceRawPanel span={selected} />
+          ) : (
+            <>
+              <PayloadViewer
+                label="Input"
+                toolbar="Input"
+                value={input}
+                highlightJson
+                copyKind="input"
+              />
+              <PayloadViewer
+                label="Output"
+                toolbar="Output"
+                value={output}
+                copyKind="output"
+              />
+            </>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
 export const TraceViewer = Object.assign(Root, {
+  SinglePane,
   Failure,
   Breadcrumbs,
   ViewSwitch,
