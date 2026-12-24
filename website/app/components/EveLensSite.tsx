@@ -6,6 +6,14 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { OverlayTheme } from "../../../frontend/src/components/overlayTheme";
 import { DemoExperience } from "./DemoExperience";
 
+function safeInsets() {
+  const style = getComputedStyle(document.documentElement);
+  return {
+    top: parseFloat(style.scrollPaddingTop) || 0,
+    bottom: parseFloat(style.scrollPaddingBottom) || 0,
+  };
+}
+
 export function EveLensSite({
   intro,
   children,
@@ -13,7 +21,10 @@ export function EveLensSite({
   intro: ReactNode;
   children: ReactNode;
 }) {
-  const mobile = useMediaQuery("(width < 52rem)", {});
+  const mobile = useMediaQuery(
+    "(width < 52rem), (pointer: coarse) and (height < 32rem)",
+    {},
+  );
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)", {
     defaultMatches: true,
   });
@@ -30,20 +41,31 @@ export function EveLensSite({
       if (video.currentTime !== 0) video.currentTime = 0;
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const latest = entries.at(-1);
-        if (!latest || latest.intersectionRatio < 1) {
-          reset();
-        } else if (!reduced && !pausedByUser.current) {
-          void video.play().catch(() => {});
-        }
-      },
-      { threshold: 1 },
-    );
-    observer.observe(video);
+    const onVisibility: IntersectionObserverCallback = (entries) => {
+      const latest = entries.at(-1);
+      if (!latest || latest.intersectionRatio < 1) {
+        reset();
+      } else if (!reduced && !pausedByUser.current) {
+        void video.play().catch(() => {});
+      }
+    };
+
+    let observer: IntersectionObserver | undefined;
+    let margin: string | undefined;
+    const observe = () => {
+      const { top, bottom } = safeInsets();
+      const rootMargin = `${-top}px 0px ${-bottom}px 0px`;
+      if (rootMargin === margin) return;
+      margin = rootMargin;
+      observer?.disconnect();
+      observer = new IntersectionObserver(onVisibility, { rootMargin, threshold: 1 });
+      observer.observe(video);
+    };
+    observe();
+    window.addEventListener("resize", observe);
     return () => {
-      observer.disconnect();
+      window.removeEventListener("resize", observe);
+      observer?.disconnect();
       reset();
     };
   }, [mobile, reduced]);
@@ -71,7 +93,8 @@ export function EveLensSite({
                 pausedByUser.current = !video.paused;
                 if (video.paused) {
                   const bounds = video.getBoundingClientRect();
-                  if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
+                  const { top, bottom } = safeInsets();
+                  if (bounds.top < top || bounds.bottom > window.innerHeight - bottom) {
                     video.scrollIntoView({ block: "center", behavior: "instant" });
                   }
                   void video.play().catch(() => {});

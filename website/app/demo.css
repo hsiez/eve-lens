@@ -1,3 +1,9 @@
+html {
+  --site-safe-top: env(safe-area-inset-top, 0px);
+  --site-safe-bottom: env(safe-area-inset-bottom, 0px);
+  scroll-padding-block: var(--site-safe-top) var(--site-safe-bottom);
+}
+
 .eve-lens-site {
   --site-page-gutter: var(--eve-lens-space-inset-spacious);
   --site-section-spacing: clamp(
@@ -7,8 +13,10 @@
   );
   container: eve-lens-site / inline-size;
   min-height: 100dvh;
-  padding-block-start: var(--eve-lens-space-inset-generous);
-  padding-inline: var(--site-page-gutter);
+  padding-top: calc(var(--site-safe-top) + var(--eve-lens-space-inset-generous));
+  padding-bottom: var(--site-safe-bottom);
+  padding-left: calc(env(safe-area-inset-left, 0px) + var(--site-page-gutter));
+  padding-right: calc(env(safe-area-inset-right, 0px) + var(--site-page-gutter));
   background: var(--eve-lens-surface-page);
   color: var(--eve-lens-text-primary);
 }
@@ -57,12 +65,13 @@
   }
 }
 
-@media (width < 52rem) {
+@media (width < 52rem), (pointer: coarse) and (height < 32rem) {
   .eve-lens-demo-section {
     inline-size: auto;
     block-size: auto;
     aspect-ratio: 4 / 5;
-    margin-inline: max(var(--site-page-gutter) / -2, 50% - 38svh);
+    --available-height: calc(100svh - var(--site-safe-top) - var(--site-safe-bottom));
+    margin-inline: max(var(--site-page-gutter) / -2, 50% - 0.38 * var(--available-height));
     padding: 0;
     border: 0;
     border-radius: var(--eve-lens-size-radius-panel);
@@ -302,7 +311,7 @@
 
 @media (width <= 35rem) {
   .eve-lens-site {
-    padding-block-start: var(--eve-lens-space-inset-spacious);
+    padding-top: calc(var(--site-safe-top) + var(--eve-lens-space-inset-spacious));
   }
 
   .eve-lens-intro {
