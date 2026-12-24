@@ -40,11 +40,69 @@ try {
   await playback.press("Space");
   assert.ok(await video.evaluate((node) => node.paused));
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.waitForFunction(() => {
-    const clip = document.querySelector(".eve-lens-demo-section video");
-    return clip?.muted && clip.currentTime > 0 && !clip.paused;
-  });
-  await video.evaluate((node) => node.pause());
+  for (const [width, height] of [
+    [390, 720],
+    [740, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
+    await video.waitFor();
+    const center = () =>
+      video.evaluate((node) => node.scrollIntoView({ block: "center" }));
+    const partial = () =>
+      video.evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        window.scrollBy(0, rect.top + rect.height / 2);
+      });
+    const waitForPlayback = () =>
+      page.waitForFunction(() => {
+        const clip = document.querySelector(".eve-lens-demo-section video");
+        return clip?.muted && clip.currentTime > 0 && !clip.paused;
+      });
+    await partial();
+    await page.waitForFunction(
+      () => document.querySelector("video").readyState >= 1,
+    );
+    assert.ok(
+      await video.evaluate(
+        (node) => node.paused && node.currentTime === 0 && !node.autoplay,
+      ),
+    );
+    await center();
+    await waitForPlayback();
+    await video.evaluate((node) => {
+      node.currentTime = 12;
+    });
+    await partial();
+    await page.waitForFunction(() => {
+      const clip = document.querySelector(".eve-lens-demo-section video");
+      return clip.paused && clip.currentTime === 0;
+    });
+    await center();
+    await waitForPlayback();
+    assert.ok(await video.evaluate((node) => node.currentTime < 1));
+    await playback.click();
+    await partial();
+    await page.waitForFunction(
+      () => document.querySelector("video").currentTime === 0,
+    );
+    await center();
+    await video.evaluate(
+      (node) =>
+        new Promise((resolve) => {
+          const observer = new IntersectionObserver(
+            ([entry]) => {
+              if (entry.intersectionRatio < 1) return;
+              observer.disconnect();
+              resolve();
+            },
+            { threshold: 1 },
+          );
+          observer.observe(node);
+        }),
+    );
+    assert.ok(await video.evaluate((node) => node.paused));
+  }
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [1280, 832]) {
     await page.setViewportSize({ width, height: 900 });

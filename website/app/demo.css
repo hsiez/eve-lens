@@ -62,7 +62,7 @@
     inline-size: auto;
     block-size: auto;
     aspect-ratio: 4 / 5;
-    margin-inline: max(var(--site-page-gutter) / -2, 50% - 40svh);
+    margin-inline: max(var(--site-page-gutter) / -2, 50% - 38svh);
     padding: 0;
     border: 0;
     border-radius: var(--eve-lens-size-radius-panel);

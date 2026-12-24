@@ -29,7 +29,7 @@ the reusable components and design-system stylesheet. Add components to that
 package boundary when the website needs them. Marketing styles live in
 `app/demo.css`, and their decisions live in `../frontend/tokens/decisions`.
 
-Below 52rem the site plays a silent 4:5 video of the sample workbench.
+Below 52rem the silent 4:5 demo loops while fully in view. Scrolling it partially offscreen returns it to the opening desktop overview.
 Tap the loop or press Space while focused to pause or resume. With reduced motion enabled, playback starts only on request.
 See [the video project](../video/README.md) to recapture and render it.
 

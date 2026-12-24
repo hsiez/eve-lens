@@ -2,7 +2,7 @@
 
 import { Button } from "@base-ui/react/button";
 import { useMediaQuery } from "@base-ui/react/unstable-use-media-query";
-import { Suspense, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { OverlayTheme } from "../../../frontend/src/components/overlayTheme";
 import { DemoExperience } from "./DemoExperience";
 
@@ -18,7 +18,35 @@ export function EveLensSite({
     defaultMatches: true,
   });
   const clip = useRef<HTMLVideoElement>(null);
+  const pausedByUser = useRef(false);
   const [theme, setTheme] = useState("dark");
+
+  useEffect(() => {
+    const video = clip.current;
+    if (!mobile || !video) return;
+
+    const reset = () => {
+      video.pause();
+      if (video.currentTime !== 0) video.currentTime = 0;
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const latest = entries.at(-1);
+        if (!latest || latest.intersectionRatio < 1) {
+          reset();
+        } else if (!reduced && !pausedByUser.current) {
+          void video.play().catch(() => {});
+        }
+      },
+      { threshold: 1 },
+    );
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      reset();
+    };
+  }, [mobile, reduced]);
 
   return (
     <div className="eve-lens-site">
@@ -40,8 +68,16 @@ export function EveLensSite({
               onClick={() => {
                 const video = clip.current;
                 if (!video) return;
-                if (video.paused) void video.play().catch(() => {});
-                else video.pause();
+                pausedByUser.current = !video.paused;
+                if (video.paused) {
+                  const bounds = video.getBoundingClientRect();
+                  if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
+                    video.scrollIntoView({ block: "center", behavior: "instant" });
+                  }
+                  void video.play().catch(() => {});
+                } else {
+                  video.pause();
+                }
               }}
             >
               <video
@@ -52,7 +88,6 @@ export function EveLensSite({
                 poster="/lens-demo.jpg"
                 width={864}
                 height={1080}
-                autoPlay={!reduced}
                 preload={reduced ? "none" : "metadata"}
                 muted
                 playsInline
