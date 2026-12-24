@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import axe from "axe-core";
 import { chromium } from "playwright";
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   const errors = [];
@@ -133,6 +133,37 @@ try {
     );
     assert.ok(await video.evaluate((node) => node.paused));
   }
+  const phone = await browser.newPage({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 844, height: 390 },
+  });
+  await phone.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      document.documentElement.style.setProperty("--site-safe-bottom", "34px");
+      window.dispatchEvent(new Event("resize"));
+    });
+  });
+  await phone.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
+  const landscape = phone.locator(".eve-lens-demo-section video");
+  await landscape.evaluate((clip) => clip.scrollIntoView({ block: "center" }));
+  await phone.waitForFunction(
+    () => document.querySelector("video").currentTime > 0,
+  );
+  await landscape.evaluate((clip) => {
+    window.scrollBy(
+      0,
+      clip.getBoundingClientRect().bottom - (window.innerHeight - 16),
+    );
+  });
+  await phone.waitForFunction(() => {
+    const clip = document.querySelector("video");
+    return clip.paused && clip.currentTime === 0;
+  });
+  const frame = await landscape.boundingBox();
+  assert.ok(frame.y >= 0 && frame.y + frame.height <= 390);
+  await phone.close();
+
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [1280, 832]) {
     await page.setViewportSize({ width, height: 900 });

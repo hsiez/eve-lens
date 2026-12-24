@@ -40,6 +40,7 @@ agent and use canned replies. Only the recorded sample reply links to its trace.
 With the website running, check desktop navigation and mobile playback from the
 repository root using `node frontend/scripts/check-marketing-demo.mjs`. The
 script accepts an optional local URL when the site runs on a different port.
+Set `CHROME` to a local Chromium executable with H.264 support if the bundled browser cannot play the MP4.
 
 ## Vercel
 
