@@ -67,6 +67,103 @@
   margin-inline: 0;
 }
 
+.eve-lens-demo-actions,
+.eve-lens-demo-tab-short {
+  display: none;
+}
+
+@media (width <= 35rem) {
+  .eve-lens-demo-section {
+    padding-inline: var(--eve-lens-space-inset-compact);
+  }
+
+  .eve-lens-demo .eve-lens-workbench-tab-scroll {
+    padding-inline: var(--eve-lens-space-inset-compact);
+  }
+
+  .eve-lens-demo .eve-lens-workbench-tab-track {
+    --eve-lens-size-navigation-item-minimum: calc(1.25 * var(--eve-lens-size-control-comfortable));
+  }
+
+  .eve-lens-demo .eve-lens-workbench-tab .eve-lens-tab {
+    justify-content: center;
+    padding-inline: var(--eve-lens-space-inset-tight);
+  }
+
+  .eve-lens-demo .eve-lens-workbench-tab:not([data-closable]) .eve-lens-workbench-tab-label {
+    text-align: center;
+    mask-image: none;
+  }
+
+  .eve-lens-demo .eve-lens-trace-path-tree [role="treeitem"] {
+    min-width: 0;
+  }
+
+  .eve-lens-demo-tab-short {
+    display: inline;
+  }
+
+  .eve-lens-demo-tab-full,
+  .eve-lens-demo .eve-lens-workbench-tab-icon,
+  .eve-lens-demo .eve-lens-trace-pane-resizer,
+  .eve-lens-demo .eve-lens-home-trace-page:not([data-mobile-panel="stats"]) .eve-lens-home-trace-page-metadata,
+  .eve-lens-demo .eve-lens-home-trace-page:not([data-mobile-panel="json"]) .eve-lens-trace-viewer-raw {
+    display: none;
+  }
+
+  .eve-lens-demo .eve-lens-home-trace-page-header {
+    padding: var(--eve-lens-space-inset-compact) var(--eve-lens-space-inset-default);
+  }
+
+  .eve-lens-demo .eve-lens-home-trace-page-viewer {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .eve-lens-demo .eve-lens-home-trace-page-viewer > .eve-lens-home-trace-page-outline {
+    grid-template-rows: auto minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+    border: 0;
+  }
+
+  .eve-lens-demo .eve-lens-home-trace-page-viewer .eve-lens-trace-viewer-path {
+    max-height: none;
+  }
+
+  .eve-lens-demo-toolbar,
+  .eve-lens-demo-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--eve-lens-space-gap-related);
+  }
+
+  .eve-lens-demo-toolbar {
+    justify-content: space-between;
+    padding-inline-start: var(--eve-lens-space-inset-default);
+  }
+
+  .eve-lens-demo-actions :is([aria-expanded="true"], [aria-pressed="true"]) {
+    background: var(--eve-lens-surface-secondary);
+    border-color: var(--eve-lens-text-muted);
+  }
+
+  .eve-lens-demo [data-mobile-panel="json"] .eve-lens-home-trace-page-viewer {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .eve-lens-demo [data-mobile-panel="json"] :is(.eve-lens-trace-viewer-path, .eve-lens-trace-outline-header) {
+    display: none;
+  }
+
+  .eve-lens-demo [data-mobile-panel="json"] .eve-lens-demo-toolbar {
+    min-height: var(--eve-lens-size-control-comfortable);
+  }
+
+  .eve-lens-demo [data-mobile-panel="json"] .eve-lens-trace-viewer-raw {
+    grid-area: 2 / 1;
+  }
+}
+
 .eve-lens-brand {
   display: flex;
   align-items: flex-start;

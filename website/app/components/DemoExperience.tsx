@@ -3,6 +3,7 @@
 import { useReducer, useRef, useState } from "react";
 import type { ComponentType, PropsWithChildren } from "react";
 import { AgentSelector } from "eve-lens-ui/components/AgentSelector";
+import { Button } from "eve-lens-ui/components/Button";
 import { IconButton } from "eve-lens-ui/components/IconButton";
 import { Menu } from "eve-lens-ui/components/Menu";
 import { Playground } from "eve-lens-ui/components/Playground";
@@ -52,6 +53,7 @@ type MenuComponent = ComponentType<SharedProps> & {
   RadioItemIndicator: ComponentType<SharedProps>;
 };
 
+const UiButton = Button as unknown as ComponentType<SharedProps>;
 const UiPlayground = Playground as unknown as ComponentType<SharedProps>;
 const UiTraceViewer = TraceViewer as unknown as TraceViewerComponent;
 const UiTabHome = TabHome as unknown as ComponentType<SharedProps>;
@@ -532,7 +534,11 @@ export function DemoExperience({
   const demoTrace = traceView.trace;
   const viewerState = useTraceViewState(undefined, undefined);
 
+  const [mobilePanel, setMobilePanel] = useState<"stats" | "json" | null>(null);
+  const jsonButton = useRef<HTMLButtonElement>(null);
+
   function openTrace(trace: DemoTrace, location: TraceLocation) {
+    setMobilePanel(null);
     viewerState.scrollPositions.current.clear();
     viewerState.setScope(location.activationId);
     viewerState.setViews({});
@@ -559,6 +565,7 @@ export function DemoExperience({
                 key={tab.id}
                 value={tab.id}
                 kind={tab.kind}
+                aria-label={tab.label}
                 ref={(node: HTMLElement | null) => {
                   if (
                     node &&
@@ -578,7 +585,14 @@ export function DemoExperience({
                       }
                 }
               >
-                {tab.label}
+                {tab.pinned && tab.kind !== "playground" ? (
+                  <>
+                    <span className="eve-lens-demo-tab-full">{tab.label}</span>
+                    <span className="eve-lens-demo-tab-short">
+                      {tab.kind === "traces" ? "Table" : "Trace"}
+                    </span>
+                  </>
+                ) : tab.label}
               </UiWorkbenchTabs.Tab>
             ))}
           </UiWorkbenchTabs.List>
@@ -680,21 +694,54 @@ export function DemoExperience({
         })}
 
         <UiWorkbenchTabs.Panel value="trace">
-          <section className="eve-lens-home-trace-page" aria-label="Trace details">
+          <section
+            className="eve-lens-home-trace-page"
+            aria-label="Trace details"
+            data-mobile-panel={mobilePanel}
+          >
             <UiTraceHeader trace={demoTrace} />
             <UiTraceViewer
               className="eve-lens-home-trace-page-viewer"
               trace={demoTrace}
               resizable
               withTimeline
-              viewState={viewerState}
+              viewState={{
+                ...viewerState,
+                setInspectorClosed(closed: boolean) {
+                  viewerState.setInspectorClosed(closed);
+                  if (closed && mobilePanel === "json") {
+                    setMobilePanel(null);
+                    jsonButton.current?.focus({ preventScroll: true });
+                  }
+                },
+              }}
               defaultSelectedSpanId={traceView.spanId}
             >
               <section
                 className="eve-lens-home-trace-page-outline"
                 aria-label="Trace outline"
               >
-                <UiTraceViewer.ViewSwitch />
+                <div className="eve-lens-demo-toolbar">
+                  <div className="eve-lens-demo-actions">
+                    <UiButton
+                      aria-expanded={mobilePanel === "stats"}
+                      onClick={() => setMobilePanel(mobilePanel === "stats" ? null : "stats")}
+                    >
+                      Stats
+                    </UiButton>
+                    <UiButton
+                      ref={jsonButton}
+                      aria-pressed={mobilePanel === "json"}
+                      onClick={() => {
+                        viewerState.setInspectorClosed(false);
+                        setMobilePanel(mobilePanel === "json" ? null : "json");
+                      }}
+                    >
+                      Span JSON
+                    </UiButton>
+                  </div>
+                  <UiTraceViewer.ViewSwitch />
+                </div>
                 <UiTraceViewer.Path
                   breadcrumbs={<UiTraceViewer.Breadcrumbs />}
                 />
