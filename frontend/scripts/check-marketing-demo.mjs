@@ -16,7 +16,7 @@ try {
     await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
     await video.waitFor();
     assert.equal(await demo.count(), 0);
-    const libraries = page.getByRole("group", { name: "eve and Lens overlap" });
+    const libraries = page.getByRole("img", { name: "eve and Lens overlap" });
     const card = page.getByRole("figure").filter({ has: libraries });
     const illustration = await libraries.boundingBox();
     const bounds = await card.boundingBox();
@@ -24,6 +24,27 @@ try {
       illustration.x > bounds.x &&
         illustration.x + illustration.width < bounds.x + bounds.width,
       `Shared libraries diagram must fit inside the card at ${width}px`,
+    );
+    const artwork = await libraries.evaluate((svg) => {
+      const frame = svg.getBoundingClientRect();
+      return [...svg.querySelectorAll("rect, text")].map((part) => {
+        const rect = part.getBoundingClientRect();
+        return {
+          name: part.textContent || "overlap",
+          inside:
+            rect.left >= frame.left &&
+            rect.right <= frame.right &&
+            rect.top >= frame.top &&
+            rect.bottom <= frame.bottom &&
+            rect.width > 0 &&
+            rect.height > 0,
+        };
+      });
+    });
+    assert.deepEqual(
+      artwork.filter((part) => part.inside).map((part) => part.name),
+      ["overlap", "eve", "Lens"],
+      `Shared diagram must show its overlap and labels at ${width}px`,
     );
     const box = await video.boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= width);

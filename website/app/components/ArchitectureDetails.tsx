@@ -78,46 +78,55 @@ export function DiscoveryDiagram({ orientation }: DiagramProps) {
   );
 }
 
-function LibraryBoxDepth({ library }: { library: "eve" | "eve-lens" }) {
+function ReuseDiagram() {
   const shade = useId();
   return (
-    <span
-      className="architecture-details-library-depth"
-      data-library={library}
-      aria-hidden="true"
+    <svg
+      className="eve-lens-diagram eve-lens-diagram-box eve-lens-diagram-workbench-box architecture-details-libraries"
+      role="img"
+      aria-label="eve and Lens overlap"
+      viewBox="0 0 272 184"
     >
-      <svg className="architecture-details-library-front">
-        <defs>
-          <DiagramSurfaceShade id={shade} />
-        </defs>
-        <rect width="100%" height="100%" fill={`url(#${shade})`} />
-      </svg>
-    </span>
-  );
-}
-
-function ReuseDiagram() {
-  return (
-    <div className="architecture-details-plane architecture-details-libraries">
-      <div
-        className="architecture-details-library-overlap eve-lens-diagram-box eve-lens-diagram-workbench-box"
-        role="group"
-        aria-label="eve and Lens overlap"
-      >
-        <LibraryBoxDepth library="eve" />
-        <LibraryBoxDepth library="eve-lens" />
-        <span className="architecture-details-library-face" data-library="eve">
-          eve
-        </span>
-        <span className="architecture-details-library-face" data-library="eve-lens">
-          Lens
-        </span>
-        <span
-          className="architecture-details-library-cutout"
-          aria-hidden="true"
+      <defs>
+        <DiagramSurfaceShade id={shade} />
+      </defs>
+      <g transform="matrix(.93358 -.35837 .66913 .74314 1.4 51)">
+        <path
+          className="architecture-details-library-side"
+          d="M0 0 V136 l-11.47 16 V16 Z M32 136 V168 l-11.47 16 V152 Z"
         />
-      </div>
-    </div>
+        <path
+          className="eve-lens-diagram-front"
+          d="M0 136 H32 l-11.47 16 H-11.47 Z M32 168 H168 l-11.47 16 H20.53 Z"
+        />
+        <path
+          fill={`url(#${shade})`}
+          d="M32 168 H168 l-11.47 16 H20.53 Z"
+        />
+        <path
+          className="eve-lens-diagram-top"
+          d="M0 0 H136 V32 H168 V168 H32 V136 H0 Z"
+        />
+        <path
+          className="architecture-details-library-side"
+          d="M32 32 H136 L124.53 48 H32 Z"
+        />
+        <path
+          className="architecture-details-library-wall"
+          d="M136 32 V136 H124.53 V48 Z"
+        />
+        <rect
+          className="architecture-details-library-cutout"
+          x="32"
+          y="32"
+          width="104"
+          height="104"
+          strokeDasharray="4 3"
+        />
+        <text x="8" y="20">eve</text>
+        <text x="160" y="158" textAnchor="end">Lens</text>
+      </g>
+    </svg>
   );
 }
 
