@@ -47,7 +47,7 @@ export default function Home() {
               Beta
             </span>
           </div>
-          <p>The local workbench for eve agents.</p>
+          <p>The local GUI for eve agents.</p>
           <div className="eve-lens-start">
             <LaunchCommand packageName={name} repository={repository} />
             <div className="eve-lens-requirements">
@@ -58,10 +58,10 @@ export default function Home() {
         </header>
       }
     >
-      <dl className="eve-lens-footprint" aria-label="Lens footprint">
+      <dl className={`eve-lens-footprint ${linked.variable}`} aria-label="Lens footprint">
         <div>
           <dt>Compressed package</dt>
-          <dd>~1 MB</dd>
+          <dd>~1 <span>MB</span></dd>
         </div>
         <div>
           <dt>eve config changes required</dt>
