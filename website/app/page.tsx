@@ -1,5 +1,5 @@
 import localFont from "next/font/local";
-import { dependencies, name } from "../../package.json";
+import { dependencies, name, version } from "../../package.json";
 import eveVersions from "../../src/eve-versions.json";
 import { EveLensSite } from "./components/EveLensSite";
 import { LaunchCommand } from "./components/LaunchCommand";
@@ -75,12 +75,25 @@ export default function Home() {
         </div>
       </dl>
       <WorkbenchArchitecture />
-      <footer id="footer" className="eve-lens-footer">
+      <footer id="footer" className={`eve-lens-footer ${linked.variable}`}>
+        <div className="eve-lens-footer-brand">
+          <a href="#" aria-label="Lens, back to top" className="eve-lens-wordmark">
+            LENS
+          </a>
+          <a
+            className="eve-lens-release"
+            href={`https://www.npmjs.com/package/${name}/v/${version}`}
+            aria-label={`Lens v${version} on npm`}
+          >
+            v{version}
+          </a>
+        </div>
         <nav aria-label="Project">
           <a href={repository}>GitHub <span aria-hidden="true">↗</span></a>
           <a href={`${repository}/blob/main/CHANGELOG.md`}>Changelog</a>
           <a href={`${repository}/blob/main/LICENSE`}>MIT license</a>
         </nav>
+        <p>Lens is an independent project, unaffiliated with eve or Vercel.</p>
       </footer>
     </EveLensSite>
   );
