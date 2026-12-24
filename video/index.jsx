@@ -45,36 +45,21 @@ const shots = [
 ];
 
 const overview = [527, 319.5, 1054];
-const camera = [
-  [0, ...overview],
-  [0.75, ...overview],
-  [1.8, 747, 288, 614],
-  [3.35, 375, 410, 346],
-  [3.5, 375, 410, 346],
-  [4.6, 355, 347, 370],
-  [5.05, 355, 347, 370],
-  [5.85, 345, 424, 316],
-  [11.35, 345, 424, 316],
-  [12.55, 392, 363, 414],
-  [15.25, 392, 363, 414],
-  [16.6, 676, 370, 414],
-  [16.7, 676, 370, 414],
-  [17.65, 647, 256, 434],
-  [18.25, 647, 256, 434],
-  [19.9, 366, 264, 400],
-  [20.75, 366, 264, 400],
-  [21.8, 192, 291, 382],
-  [23.5, 192, 291, 382],
-  [24.85, 247, 312, 494],
-  [25.2, 247, 312, 494],
-  [26.9, 553, 312, 365],
-  [27.65, 553, 312, 365],
-  [28.8, 226, 373, 409],
-  [29.3, 226, 373, 409],
-  [30.65, 450, 404, 366],
-  [31.65, 450, 404, 366],
-  [33.2, ...overview],
-  [34, ...overview],
+const cameraMoves = [
+  [0.62, 2.15, 747, 288, 614, -33],
+  [1.88, 3.48, 375, 410, 346, 36],
+  [3.34, 4.72, 355, 347, 370, 10],
+  [4.95, 6.08, 345, 424, 316, 11],
+  [11.32, 12.73, 392, 363, 414, 10],
+  [15.16, 16.88, 676, 370, 414, 24],
+  [16.65, 17.97, 647, 256, 434, 16],
+  [18.18, 20.32, 366, 264, 400, -29],
+  [20.64, 22.03, 192, 291, 382, 19],
+  [23.42, 25.45, 247, 312, 494, 12],
+  [25.05, 27.24, 553, 312, 365, -30],
+  [27.56, 29.15, 226, 373, 409, -27],
+  [28.88, 30.98, 450, 404, 366, 21],
+  [31.55, 33.32, ...overview, 21],
 ];
 
 const cursor = [
@@ -119,19 +104,24 @@ const cursor = [
 ];
 
 function cameraAt(t) {
-  const x = move(
-    t,
-    camera.map(([time, x]) => [time, x]),
-  );
-  const y = move(
-    t,
-    camera.map(([time, , y]) => [time, y]),
-  );
-  const logWidth = move(
-    t,
-    camera.map(([time, , , width]) => [time, Math.log(width)]),
-  );
-  return [x, y, Math.exp(logWidth)];
+  let [x, y, width] = overview;
+  let [fromX, fromY, fromWidth] = overview;
+  for (const [start, end, toX, toY, toWidth, bend] of cameraMoves) {
+    if (t <= start) break;
+    const dx = toX - fromX;
+    const dy = toY - fromY;
+    const u = Math.min(1, (t - start) / (end - start));
+    const p = ease(u + 0.32 * u * (1 - u));
+    const distance = Math.hypot(dx, dy);
+    const arc = distance ? (4 * bend * p * (1 - p)) / distance : 0;
+    x += p * dx - arc * dy;
+    y += p * dy + arc * dx;
+    width *= (toWidth / fromWidth) ** p;
+    fromX = toX;
+    fromY = toY;
+    fromWidth = toWidth;
+  }
+  return [x, y, width];
 }
 
 function cursorAt(t) {
