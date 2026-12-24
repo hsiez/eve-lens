@@ -59,12 +59,12 @@
 
 @media (width < 52rem) {
   .eve-lens-demo-section {
-    inline-size: min(100%, 80svh);
+    inline-size: auto;
     block-size: auto;
     aspect-ratio: 4 / 5;
-    margin-inline: auto;
+    margin-inline: max(var(--site-page-gutter) / -2, 50% - 40svh);
     padding: 0;
-    border: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
+    border: 0;
     border-radius: var(--eve-lens-size-radius-panel);
   }
 
