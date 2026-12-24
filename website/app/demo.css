@@ -443,7 +443,6 @@
 
 .eve-lens-footer {
   padding-block: var(--eve-lens-space-inset-spacious);
-  border-block-start: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
 }
 
 .eve-lens-footer nav {
