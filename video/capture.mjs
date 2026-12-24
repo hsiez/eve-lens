@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
+import { connector, prompt } from "./typing.mjs";
 const { chromium } = createRequire(
   new URL("../frontend/package.json", import.meta.url),
 )("playwright");
@@ -17,7 +18,7 @@ try {
   const demo = page.locator(".eve-lens-demo:visible");
   const button = (name) => demo.getByRole("button", { name, exact: true });
   const option = (name) => page.getByRole("option", { name, exact: true });
-  const shot = async (name) => {
+  const shot = async (name, caret = "hide") => {
     await page.mouse.move(0, 0);
     await page.evaluate(() => globalThis.document.fonts.ready);
     await page.evaluate(() =>
@@ -31,7 +32,7 @@ try {
     await demo.screenshot({
       path: "public/" + name + ".png",
       animations: "disabled",
-      caret: "hide",
+      caret,
     });
   };
   await demo.locator('tr[data-row-kind="trace"]').first().waitFor();
@@ -71,13 +72,22 @@ try {
   await shot("skills");
   await option("verify-deploy").click();
   await shot("skill");
-  await page.keyboard.type("on ");
+  const type = async (keys) => {
+    for (const { key, image } of keys) {
+      await page.keyboard.type(key);
+      await shot(image, "initial");
+    }
+  };
+  await page.addStyleTag({
+    content: "[contenteditable], textarea { caret-animation: manual; }",
+  });
+  await type(connector);
   await page.keyboard.type("@");
   await option("Vercel").waitFor();
   await shot("connections");
   await option("Vercel").click();
   await shot("ready");
-  await page.keyboard.type("Check the API logs.");
+  await type(prompt);
   await shot("draft");
   await page.keyboard.press("Enter");
   await button("View trace").waitFor();
