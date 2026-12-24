@@ -83,9 +83,8 @@ export default function Home() {
           <a
             className="eve-lens-release"
             href={`https://www.npmjs.com/package/${name}/v/${version}`}
-            aria-label={`Lens v${version} on npm`}
           >
-            v{version}
+            npm v{version} <span aria-hidden="true">↗</span>
           </a>
         </div>
         <nav aria-label="Project">
@@ -93,7 +92,10 @@ export default function Home() {
           <a href={`${repository}/blob/main/CHANGELOG.md`}>Changelog</a>
           <a href={`${repository}/blob/main/LICENSE`}>MIT license</a>
         </nav>
-        <p>Lens is an independent project, unaffiliated with eve or Vercel.</p>
+        <div className="eve-lens-footer-notice">
+          <span>© 2026 H5</span>
+          <span>Lens is an independent project, unaffiliated with eve or Vercel.</span>
+        </div>
       </footer>
     </EveLensSite>
   );
