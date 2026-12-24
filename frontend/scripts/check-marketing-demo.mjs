@@ -24,12 +24,21 @@ try {
         (node) =>
           node.paused &&
           !node.autoplay &&
-          node.controls &&
+          !node.controls &&
           node.playsInline &&
           node.loop,
       ),
     );
   }
+  const playback = page.getByRole("button", {
+    name: "Play or pause Lens demo",
+  });
+  await playback.click();
+  await page.waitForFunction(
+    () => document.querySelector("video").currentTime > 0,
+  );
+  await playback.press("Space");
+  assert.ok(await video.evaluate((node) => node.paused));
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.waitForFunction(() => {
     const clip = document.querySelector(".eve-lens-demo-section video");

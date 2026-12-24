@@ -30,7 +30,7 @@ package boundary when the website needs them. Marketing styles live in
 `app/demo.css`, and their decisions live in `../frontend/tokens/decisions`.
 
 Below 52rem the site plays a silent 4:5 video of the sample workbench.
-Visitors with reduced motion enabled see the poster and can start playback.
+Tap the loop or press Space while focused to pause or resume. With reduced motion enabled, playback starts only on request.
 See [the video project](../video/README.md) to recapture and render it.
 
 On wider screens the demo keeps the three sample tabs pinned. The plus button uses the shared

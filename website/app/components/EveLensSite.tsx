@@ -1,7 +1,8 @@
 "use client";
 
+import { Button } from "@base-ui/react/button";
 import { useMediaQuery } from "@base-ui/react/unstable-use-media-query";
-import { Suspense, useState, type ReactNode } from "react";
+import { Suspense, useRef, useState, type ReactNode } from "react";
 import { OverlayTheme } from "../../../frontend/src/components/overlayTheme";
 import { DemoExperience } from "./DemoExperience";
 
@@ -16,6 +17,7 @@ export function EveLensSite({
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)", {
     defaultMatches: true,
   });
+  const clip = useRef<HTMLVideoElement>(null);
   const [theme, setTheme] = useState("dark");
 
   return (
@@ -31,24 +33,39 @@ export function EveLensSite({
         </h2>
         {mobile ? (
           <>
-            <video
-              key={reduced ? "paused" : "autoplay"}
-              aria-labelledby="eve-lens-demo-heading"
+            <Button
+              className="eve-lens-demo-loop"
+              aria-label="Play or pause Lens demo"
               aria-describedby="eve-lens-demo-description"
-              src="/lens-demo.mp4"
-              poster="/lens-demo.jpg"
-              width={864}
-              height={1080}
-              autoPlay={!reduced}
-              preload={reduced ? "none" : "metadata"}
-              muted
-              playsInline
-              loop
-              controls
-            />
+              onClick={() => {
+                const video = clip.current;
+                if (!video) return;
+                if (video.paused) void video.play().catch(() => {});
+                else video.pause();
+              }}
+            >
+              <video
+                ref={clip}
+                key={reduced ? "paused" : "autoplay"}
+                aria-hidden="true"
+                src="/lens-demo.mp4"
+                poster="/lens-demo.jpg"
+                width={864}
+                height={1080}
+                autoPlay={!reduced}
+                preload={reduced ? "none" : "metadata"}
+                muted
+                playsInline
+                disablePictureInPicture
+                disableRemotePlayback
+                loop
+              />
+            </Button>
             <p id="eve-lens-demo-description" className="eve-lens-visually-hidden">
-              In this silent sample, a user asks an agent to verify a deployment.
-              They open the trace from the reply and select read_logs. The JSON
+              In this sample chat, a user attaches deploy.json, browses commands,
+              and selects the verify-deploy skill and Vercel connection. They
+              open the trace from the reply and inspect read_logs in the timeline.
+              The JSON
               shows the API service is ready and its health check returned 200 OK.
             </p>
           </>
