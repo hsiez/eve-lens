@@ -1,7 +1,5 @@
 "use client";
 
-import { useMediaQuery } from "@base-ui/react/unstable-use-media-query";
-import { MobileDemo } from "./MobileDemo";
 import { useReducer, useRef, useState } from "react";
 import type { ComponentType, PropsWithChildren } from "react";
 import { AgentSelector } from "eve-lens-ui/components/AgentSelector";
@@ -91,7 +89,6 @@ const deploymentSpanUpdates: Record<
   },
   "source-tool": {
     attributes: {
-      "gen_ai.tool.call.arguments": JSON.stringify({ query: "Deployment runbook" }),
       "gen_ai.tool.call.result": "Check service health after the deployment.",
     },
   },
@@ -99,7 +96,6 @@ const deploymentSpanUpdates: Record<
     name: "execute_tool deployment_verification",
     attributes: {
       "agent.action.name": "deployment_verification",
-      "gen_ai.tool.call.arguments": JSON.stringify({ service: "api" }),
       "gen_ai.tool.call.result": "Check the rollout, startup logs, and service health.",
     },
   },
@@ -317,7 +313,7 @@ const sampleTraces = [
   };
 });
 
-export type DemoTrace = (typeof sampleTraces)[number];
+type DemoTrace = (typeof sampleTraces)[number];
 type TraceLocation = { activationId?: string; spanId?: string };
 
 const sampleAgent = { id: "support", name: "Support" };
@@ -395,22 +391,6 @@ const initialTraceView = {
   trace: sampleTraces[0],
   spanId: "logs",
 };
-
-type DemoProps = {
-  theme: string;
-  onThemeChange: (theme: string) => void;
-};
-
-export function DemoExperience(props: DemoProps) {
-  const mobile = useMediaQuery("(width < 52rem)", { defaultMatches: true });
-  if (!mobile) return <WorkbenchDemo {...props} />;
-  return (
-    <MobileDemo
-      messages={initialMessages}
-      trace={initialTraceView.trace}
-    />
-  );
-}
 
 type DemoTab = {
   id: string;
@@ -529,7 +509,13 @@ function DemoChat({
   );
 }
 
-function WorkbenchDemo({ theme, onThemeChange }: DemoProps) {
+export function DemoExperience({
+  theme,
+  onThemeChange,
+}: {
+  theme: string;
+  onThemeChange: (theme: string) => void;
+}) {
   const [{ activeTabId, tabs }, dispatch] = useReducer(
     workspaceReducer,
     demoWorkspace,

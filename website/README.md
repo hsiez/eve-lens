@@ -29,15 +29,15 @@ the reusable components and design-system stylesheet. Add components to that
 package boundary when the website needs them. Marketing styles live in
 `app/demo.css`, and their decisions live in `../frontend/tokens/decisions`.
 
-Below 52rem, the sample conversation opens a single-pane trace. Details
-reveals the full metrics. Select a call to inspect its input and output,
-then return to the selected operation or the conversation.
+Below 52rem the site plays a silent 4:5 video of the sample workbench.
+Visitors with reduced motion enabled see the poster and can start playback.
+See [the video project](../video/README.md) to recapture and render it.
 
 On wider screens the demo keeps the three sample tabs pinned. The plus button uses the shared
 `TabHome` launcher and workspace reducer. Fresh chats let visitors choose an
 agent and use canned replies. Only the recorded sample reply links to its trace.
 
-With the website running, check both desktop and mobile navigation from the
+With the website running, check desktop navigation and mobile playback from the
 repository root using `node frontend/scripts/check-marketing-demo.mjs`. The
 script accepts an optional local URL when the site runs on a different port.
 

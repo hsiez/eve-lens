@@ -1,5 +1,4 @@
 import React, { useId } from "react";
-import { Disclosure } from "../Disclosure/Disclosure";
 import { CopyButton } from "../CopyButton/CopyButton";
 import { Duration } from "../Duration/Duration";
 import { MetricValue } from "../TraceTable/MetricValue";
@@ -58,95 +57,74 @@ function TraceMetric({ trace, label, field, unit, suffix }) {
   );
 }
 
-export function TraceHeader({ trace, compact = false }) {
-  const stats = (
-    <div
-      className="eve-lens-home-trace-page-metadata"
-      role="group"
-      aria-label="Trace stats"
-    >
-      <MetricGroup label="Timing">
-        <div>
-          <dt className="eve-lens-visually-hidden">Time</dt>
-          <dd>
-            <Timestamp
-              value={trace.startedAt}
-              format="compact"
-              emphasis="time"
-            />
-          </dd>
-        </div>
-        <div>
-          <dt className="eve-lens-visually-hidden">Duration</dt>
-          <dd>
-            <Duration
-              milliseconds={trace.durationMs}
-              unitClassName="eve-lens-home-trace-page-metric-label"
-            />
-          </dd>
-        </div>
-      </MetricGroup>
-      <MetricGroup label="Steps">
-        <TraceMetric
-          trace={trace}
-          label="Steps"
-          field="stepCount"
-          suffix={trace.stepCount === 1 ? "step" : "steps"}
-        />
-      </MetricGroup>
-      <MetricGroup label="Usage">
-        <TraceMetric
-          trace={trace}
-          label="Input tokens"
-          field="inputTokens"
-          unit="tok"
-          suffix="in"
-        />
-        <TraceMetric
-          trace={trace}
-          label="Output tokens"
-          field="outputTokens"
-          unit="tok"
-          suffix="out"
-        />
-        <TraceMetric trace={trace} label="Cost" field="costUsd" />
-      </MetricGroup>
-      <MetricGroup label="IDs">
-        {trace.primarySessionId && (
-          <TraceIdentifierMetric
-            label="session"
-            value={trace.primarySessionId}
-          />
-        )}
-        <TraceIdentifierMetric label="trace" value={trace.traceId} />
-      </MetricGroup>
-    </div>
-  );
+export function TraceHeader({ trace }) {
   return (
-    <header
-      className="eve-lens-home-trace-page-header"
-      data-compact={compact || undefined}
-    >
+    <header className="eve-lens-home-trace-page-header">
       <h1 className="eve-lens-trace-title">
         {trace.label ?? "Recorded execution"}
       </h1>
-      {compact ? (
-        <Disclosure className="eve-lens-trace-summary">
-          <div className="eve-lens-trace-summary-line">
-            <TraceStatus errorCount={trace.errorSpanCount} mode="errors" />
-            <Duration milliseconds={trace.durationMs} />
-            <Disclosure.Trigger aria-label="Details">
-              Details
-            </Disclosure.Trigger>
+      <TraceStatus errorCount={trace.errorSpanCount} mode="errors" />
+      <div
+        className="eve-lens-home-trace-page-metadata"
+        role="group"
+        aria-label="Trace stats"
+      >
+        <MetricGroup label="Timing">
+          <div>
+            <dt className="eve-lens-visually-hidden">Time</dt>
+            <dd>
+              <Timestamp
+                value={trace.startedAt}
+                format="compact"
+                emphasis="time"
+              />
+            </dd>
           </div>
-          <Disclosure.Panel>{stats}</Disclosure.Panel>
-        </Disclosure>
-      ) : (
-        <>
-          <TraceStatus errorCount={trace.errorSpanCount} mode="errors" />
-          {stats}
-        </>
-      )}
+          <div>
+            <dt className="eve-lens-visually-hidden">Duration</dt>
+            <dd>
+              <Duration
+                milliseconds={trace.durationMs}
+                unitClassName="eve-lens-home-trace-page-metric-label"
+              />
+            </dd>
+          </div>
+        </MetricGroup>
+        <MetricGroup label="Steps">
+          <TraceMetric
+            trace={trace}
+            label="Steps"
+            field="stepCount"
+            suffix={trace.stepCount === 1 ? "step" : "steps"}
+          />
+        </MetricGroup>
+        <MetricGroup label="Usage">
+          <TraceMetric
+            trace={trace}
+            label="Input tokens"
+            field="inputTokens"
+            unit="tok"
+            suffix="in"
+          />
+          <TraceMetric
+            trace={trace}
+            label="Output tokens"
+            field="outputTokens"
+            unit="tok"
+            suffix="out"
+          />
+          <TraceMetric trace={trace} label="Cost" field="costUsd" />
+        </MetricGroup>
+        <MetricGroup label="IDs">
+          {trace.primarySessionId && (
+            <TraceIdentifierMetric
+              label="session"
+              value={trace.primarySessionId}
+            />
+          )}
+          <TraceIdentifierMetric label="trace" value={trace.traceId} />
+        </MetricGroup>
+      </div>
     </header>
   );
 }

@@ -5,5 +5,3 @@ import { tracePageTrace } from "../../test/traceViewerFixtures";
 export default { title: "Trace viewer/TraceHeader", component: TraceHeader };
 
 export const RecordedError = { args: { trace: tracePageTrace } };
-
-export const Compact = { args: { trace: tracePageTrace, compact: true } };

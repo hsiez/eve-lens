@@ -10,96 +10,38 @@ try {
   const demo = page.locator(".eve-lens-demo:visible");
   const button = (name) => demo.getByRole("button", { name, exact: true });
   const tab = (name) => demo.getByRole("tab", { name, exact: true });
-  const tour = page.locator(".lens-tour");
-  const action = (name) => tour.getByRole("button", { name, exact: true });
-  const span = (name) => tour.getByRole("treeitem", { name });
-  const checkFit = async () => {
-    assert.ok(
-      await tour.evaluate((node) => {
-        const bounds = node.getBoundingClientRect();
-        return (
-          bounds.left >= 0 &&
-          bounds.right <= window.innerWidth &&
-          [
-            node,
-            ...node.querySelectorAll(
-              '[role="treeitem"], pre, header, .eve-lens-trace-path-name-text, button',
-            ),
-          ].every((element) => element.scrollWidth <= element.clientWidth + 1)
-        );
-      }),
-    );
-  };
-  for (const [width, height, scale] of [
-    [320, 568, 1],
-    [390, 664, 1],
-    [320, 568, 2],
-    [390, 664, 1.5],
-    [561, 620, 1],
-    [667, 375, 1],
-    [768, 820, 1],
-  ]) {
-    await page.setViewportSize({ width, height });
+  const video = page.locator(".eve-lens-demo-section video");
+  for (const width of [320, 390, 561, 831]) {
+    await page.setViewportSize({ width, height: 720 });
     await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
-    await page.evaluate(
-      (value) => (document.documentElement.style.fontSize = value * 100 + "%"),
-      scale,
-    );
-    await action("View trace").waitFor();
+    await video.waitFor();
     assert.equal(await demo.count(), 0);
-    await checkFit();
-    assert.equal(await tour.getByRole("log").getByRole("article").count(), 2);
-    await action("View trace").click();
-    await span("read_logs").waitFor();
-    await checkFit();
-    const stats = tour.getByRole("group", { name: "Trace stats" });
-    assert.equal(await stats.isVisible(), false);
-    if (scale === 1) {
-      const first = await span("read_logs").boundingBox();
-      assert.ok(first.y - (await tour.boundingBox()).y < 150);
-    }
-    await action("Details").click();
-    await stats.waitFor();
-    await checkFit();
-    await action("Details").click();
-    await span("read_logs").press("ArrowDown");
+    const box = await video.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width);
+    assert.ok(Math.abs(box.width / box.height - 0.8) < 0.01);
     assert.ok(
-      await span("search").evaluate((node) => node === document.activeElement),
+      await video.evaluate(
+        (node) =>
+          node.paused &&
+          !node.autoplay &&
+          node.controls &&
+          node.playsInline &&
+          node.loop,
+      ),
     );
-    for (const [name, result] of [
-      ["search", "Check service health after the deployment."],
-      ["read_logs", "API ready. Health check returned 200 OK."],
-      [
-        "deployment_verification",
-        "Check the rollout, startup logs, and service health.",
-      ],
-    ]) {
-      if (name === "search") await span(name).press("Enter");
-      else await span(name).click();
-      await action("Copy Input").waitFor();
-      assert.equal(await tour.getByRole("tree").count(), 0);
-      assert.ok(await action("Copy Output").isVisible());
-      assert.ok(
-        await tour
-          .getByRole("region", { name: "Output", exact: true })
-          .getByText(result, { exact: true })
-          .isVisible(),
-      );
-      await checkFit();
-      await action("Trace").click();
-      assert.ok(
-        await span(name).evaluate((node) => node === document.activeElement),
-      );
-    }
-    await action("Back to chat").click();
-    await action("View trace").waitFor();
-    assert.deepEqual(errors, []);
-    console.log("Verified single pane at", width, height, scale);
   }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForFunction(() => {
+    const clip = document.querySelector(".eve-lens-demo-section video");
+    return clip?.muted && clip.currentTime > 0 && !clip.paused;
+  });
+  await video.evaluate((node) => node.pause());
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [1280, 832]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
     await demo.locator('tr[data-row-kind="trace"]').first().waitFor();
+    assert.equal(await video.count(), 0);
     await tab("Trace view").click();
     const stats = demo.getByRole("group", { name: "Trace stats" });
     await stats.waitFor();

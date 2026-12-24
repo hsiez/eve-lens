@@ -57,6 +57,28 @@
   }
 }
 
+@media (width < 52rem) {
+  .eve-lens-demo-section {
+    inline-size: min(100%, 80svh);
+    block-size: auto;
+    aspect-ratio: 4 / 5;
+    margin-inline: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--eve-lens-size-radius-panel);
+  }
+
+  .eve-lens-demo-section .eve-lens-demo {
+    display: none;
+  }
+
+  .eve-lens-demo-section video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
 .eve-lens-demo.eve-lens-home {
   width: 100%;
   height: 100%;

@@ -10,7 +10,6 @@
     "./components/Button": "./src/components/Button/Button.jsx",
     "./components/Conversation": "./src/components/Conversation/Conversation.jsx",
     "./components/CopyButton": "./src/components/CopyButton/CopyButton.jsx",
-    "./components/Duration": "./src/components/Duration/Duration.jsx",
     "./components/IconButton": "./src/components/IconButton/IconButton.jsx",
     "./components/Playground": "./src/components/Playground/Playground.jsx",
     "./components/MessageComposer": "./src/components/MessageComposer/MessageComposer.jsx",
