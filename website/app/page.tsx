@@ -90,7 +90,9 @@ export default function Home() {
         <nav aria-label="Project">
           <a href={repository}>GitHub <span aria-hidden="true">↗</span></a>
           <a href={`${repository}/blob/main/CHANGELOG.md`}>Changelog</a>
-          <a href={`${repository}/blob/main/LICENSE`}>MIT license</a>
+          <a href={`${repository}/blob/main/LICENSE`} aria-label="MIT license">
+            MIT<span> license</span>
+          </a>
         </nav>
         <div className="eve-lens-footer-notice">
           <span>© 2026 H5</span>
