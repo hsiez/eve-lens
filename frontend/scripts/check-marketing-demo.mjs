@@ -10,39 +10,57 @@ try {
   const demo = page.locator(".eve-lens-demo:visible");
   const button = (name) => demo.getByRole("button", { name, exact: true });
   const tab = (name) => demo.getByRole("tab", { name, exact: true });
-  for (const width of [1280, 390, 320]) {
+  const tour = page.locator(".lens-tour");
+  const action = (name) => tour.getByRole("button", { name });
+  for (const width of [320, 390, 560]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
+    await action("View execution trace").waitFor();
+    assert.equal(await demo.count(), 0);
+    const checkScene = async (name) => {
+      await tour
+        .locator('[aria-current="step"]')
+        .filter({ hasText: name })
+        .waitFor();
+      assert.ok(
+        await tour.evaluate(
+          (node) =>
+            node.getBoundingClientRect().right <= window.innerWidth &&
+            node.scrollWidth <= node.clientWidth &&
+            node.scrollHeight <= node.clientHeight,
+        ),
+      );
+    };
+    await checkScene("Run");
+    await action("View execution trace").click();
+    await checkScene("Trace");
+    await action("Back").click();
+    await action("View execution trace").click();
+    for (const [name, result] of [
+      ["Inspect", "API ready. Health check returned 200 OK."],
+      ["search", "Check service health after the deployment."],
+      [
+        "deployment_verification",
+        "Check the rollout, startup logs, and service health.",
+      ],
+    ]) {
+      await action(name).click();
+      await checkScene("Inspect");
+      assert.ok(await tour.getByText(result, { exact: true }).isVisible());
+      await action("Trace").click();
+    }
+    await action("read_logs").click();
+    await action("Replay").click();
+    await checkScene("Run");
+    assert.deepEqual(errors, []);
+    console.log("Verified the guided demo at", width);
+  }
+  for (const width of [1280, 768]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
     await demo.locator('tr[data-row-kind="trace"]').first().waitFor();
     await tab("Trace view").click();
     const stats = demo.getByRole("group", { name: "Trace stats" });
-    const raw = demo.getByRole("region", { name: "Raw span inspector" });
-    if (width <= 560) {
-      const selected = demo.getByRole("treeitem", {
-        name: /read_logs/,
-        selected: true,
-      });
-      await selected.waitFor();
-      assert.equal(await stats.isVisible(), false);
-      assert.equal(await raw.isVisible(), false);
-      const strip = demo.locator(".eve-lens-workbench-tab-scroll");
-      assert.ok(
-        await strip.evaluate((node) => node.scrollWidth <= node.clientWidth),
-      );
-      const json = button("Span JSON");
-      await json.click();
-      await raw
-        .getByText(/read_logs/)
-        .first()
-        .waitFor();
-      assert.equal(await selected.isVisible(), false);
-      await button("Close span inspector").click();
-      assert.ok(await json.evaluate((node) => node === document.activeElement));
-      await selected.waitFor();
-      await button("Stats").click();
-    } else {
-      await raw.waitFor();
-    }
     await stats.waitFor();
     for (const label of ["Timing", "Steps", "Usage", "IDs"]) {
       assert.ok(await stats.getByLabel(label, { exact: true }).isVisible());
@@ -90,11 +108,6 @@ try {
       0,
     );
     await button("View trace").click();
-    if (width <= 560) {
-      await demo.getByRole("tree", { name: "Execution path" }).waitFor();
-      assert.equal(await stats.isVisible(), false);
-      await button("Stats").click();
-    }
     await stats.waitFor();
     assert.deepEqual(errors, []);
     console.log("Verified the marketing demo at", width);

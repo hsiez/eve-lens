@@ -1,9 +1,10 @@
 "use client";
 
+import { useMediaQuery } from "@base-ui/react/unstable-use-media-query";
+import { MobileDemo } from "./MobileDemo";
 import { useReducer, useRef, useState } from "react";
 import type { ComponentType, PropsWithChildren } from "react";
 import { AgentSelector } from "eve-lens-ui/components/AgentSelector";
-import { Button } from "eve-lens-ui/components/Button";
 import { IconButton } from "eve-lens-ui/components/IconButton";
 import { Menu } from "eve-lens-ui/components/Menu";
 import { Playground } from "eve-lens-ui/components/Playground";
@@ -53,7 +54,6 @@ type MenuComponent = ComponentType<SharedProps> & {
   RadioItemIndicator: ComponentType<SharedProps>;
 };
 
-const UiButton = Button as unknown as ComponentType<SharedProps>;
 const UiPlayground = Playground as unknown as ComponentType<SharedProps>;
 const UiTraceViewer = TraceViewer as unknown as TraceViewerComponent;
 const UiTabHome = TabHome as unknown as ComponentType<SharedProps>;
@@ -91,6 +91,7 @@ const deploymentSpanUpdates: Record<
   },
   "source-tool": {
     attributes: {
+      "gen_ai.tool.call.arguments": JSON.stringify({ query: "Deployment runbook" }),
       "gen_ai.tool.call.result": "Check service health after the deployment.",
     },
   },
@@ -98,6 +99,7 @@ const deploymentSpanUpdates: Record<
     name: "execute_tool deployment_verification",
     attributes: {
       "agent.action.name": "deployment_verification",
+      "gen_ai.tool.call.arguments": JSON.stringify({ service: "api" }),
       "gen_ai.tool.call.result": "Check the rollout, startup logs, and service health.",
     },
   },
@@ -394,6 +396,43 @@ const initialTraceView = {
   spanId: "logs",
 };
 
+const deploymentCalls = initialTraceView.trace.spans.flatMap((span) => {
+  const attributes: Record<string, unknown> = span.attributes;
+  const input = attributes["gen_ai.tool.call.arguments"];
+  const output = attributes["gen_ai.tool.call.result"];
+  const name = attributes["gen_ai.tool.name"] ?? attributes["agent.action.name"];
+  if (
+    typeof input !== "string" ||
+    typeof output !== "string" ||
+    typeof name !== "string"
+  ) return [];
+  const elapsed = BigInt(span.endTimeNs) - BigInt(span.startTimeNs);
+  return [{
+    name,
+    duration: `${Number(elapsed) / 1_000_000} ms`,
+    input: JSON.parse(input),
+    output,
+  }];
+});
+
+type DemoProps = {
+  theme: string;
+  onThemeChange: (theme: string) => void;
+};
+
+export function DemoExperience(props: DemoProps) {
+  const mobile = useMediaQuery("(width <= 35rem)", { defaultMatches: true });
+  if (!mobile) return <WorkbenchDemo {...props} />;
+  return (
+    <MobileDemo
+      prompt={deploymentPrompt}
+      summary={deploymentSummary}
+      trace={initialTraceView.trace}
+      calls={deploymentCalls}
+    />
+  );
+}
+
 type DemoTab = {
   id: string;
   kind: "home" | "traces" | "trace" | "playground";
@@ -511,13 +550,7 @@ function DemoChat({
   );
 }
 
-export function DemoExperience({
-  theme,
-  onThemeChange,
-}: {
-  theme: string;
-  onThemeChange: (theme: string) => void;
-}) {
+function WorkbenchDemo({ theme, onThemeChange }: DemoProps) {
   const [{ activeTabId, tabs }, dispatch] = useReducer(
     workspaceReducer,
     demoWorkspace,
@@ -534,11 +567,7 @@ export function DemoExperience({
   const demoTrace = traceView.trace;
   const viewerState = useTraceViewState(undefined, undefined);
 
-  const [mobilePanel, setMobilePanel] = useState<"stats" | "json" | null>(null);
-  const jsonButton = useRef<HTMLButtonElement>(null);
-
   function openTrace(trace: DemoTrace, location: TraceLocation) {
-    setMobilePanel(null);
     viewerState.scrollPositions.current.clear();
     viewerState.setScope(location.activationId);
     viewerState.setViews({});
@@ -565,7 +594,6 @@ export function DemoExperience({
                 key={tab.id}
                 value={tab.id}
                 kind={tab.kind}
-                aria-label={tab.label}
                 ref={(node: HTMLElement | null) => {
                   if (
                     node &&
@@ -585,14 +613,7 @@ export function DemoExperience({
                       }
                 }
               >
-                {tab.pinned && tab.kind !== "playground" ? (
-                  <>
-                    <span className="eve-lens-demo-tab-full">{tab.label}</span>
-                    <span className="eve-lens-demo-tab-short">
-                      {tab.kind === "traces" ? "Table" : "Trace"}
-                    </span>
-                  </>
-                ) : tab.label}
+                {tab.label}
               </UiWorkbenchTabs.Tab>
             ))}
           </UiWorkbenchTabs.List>
@@ -694,54 +715,21 @@ export function DemoExperience({
         })}
 
         <UiWorkbenchTabs.Panel value="trace">
-          <section
-            className="eve-lens-home-trace-page"
-            aria-label="Trace details"
-            data-mobile-panel={mobilePanel}
-          >
+          <section className="eve-lens-home-trace-page" aria-label="Trace details">
             <UiTraceHeader trace={demoTrace} />
             <UiTraceViewer
               className="eve-lens-home-trace-page-viewer"
               trace={demoTrace}
               resizable
               withTimeline
-              viewState={{
-                ...viewerState,
-                setInspectorClosed(closed: boolean) {
-                  viewerState.setInspectorClosed(closed);
-                  if (closed && mobilePanel === "json") {
-                    setMobilePanel(null);
-                    jsonButton.current?.focus({ preventScroll: true });
-                  }
-                },
-              }}
+              viewState={viewerState}
               defaultSelectedSpanId={traceView.spanId}
             >
               <section
                 className="eve-lens-home-trace-page-outline"
                 aria-label="Trace outline"
               >
-                <div className="eve-lens-demo-toolbar">
-                  <div className="eve-lens-demo-actions">
-                    <UiButton
-                      aria-expanded={mobilePanel === "stats"}
-                      onClick={() => setMobilePanel(mobilePanel === "stats" ? null : "stats")}
-                    >
-                      Stats
-                    </UiButton>
-                    <UiButton
-                      ref={jsonButton}
-                      aria-pressed={mobilePanel === "json"}
-                      onClick={() => {
-                        viewerState.setInspectorClosed(false);
-                        setMobilePanel(mobilePanel === "json" ? null : "json");
-                      }}
-                    >
-                      Span JSON
-                    </UiButton>
-                  </div>
-                  <UiTraceViewer.ViewSwitch />
-                </div>
+                <UiTraceViewer.ViewSwitch />
                 <UiTraceViewer.Path
                   breadcrumbs={<UiTraceViewer.Breadcrumbs />}
                 />

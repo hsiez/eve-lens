@@ -1,0 +1,181 @@
+.lens-tour {
+  display: none;
+}
+
+@media (width <= 35rem) {
+  .eve-lens-demo-section {
+    block-size: auto;
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+    border: var(--eve-lens-size-border-control) solid
+      var(--eve-lens-border-default);
+    border-radius: var(--eve-lens-size-radius-panel);
+  }
+
+  .lens-tour {
+    display: flex;
+    flex-direction: column;
+    min-block-size: var(--eve-lens-size-marketing-demo-min-height);
+    border-radius: inherit;
+    background: var(--eve-lens-surface-secondary);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
+.lens-tour svg {
+  flex: none;
+  width: var(--eve-lens-size-icon-compact);
+  height: var(--eve-lens-size-icon-compact);
+}
+
+.lens-tour :is(h3, p, ol, dl, dd) {
+  margin: 0;
+}
+
+.lens-tour-progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0;
+  list-style: none;
+  color: var(--eve-lens-text-muted);
+  font-size: var(--eve-lens-font-size-ui);
+}
+
+.lens-tour-progress li,
+.lens-tour-agent,
+.lens-tour-metrics,
+.lens-tour-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--eve-lens-space-gap-related);
+}
+
+.lens-tour-progress li {
+  justify-content: center;
+  min-height: var(--eve-lens-size-control-comfortable);
+  border-block-end: var(--eve-lens-size-border-control) solid
+    var(--eve-lens-border-default);
+}
+
+.lens-tour-progress [aria-current] {
+  color: var(--eve-lens-text-link);
+  border-color: currentColor;
+  font-weight: 600;
+}
+
+.lens-tour-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--eve-lens-space-gap-group);
+  padding: var(--eve-lens-space-inset-spacious)
+    var(--eve-lens-space-inset-default);
+}
+
+.lens-tour h3 {
+  font-size: var(--eve-lens-font-size-marketing-card-heading);
+  font-weight: 500;
+  line-height: 1.25;
+  outline: none;
+}
+
+.lens-tour-prompt {
+  align-self: end;
+  max-width: 88%;
+  background: var(--eve-lens-surface-active);
+  border-radius: var(--eve-lens-size-radius-panel)
+    var(--eve-lens-size-radius-panel) 0 var(--eve-lens-size-radius-panel);
+  padding: var(--eve-lens-space-inset-compact)
+    var(--eve-lens-space-inset-default);
+}
+
+.lens-tour-agent {
+  margin-block-end: var(--eve-lens-space-gap-related);
+  font-weight: 500;
+}
+
+.lens-tour-agent svg {
+  color: var(--eve-lens-text-link);
+}
+
+.lens-tour-metrics,
+.lens-tour-field,
+.lens-tour-path .eve-lens-button {
+  font-family: var(--eve-lens-font-data);
+  font-size: var(--eve-lens-font-size-ui);
+  color: var(--eve-lens-text-secondary);
+}
+
+.lens-tour-metrics svg,
+.lens-tour-field p {
+  color: var(--eve-lens-status-success-text);
+}
+
+.lens-tour-path .eve-lens-button {
+  width: 100%;
+  min-height: var(--eve-lens-size-control-comfortable);
+  justify-content: start;
+  text-align: start;
+  padding-inline: var(--eve-lens-space-inset-compact);
+  white-space: normal;
+  border-inline-start: var(--eve-lens-size-border-control) solid
+    var(--eve-lens-border-active);
+  border-radius: 0;
+}
+
+.lens-tour-path .eve-lens-button[data-selected] {
+  color: var(--eve-lens-selection-foreground);
+  background: var(--eve-lens-selection-background);
+  border-inline-start-color: var(--eve-lens-selection-indicator);
+}
+
+.lens-tour-path span {
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+}
+
+.lens-tour-path small {
+  white-space: nowrap;
+  font-size: var(--eve-lens-font-size-caption);
+}
+
+.lens-tour-field :is(dl, p) {
+  margin-block-start: var(--eve-lens-space-gap-related);
+  padding: var(--eve-lens-space-inset-default);
+  background: var(--eve-lens-surface-page);
+  border: var(--eve-lens-size-border-control) solid
+    var(--eve-lens-border-default);
+  border-radius: var(--eve-lens-size-radius-control);
+}
+
+.lens-tour-field dl div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--eve-lens-space-gap-group);
+  justify-content: space-between;
+}
+
+.lens-tour-field dd {
+  color: var(--eve-lens-text-link);
+}
+
+.lens-tour-actions {
+  padding: var(--eve-lens-space-inset-default);
+  border-block-start: var(--eve-lens-size-border-control) solid
+    var(--eve-lens-border-default);
+}
+
+.lens-tour-actions .eve-lens-button {
+  min-height: var(--eve-lens-size-control-comfortable);
+}
+
+.lens-tour-actions [data-variant="primary"] {
+  flex: 1;
+}
+
+.lens-tour-actions [data-variant="ghost"] svg {
+  transform: rotate(180deg);
+}
