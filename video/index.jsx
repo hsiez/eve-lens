@@ -13,7 +13,7 @@ import {
 const fps = 24;
 const seconds = 32;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" };
-const ease = Easing.bezier(0.45, 0, 0.18, 1);
+const ease = Easing.inOut(Easing.sin);
 const move = (t, keys) =>
   interpolate(
     t,
@@ -75,60 +75,86 @@ const camera = [
 
 const cursor = [
   [0, 545, 328],
-  [0.55, 545, 328],
-  [1.7, 807, 30],
-  [1.86, 807, 30],
-  [3.32, 232, 581],
-  [3.53, 232, 581],
-  [4.96, 255, 196],
-  [5.15, 255, 196],
-  [5.9, 306, 534],
-  [7.6, 306, 534],
-  [8.9, 274, 385],
-  [9.1, 274, 385],
-  [9.7, 319, 452],
-  [11.3, 259, 414],
-  [11.5, 259, 414],
-  [12.7, 407, 560],
-  [14.6, 822, 581],
-  [14.8, 822, 581],
-  [15.8, 702, 269],
-  [16.3, 702, 269],
-  [18.66, 212, 341],
-  [18.85, 212, 341],
-  [19.63, 118, 360],
-  [21.2, 355, 171],
-  [21.4, 355, 171],
-  [22.65, 88, 333],
-  [23, 88, 333],
-  [25.3, 525, 329],
-  [25.65, 525, 329],
-  [26.7, 301, 492],
-  [28.9, 546, 552],
-  [29.8, 546, 552],
-  [31.3, 1000, 171],
-  [31.45, 1000, 171],
+  [0.66, 545, 328],
+  [1.67, 807, 30, 649, 102],
+  [2, 807, 30],
+  [3.34, 232, 581, 490, 225],
+  [3.87, 232, 581],
+  [4.94, 255, 196, 328, 396],
+  [5.49, 255, 196],
+  [6.15, 306, 534, 212, 381],
+  [8.08, 306, 534],
+  [8.86, 274, 385, 256, 472],
+  [9.23, 274, 385],
+  [9.77, 319, 452, 312, 393],
+  [10.57, 319, 452],
+  [11.26, 259, 414, 277, 449],
+  [11.69, 259, 414],
+  [12.56, 407, 560, 302, 524],
+  [13.41, 407, 560],
+  [14.6, 822, 581, 571, 487],
+  [14.94, 822, 581],
+  [15.84, 702, 269, 823, 398],
+  [16.33, 702, 269],
+  [18.47, 212, 341, 414, 392],
+  [18.96, 212, 341],
+  [19.62, 118, 360, 159, 333],
+  [20.15, 118, 360],
+  [21.15, 355, 171, 202, 209],
+  [21.65, 355, 171],
+  [22.59, 88, 333, 156, 190],
+  [23.24, 88, 333],
+  [25.06, 525, 329, 307, 245],
+  [25.72, 525, 329],
+  [26.81, 301, 492, 467, 463],
+  [27.5, 301, 492],
+  [28.72, 546, 552, 399, 576],
+  [29.98, 546, 552],
+  [31.25, 1000, 171, 633, 295],
+  [32, 1000, 171],
 ];
 
-function coordinates(t, keys) {
-  return keys[0].slice(1).map((_, i) =>
-    move(
-      t,
-      keys.map((row) => [row[0], row[i + 1]]),
-    ),
+function cameraAt(t) {
+  const x = move(
+    t,
+    camera.map(([time, x]) => [time, x]),
   );
+  const y = move(
+    t,
+    camera.map(([time, , y]) => [time, y]),
+  );
+  const logWidth = move(
+    t,
+    camera.map(([time, , , width]) => [time, Math.log(width)]),
+  );
+  return [x, y, Math.exp(logWidth)];
+}
+
+function cursorAt(t) {
+  const index = cursor.findIndex(([time]) => time > t);
+  if (index < 0) return cursor.at(-1).slice(1, 3);
+  const [start, x, y] = cursor[index - 1];
+  const [end, toX, toY, controlX, controlY] = cursor[index];
+  if (controlX === undefined) return [x, y];
+  const u = (t - start) / (end - start);
+  const progress = u ** 3 * (20 - 45 * u + 36 * u ** 2 - 10 * u ** 3);
+  const arc = (from, control, to) =>
+    (1 - progress) ** 2 * from +
+    2 * (1 - progress) * progress * control +
+    progress ** 2 * to;
+  return [arc(x, controlX, toX), arc(y, controlY, toY)];
 }
 
 function Demo() {
   const t = useCurrentFrame() / fps;
   const name = shots.filter(([start]) => start <= t).at(-1)[1];
-  const [cx, cy, width] = coordinates(t, camera);
-  const [x, y] = coordinates(t, cursor);
+  const [cx, cy, width] = cameraAt(t);
+  const [x, y] = cursorAt(t);
   const zoom = 864 / width;
   const press = Math.max(
     0,
-    ...[1.8, 3.45, 5.1, 9, 11.4, 14.7, 18.8, 21.3, 25.6, 31.4].map(
-      (at) => 1 - Math.abs(t - at) / 0.16,
+    ...[1.8, 3.45, 5.1, 9, 11.4, 14.7, 18.8, 21.3, 25.6, 31.4].map((at) =>
+      ease(Math.max(0, 1 - Math.abs(t - at) / 0.16)),
     ),
   );
   return (
@@ -157,7 +183,7 @@ function Demo() {
               [0, 0],
               [0.45, 1],
               [5.2, 1],
-              [5.75, 0],
+              [5.49, 0],
               [7.55, 0],
               [7.95, 1],
               [31.45, 1],

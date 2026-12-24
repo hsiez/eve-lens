@@ -9,3 +9,5 @@ The website serves the rendered MP4 and JPEG directly. Remotion is only needed t
 5. Review the loop at phone width. The camera positions and pointer in `index.jsx` use coordinates in the captured workbench, so changes to the UI can require reframing. Commit the rendered files in `website/public`. Intermediate PNGs remain local.
 
 The camera follows a single desktop layout throughout the 32-second loop. Each camera keyframe in `index.jsx` gives the time in seconds, center x and y, and visible width in workbench pixels. The 1054 × 639 workbench sits on the same plain surface as the live demo. The first and last frames show the same trace with the pointer hidden. The video has no audio track.
+
+Cursor keyframes use `[seconds, x, y, controlX, controlY]`. The control point bends the incoming quadratic Bézier path. Repeat the previous position without a control point to hold before a click. Each movement accelerates from rest, reaches peak speed at 40% of the interval, then settles on the target. The camera eases position and log zoom separately from the pointer.
