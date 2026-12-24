@@ -442,30 +442,15 @@
 }
 
 .eve-lens-footer {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: var(--eve-lens-space-gap-major) var(--eve-lens-space-gap-section);
-  padding-block: var(--eve-lens-space-inset-generous) var(--eve-lens-space-inset-spacious);
+  padding-block: var(--eve-lens-space-inset-spacious);
   border-block-start: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
 }
 
-.eve-lens-footer-brand,
 .eve-lens-footer nav {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-}
-
-.eve-lens-footer .eve-lens-wordmark {
-  color: var(--eve-lens-text-primary);
-  font-size: var(--eve-lens-font-size-marketing-heading-compact);
-}
-
-.eve-lens-footer h2 {
-  margin: 0 0 var(--eve-lens-space-gap-related);
-  color: var(--eve-lens-text-primary);
-  font-size: var(--eve-lens-font-size-body);
-  font-weight: var(--eve-lens-font-weight-marketing-heading);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: clamp(var(--eve-lens-space-gap-group), 6cqi, var(--eve-lens-space-gap-major));
 }
 
 .eve-lens-footer a {
@@ -477,55 +462,14 @@
   text-decoration: none;
 }
 
-.eve-lens-footer .eve-lens-release,
 .eve-lens-footer a span {
   font-family: var(--eve-lens-font-data);
 }
 
-.eve-lens-footer .eve-lens-release {
-  font-size: var(--eve-lens-font-size-caption);
-}
-
-@media (pointer: fine) {
-  .eve-lens-footer nav a {
-    min-block-size: var(--eve-lens-size-control-default);
-  }
-}
-
 .eve-lens-footer a:hover {
   color: var(--eve-lens-text-primary);
-}
-
-.eve-lens-footer a:not(.eve-lens-wordmark):hover {
   text-decoration: underline;
   text-underline-offset: var(--eve-lens-space-gap-tight);
-}
-
-.eve-lens-footer-notice {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--eve-lens-space-gap-related) var(--eve-lens-space-gap-section);
-  border-block-start: var(--eve-lens-size-border-control) dashed var(--eve-lens-border-default);
-  padding-block-start: var(--eve-lens-space-inset-spacious);
-  font-size: var(--eve-lens-font-size-caption);
-  text-wrap: pretty;
-}
-
-@container eve-lens-site (width < 44rem) {
-  .eve-lens-footer {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--eve-lens-space-gap-section) var(--eve-lens-space-gap-group);
-    padding-block-start: var(--eve-lens-space-inset-spacious);
-  }
-
-  .eve-lens-footer-brand {
-    grid-column: 1 / -1;
-    grid-template-columns: auto auto;
-    align-items: center;
-    justify-content: space-between;
-  }
 }
 
 .eve-lens-details {

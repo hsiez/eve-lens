@@ -1,5 +1,5 @@
 import localFont from "next/font/local";
-import { dependencies, name, version } from "../../package.json";
+import { dependencies, name } from "../../package.json";
 import eveVersions from "../../src/eve-versions.json";
 import { EveLensSite } from "./components/EveLensSite";
 import { LaunchCommand } from "./components/LaunchCommand";
@@ -75,36 +75,12 @@ export default function Home() {
         </div>
       </dl>
       <WorkbenchArchitecture />
-      <footer id="footer" className={`eve-lens-footer ${linked.variable}`}>
-        <div className="eve-lens-footer-brand">
-          <a href="#" aria-label="Lens, back to top" className="eve-lens-wordmark">
-            LENS
-          </a>
-          <a
-            className="eve-lens-release"
-            href={`https://www.npmjs.com/package/${name}/v/${version}`}
-          >
-            npm v{version} <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-        <nav aria-labelledby="footer-guides">
-          <h2 id="footer-guides">Get started</h2>
-          <a href={`${repository}#launch`}>Launch Lens</a>
-          <a href={`${repository}/blob/main/installer/README.md#connect-a-model`}>
-            Connect a model
-          </a>
-          <a href={`${repository}#try-a-live-agent`}>Try a live agent</a>
-        </nav>
-        <nav aria-labelledby="footer-project">
-          <h2 id="footer-project">Project</h2>
+      <footer id="footer" className="eve-lens-footer">
+        <nav aria-label="Project">
           <a href={repository}>GitHub <span aria-hidden="true">↗</span></a>
           <a href={`${repository}/blob/main/CHANGELOG.md`}>Changelog</a>
           <a href={`${repository}/blob/main/LICENSE`}>MIT license</a>
         </nav>
-        <div className="eve-lens-footer-notice">
-          <span>© 2026 Harley Siezar</span>
-          <span>Lens is an independent project, unaffiliated with eve or Vercel.</span>
-        </div>
       </footer>
     </EveLensSite>
   );
