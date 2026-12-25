@@ -1,1 +1,1 @@
-{"name":"eve-lens-contract-fixture","private":true,"type":"module","dependencies":{"eve":"1.21.0"},"devDependencies":{"just-bash":"3.6.4"}}
+{"name":"eve-lens-contract-fixture","private":true,"type":"module","dependencies":{"eve":"1.21.0"},"devDependencies":{"just-bash":"3.6.5"}}
