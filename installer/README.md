@@ -1,6 +1,6 @@
 # Launch Lens
 
-Use Node.js 24 or later in a project with eve 1.21.0 or 1.25.0 already installed. Create the eve project first.
+Use Node.js 24 or later in a project with eve 1.21.0, 1.25.0 or 1.28.0 already installed. Create the eve project first.
 
 ## Run without installing
 
@@ -18,7 +18,7 @@ Opening **+** can start eve and run project code. eve may install sandbox depend
 
 ## Compatibility
 
-Launch checks the installed eve version against the running copy of Lens. A match skips the release lookup. On a mismatch, Lens checks the stable compatibility index and suggests an exact one-off command, such as `npx h5-lens@0.2.0`. It exits without replacing dependencies. Until a stable index is published, use a supplied archive tested against your eve version.
+Launch checks the installed eve version against the running copy of Lens. A match skips the release lookup. On a mismatch, Lens checks the stable compatibility index and suggests an exact one-off command, such as `npx h5-lens@0.2.0`. It exits without replacing dependencies. If the stable index is missing, Lens lists the versions it supports and links to all releases, including betas.
 
 ## Connect a model
 
@@ -51,7 +51,7 @@ Use `--project PATH` to choose an eve project, `--no-open` to skip browser launc
 | Problem | Next step |
 | --- | --- |
 | eve is missing | Follow the [eve setup guide](https://eve.dev/docs/getting-started) in your project. Lens leaves setup to you. |
-| No tested release | Check the [latest release](https://github.com/hsiez/eve-lens/releases/latest) for supported eve versions. Lens never selects a nearby version. |
+| No tested release | Check the [release notes](https://github.com/hsiez/eve-lens/releases) for supported eve versions. Lens never selects a nearby version. |
 | Index unavailable | Check your connection and the release asset, then retry. |
 
 ## Local verification

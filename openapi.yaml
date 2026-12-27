@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Lens local backend
   version: 0.1.0
-  description: Project-scoped API using installed Eve 1.21.0 or 1.25.0. Bind to
+  description: Project-scoped API using installed Eve 1.21.0, 1.25.0 or 1.28.0. Bind to
     127.0.0.1 only. API requests require a launch bearer token or the automatically established browser session. Only the exact bound
     local application Origin is accepted when present; foreign origins and
     unexpected Host headers are rejected. Eve-owned discovery, trace and event fields remain

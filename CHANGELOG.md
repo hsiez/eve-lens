@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-beta.8
+
+- Run Lens with eve 1.28.0. Lens still supports 1.21.0 and 1.25.0.
+- See supported eve versions and a link to beta releases when GitHub has no stable compatibility list.
+
 ## 0.2.0-beta.7
 
 - Launch Lens with `npx h5-lens@next` from your eve project. The new package and executable are named `h5-lens`.

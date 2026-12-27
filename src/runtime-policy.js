@@ -7,18 +7,22 @@ function endpoint(id) {
   return process.platform === 'win32' ? '\\\\.\\pipe\\' + name : '.eve/' + name + '.sock';
 }
 
-export function sessionPolicy(agent) {
-  const route = agent.compiled.graph.root.agent.channels.find(channel => channel.method === 'POST' && channel.urlPath === '/eve/v1/session');
+export function sessionPolicy(agent, version) {
+  const channels = version === '1.28.0'
+    ? agent.channels?.()
+    : agent.compiled?.graph.root.agent.channels;
+  const route = channels?.find(channel => channel.method === 'POST' && channel.urlPath === '/eve/v1/session');
   if (!route?.adapter) throw new Error('The selected channel does not expose an Eve upload policy.');
   const policy = route.adapter.uploadPolicy;
   if (policy === 'disabled') return policy;
   return { maxBytes: policy?.maxBytes, allowedMediaTypes: policy?.allowedMediaTypes };
 }
 
-export async function publishPolicy(internal, id, agentRoot, extensions) {
-  const { resolveHeldSessionAgent } = await internal('runtime/sessions/session-agent.js');
+export async function publishPolicy({ internal, version }, id, agentRoot, extensions) {
+  const modulePath = version === '1.28.0' ? 'execution/session/session-agent.js' : 'runtime/sessions/session-agent.js';
+  const { resolveHeldSessionAgent } = await internal(modulePath);
   const reference = 'in-process:' + agentRoot + ':' + JSON.stringify(extensions) + ':' + (process.env.EVE_E2E_MODEL ?? '');
-  const current = () => sessionPolicy(resolveHeldSessionAgent(reference));
+  const current = () => sessionPolicy(resolveHeldSessionAgent(reference), version);
   const server = createServer(socket => {
     socket.on('error', () => socket.destroy());
     try {
