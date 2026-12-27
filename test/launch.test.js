@@ -111,7 +111,14 @@ test('a version mismatch offers an exact one-off launch without editing dependen
 
 test('invalid, missing and contradictory recommendations never suggest running an unverified release', async () => {
   const cwd = await project('bad-index', true);
-  await assert.rejects(launch(cwd, [], null, 404), /no compatibility list/);
+  await assert.rejects(launch(cwd, ['--json'], null, 404), ({ stderr }) => {
+    const result = JSON.parse(stderr);
+    assert.ok(result.error.includes('eve ' + eve));
+    assert.ok(result.error.includes('supports eve 1.21.0, 1.25.0, 1.28.0'));
+    assert.equal(result.link, 'https://github.com/hsiez/eve-lens/releases');
+    assert.equal(result.command, undefined);
+    return true;
+  });
   await assert.rejects(launch(cwd, [], null, 503), /HTTP 503/);
   await assert.rejects(launch(cwd), /invalid format/);
   const check = target => launch(cwd, [], { schemaVersion: 1, recommended: { [eve]: target } });

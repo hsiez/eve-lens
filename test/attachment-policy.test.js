@@ -23,7 +23,7 @@ function fixture({ policy = { maxBytes: 256, allowedMediaTypes: ['text/*'] }, al
         { method: 'GET', urlPath: '/eve/v1/session', adapter: { uploadPolicy: 'disabled' } },
         { method: 'POST', urlPath: '/eve/v1/session', ...channel },
       ];
-      return sessionPolicy({ compiled: { graph: { root: { agent: { channels } } } } });
+      return sessionPolicy({ compiled: { graph: { root: { agent: { channels } } } } }, '1.25.0');
     },
   };
   return { calls, channel, adapter };
@@ -59,4 +59,15 @@ test('native part limits and malformed metadata fail before reading the policy',
     await assert.rejects(preflightAttachments(adapter, invalid), { status: 400 });
   }
   assert.equal(calls.some(call => call[0] === 'policy'), false);
+});
+
+test('eve 1.28 reads the live session channel after reload and rejects missing channels', () => {
+  let uploadPolicy = 'disabled';
+  const agent = {
+    channels: () => [{ method: 'POST', urlPath: '/eve/v1/session', adapter: { uploadPolicy } }],
+  };
+  assert.equal(sessionPolicy(agent, '1.28.0'), 'disabled');
+  uploadPolicy = { maxBytes: 1024, allowedMediaTypes: ['text/plain'] };
+  assert.deepEqual(sessionPolicy(agent, '1.28.0'), uploadPolicy);
+  assert.throws(() => sessionPolicy({}, '1.28.0'), /does not expose/);
 });

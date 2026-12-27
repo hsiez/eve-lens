@@ -42,7 +42,7 @@ async function start() {
   async function ready(record, ownership) {
     const { url, id } = record;
     if (ownership === 'started') {
-      policyServer = await publishPolicy(adapter.internal, id, roots.agentRoot, developmentExtensions);
+      policyServer = await publishPolicy(adapter, id, roots.agentRoot, developmentExtensions);
     }
     send({ type: 'ready', url, id, ownership });
     return {

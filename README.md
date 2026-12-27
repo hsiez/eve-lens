@@ -1,6 +1,6 @@
 # Lens
 
-Local browser workbench and backend adapter for a project's installed eve. Requires Node.js 24 or later and either eve 1.21.0 or 1.25.0 in the selected project's dependency tree.
+Local browser workbench and backend adapter for a project's installed eve. Requires Node.js 24 or later and eve 1.21.0, 1.25.0 or 1.28.0 in the selected project's dependency tree.
 
 See the [changelog](CHANGELOG.md) for recent changes.
 
