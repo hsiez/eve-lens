@@ -42,6 +42,14 @@ repository root using `node frontend/scripts/check-marketing-demo.mjs`. The
 script accepts an optional local URL when the site runs on a different port.
 Set `CHROME` to a local Chromium executable with H.264 support if the bundled browser cannot play the MP4.
 
+## Published beta
+
+The site uses `app/beta.json` for the npm link, requirements, structured data and
+`/llms.txt`. The release commit can reach main before npm approval. After the
+package is public, check `npm view h5-lens@next version` and copy the matching
+tag’s `src/eve-versions.json` into the `eveVersions` field when updating `version`.
+Check the deployed footer and guide against the published package.
+
 ## Vercel
 
 Create a Vercel project for this repository and set **Root Directory** to

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { description, image, site, title } from "./site";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -8,9 +9,29 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Lens — a pocket GUI for eve",
-  description:
-    "A local browser companion for eve. Read conversations, browse traces, and inspect agent runs in a clear interface.",
+  metadataBase: new URL(site),
+  title,
+  description,
+  applicationName: "Lens",
+  alternates: {
+    canonical: "/",
+    types: { "text/plain": "/llms.txt" },
+  },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
+  openGraph: {
+    type: "website",
+    siteName: "Lens",
+    url: "/",
+    title,
+    description,
+    images: [image],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [image],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

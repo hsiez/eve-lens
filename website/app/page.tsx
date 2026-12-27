@@ -1,6 +1,6 @@
 import localFont from "next/font/local";
-import { dependencies, name, version } from "../../package.json";
-import eveVersions from "../../src/eve-versions.json";
+import { dependencies, name } from "../../package.json";
+import { description, eveVersions, image, release, repository, site, version } from "./site";
 import { EveLensSite } from "./components/EveLensSite";
 import { LaunchCommand } from "./components/LaunchCommand";
 import { DiagramSurfaceShade } from "./components/MachineDiagramSvg";
@@ -18,7 +18,24 @@ const original = localFont({
   preload: false,
 });
 
-const repository = "https://github.com/hsiez/eve-lens";
+const software = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Lens",
+  url: site,
+  description,
+  image: image.url,
+  applicationCategory: "DeveloperApplication",
+  runtimePlatform: "Node.js 24+",
+  softwareRequirements: `eve ${eveVersions.join(" or ")}`,
+  softwareVersion: version,
+  installUrl: release,
+  sameAs: [repository],
+  license: `${repository}/blob/main/LICENSE`,
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+};
+
 export default function Home() {
   return (
     <EveLensSite
@@ -58,6 +75,10 @@ export default function Home() {
         </header>
       }
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(software).replace(/</g, "\\u003c") }}
+      />
       <dl className={`eve-lens-footprint ${linked.variable}`} aria-label="Lens footprint">
         <div>
           <dt>Compressed package</dt>
@@ -80,10 +101,7 @@ export default function Home() {
           <a href="#" aria-label="Lens, back to top" className="eve-lens-wordmark">
             LENS
           </a>
-          <a
-            className="eve-lens-release"
-            href={`https://www.npmjs.com/package/${name}/v/${version}`}
-          >
+          <a className="eve-lens-release" href={release}>
             npm v{version} <span aria-hidden="true">↗</span>
           </a>
         </div>

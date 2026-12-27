@@ -2,9 +2,14 @@
 
 import { Button } from "@base-ui/react/button";
 import { useMediaQuery } from "@base-ui/react/unstable-use-media-query";
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { OverlayTheme } from "../../../frontend/src/components/overlayTheme";
-import { DemoExperience } from "./DemoExperience";
+
+const DemoExperience = dynamic(
+  () => import("./DemoExperience").then((module) => module.DemoExperience),
+  { ssr: false },
+);
 
 function safeInsets() {
   const style = getComputedStyle(document.documentElement);
@@ -74,6 +79,7 @@ export function EveLensSite({
     <div className="eve-lens-site">
       {intro}
       <section
+        data-nosnippet=""
         className="eve-lens-demo-section"
         aria-labelledby="eve-lens-demo-heading"
         data-eve-lens-theme={theme}
@@ -129,9 +135,10 @@ export function EveLensSite({
           </>
         ) : (
           <OverlayTheme value={theme}>
-            <Suspense fallback={null}>
-              <DemoExperience theme={theme} onThemeChange={setTheme} />
-            </Suspense>
+            <noscript>
+              <a href="/lens-demo.mp4">Watch the Lens chat and trace demo (MP4)</a>
+            </noscript>
+            <DemoExperience theme={theme} onThemeChange={setTheme} />
           </OverlayTheme>
         )}
       </section>

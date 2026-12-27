@@ -4,6 +4,8 @@ Local browser workbench and backend adapter for a project's installed eve. Requi
 
 See the [changelog](CHANGELOG.md) for recent changes.
 
+[Send beta feedback](https://github.com/hsiez/eve-lens/issues/new?template=beta-feedback.yml). Issues are public. Remove launch links, credentials and private trace data before posting.
+
 ## Launch
 
 Run the Lens beta from the root of a trusted eve project.

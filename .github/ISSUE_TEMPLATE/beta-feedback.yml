@@ -1,0 +1,28 @@
+name: Lens beta feedback
+description: Report a bug or suggest an improvement.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue will be public. Remove launch links, tokens, API keys, private messages and trace data. Check screenshots for sensitive details.
+  - type: textarea
+    id: experience
+    attributes:
+      label: What were you trying to do?
+      description: Tell us what happened and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include the steps or a small example using sample data.
+  - type: input
+    id: versions
+    attributes:
+      label: Lens, eve and Node.js versions
+      placeholder: Lens 0.2.0-beta.7, eve 1.25.0, Node.js 24
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and browser
