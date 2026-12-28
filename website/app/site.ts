@@ -3,7 +3,7 @@ import beta from "./beta.json";
 
 export const { version, eveVersions } = beta;
 
-export const site = "https://even-etmf.vercel.app";
+export const site = "https://lens.h5.codes";
 export const repository = "https://github.com/hsiez/eve-lens";
 export const feedback = `${repository}/issues/new?template=beta-feedback.yml`;
 export const release = `https://www.npmjs.com/package/${name}/v/${version}`;
