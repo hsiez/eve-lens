@@ -1,9 +1,9 @@
-import React, { useId } from "react";
+import React, { useCallback, useId, useState } from "react";
 import { CopyButton } from "../CopyButton/CopyButton";
 import { Duration } from "../Duration/Duration";
 import { MetricValue } from "../TraceTable/MetricValue";
+import { Popover } from "../Popover/Popover";
 import { Timestamp } from "../Timestamp/Timestamp";
-import { TraceStatus } from "../TraceStatus/TraceStatus";
 import { metricValue } from "../TraceTable/metrics";
 import "./TraceHeader.css";
 
@@ -57,13 +57,47 @@ function TraceMetric({ trace, label, field, unit, suffix }) {
   );
 }
 
+function TraceMessage({ message }) {
+  const [clipped, setClipped] = useState(false);
+  const measure = useCallback((node) => {
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() =>
+      setClipped(node.scrollWidth > node.clientWidth),
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  const preview = {
+    ref: measure,
+    className: "eve-lens-message-text-bubble eve-lens-trace-message",
+  };
+
+  return (
+    <h1 className="eve-lens-trace-title">
+      {clipped ? (
+        <Popover>
+          <Popover.Trigger {...preview}>{message}</Popover.Trigger>
+          <Popover.Content
+            className="eve-lens-trace-message-full"
+            aria-label="Full message"
+          >
+            <div className="eve-lens-trace-message-body" tabIndex={0}>
+              {message}
+            </div>
+          </Popover.Content>
+        </Popover>
+      ) : (
+        <span {...preview}>{message}</span>
+      )}
+    </h1>
+  );
+}
+
 export function TraceHeader({ trace }) {
+  const message = trace.label?.trim() ? trace.label : "Recorded execution";
   return (
     <header className="eve-lens-home-trace-page-header">
-      <h1 className="eve-lens-trace-title">
-        {trace.label ?? "Recorded execution"}
-      </h1>
-      <TraceStatus errorCount={trace.errorSpanCount} mode="errors" />
+      <TraceMessage key={message} message={message} />
       <div
         className="eve-lens-home-trace-page-metadata"
         role="group"

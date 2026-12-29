@@ -1,18 +1,18 @@
 .eve-lens-home-trace-page-header {
   container: trace-header / inline-size;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--eve-lens-space-gap-related);
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: calc(
+    var(--eve-lens-space-gap-related) + var(--eve-lens-space-gap-tight)
+  );
   padding-block: var(--eve-lens-space-inset-default)
     var(--eve-lens-space-inset-compact);
-  padding-inline: var(--eve-lens-space-inset-spacious);
+  padding-inline: var(--eve-lens-space-inset-default);
   background: var(--eve-lens-surface-secondary);
   border-block-end: var(--eve-lens-size-border-control) solid
     var(--eve-lens-border-default);
 }
 .eve-lens-home-trace-page-metadata {
-  grid-column: 1 / -1;
   font-size: var(--eve-lens-font-size-caption);
   column-gap: var(--eve-lens-space-gap-section);
 }
@@ -39,9 +39,14 @@
   margin: 0;
   column-gap: var(--eve-lens-space-gap-related);
 }
-@container trace-header (min-width: 60rem) {
+@container trace-header (min-width: 48rem) {
   .eve-lens-home-trace-page-metadata {
     column-gap: var(--eve-lens-space-gap-major);
+  }
+}
+@container trace-header (min-width: 60rem) {
+  .eve-lens-home-trace-page-metadata {
+    column-gap: var(--eve-lens-space-gap-page-section);
   }
   .eve-lens-home-trace-page-metadata dl {
     column-gap: var(--eve-lens-space-gap-group);
@@ -58,9 +63,29 @@
 .eve-lens-home-trace-page-metric-label {
   color: var(--eve-lens-text-muted);
 }
-.eve-lens-home-trace-page-header > .eve-lens-trace-status {
-  padding-block: 0;
-  font-size: var(--eve-lens-font-size-caption);
+.eve-lens-home-trace-page-header > .eve-lens-trace-title {
+  justify-self: start;
+  max-inline-size: min(100%, var(--eve-lens-size-panel-preferred));
+  color: var(--eve-lens-text-primary);
+  font-weight: 400;
+}
+.eve-lens-trace-message {
+  display: block;
+  min-height: 0;
+  border: 0;
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.eve-lens-trace-message-full {
+  width: var(--eve-lens-size-panel-reading);
+}
+.eve-lens-trace-message-body {
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .eve-lens-home-trace-page-identifier > :is(dt, dd) {
   display: inline;
@@ -76,9 +101,4 @@
 }
 .eve-lens-home-trace-page-id + .eve-lens-copy-error {
   margin-inline-start: var(--eve-lens-space-gap-tight);
-}
-@media (max-width: 48rem) {
-  .eve-lens-home-trace-page-header {
-    padding-inline: var(--eve-lens-space-inset-default);
-  }
 }

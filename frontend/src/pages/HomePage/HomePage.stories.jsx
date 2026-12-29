@@ -196,3 +196,33 @@ export const NewTabFlow = {
     );
   },
 };
+
+export const LongTraceMessage = {
+  args: {
+    message: [
+      "  Investigate this deployment failure and summarize the first error.",
+      "Check the logs for this request ID:",
+      "a37f0b9c".repeat(256),
+      "日本語で要約してください。 🚀\n",
+    ].join("\n"),
+  },
+  render: ({ message, ...args }) => (
+    <HomePage
+      {...data}
+      {...args}
+      traces={[{ ...tracePageTrace, label: message }]}
+      initialTraceAgentId="support"
+    />
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: (name) => name.startsWith(args.message.trim().split("\n")[0]),
+      }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Open in tab", exact: true }),
+    );
+  },
+};
