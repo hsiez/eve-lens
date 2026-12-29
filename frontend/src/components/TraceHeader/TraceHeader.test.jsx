@@ -5,14 +5,13 @@ import userEvent from "@testing-library/user-event";
 import { TraceHeader } from "./TraceHeader";
 import { tracePageTrace } from "../../test/traceViewerFixtures";
 
-test("keeps the status beside the title and abbreviated IDs with the metrics", () => {
+test("shows the message heading and abbreviated IDs without a status badge", () => {
   render(<TraceHeader trace={tracePageTrace} />);
   expect(
     screen.getByRole("heading", { name: tracePageTrace.label }),
   ).toBeVisible();
-  expect(screen.getByText("Errors recorded")).toBeVisible();
+  expect(screen.queryByText("Errors recorded")).toBeNull();
   const stats = within(screen.getByLabelText("Trace stats"));
-  expect(stats.queryByText("Errors recorded")).toBeNull();
   for (const caption of ["Timing", "Steps", "Usage", "IDs"]) {
     expect(stats.getByText(caption, { selector: "span" })).toBeVisible();
   }
@@ -46,6 +45,14 @@ test("keeps the status beside the title and abbreviated IDs with the metrics", (
   ).not.toHaveAttribute("title");
 });
 
+test("omits the success badge on a trace without errors", () => {
+  render(<TraceHeader trace={{ ...tracePageTrace, errorSpanCount: 0 }} />);
+  expect(screen.getByRole("heading")).toHaveAccessibleName(
+    tracePageTrace.label,
+  );
+  expect(screen.queryByText("No recorded errors")).toBeNull();
+});
+
 test("keyboard focus skips full costs and reveals partial token coverage", async () => {
   const user = userEvent.setup();
   render(
@@ -76,4 +83,11 @@ test("keyboard focus skips full costs and reveals partial token coverage", async
   await user.keyboard("{Escape}");
   expect(hint).not.toBeInTheDocument();
   expect(tokens).toHaveFocus();
+});
+
+test("uses a readable heading for an empty message", () => {
+  render(<TraceHeader trace={{ ...tracePageTrace, label: "  " }} />);
+  expect(screen.getByRole("heading")).toHaveAccessibleName(
+    "Recorded execution",
+  );
 });

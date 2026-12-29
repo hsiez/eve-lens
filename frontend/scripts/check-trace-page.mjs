@@ -268,6 +268,7 @@ export async function checkTracePage(page, base, theme, axe) {
     name: "Investigate deployment failure",
   });
   await title.waitFor();
+  assert.equal(await title.getByRole("button").count(), 0);
   const traceTab = page.getByRole("tab", {
     name: "Investigate deployment failure",
     exact: true,
@@ -302,7 +303,7 @@ export async function checkTracePage(page, base, theme, axe) {
       const header = node.querySelector("header");
       const viewer = node.querySelector(".eve-lens-trace-viewer");
       const probe = document.createElement("span");
-      probe.style.paddingInline = "var(--eve-lens-space-inset-spacious)";
+      probe.style.paddingInline = "var(--eve-lens-space-inset-default)";
       probe.style.backgroundColor = "var(--eve-lens-surface-secondary)";
       header.append(probe);
       const expected = getComputedStyle(probe);
@@ -448,6 +449,81 @@ export async function checkTracePage(page, base, theme, axe) {
   assert.ok(
     visibleCode.y >= 0 &&
       visibleCode.y + visibleCode.height <= page.viewportSize().height + 1,
+  );
+  await page.goto(
+    `${base}/iframe.html?id=pages-homepage--long-trace-message&viewMode=story&globals=theme:${theme}`,
+  );
+  const message = page.getByRole("heading", {
+    name: /^Investigate this deployment/,
+  });
+  await message.waitFor();
+  const previewButton = message.getByRole("button");
+  await previewButton.waitFor();
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 320, height: 568 },
+    { width: 667, height: 375 },
+  ]) {
+    await page.setViewportSize(viewport);
+    assert.ok(
+      await previewButton.evaluate((node) => {
+        const style = getComputedStyle(node);
+        return (
+          node.scrollWidth > node.clientWidth &&
+          style.textOverflow === "ellipsis" &&
+          node.scrollHeight <= node.clientHeight &&
+          node.getBoundingClientRect().right <= innerWidth
+        );
+      }),
+      "The message fits on one line with an ellipsis",
+    );
+    const viewer = await page
+      .locator(".eve-lens-home-trace-page-viewer")
+      .boundingBox();
+    assert.ok(
+      viewer.height > viewport.height / 4,
+      "Long messages leave room for the trace",
+    );
+  }
+  await previewButton.press("Enter");
+  const full = page.getByRole("dialog", { name: "Full message" });
+  await full.waitFor();
+  const original = await previewButton.textContent();
+  assert.ok(original.startsWith("  Investigate") && original.endsWith("🚀\n"));
+  assert.equal(await full.textContent(), original);
+  const body = full.locator(".eve-lens-trace-message-body:focus");
+  await body.waitFor();
+  const atEnd = () =>
+    body.evaluate(
+      (node) => node.scrollTop + node.clientHeight >= node.scrollHeight - 1,
+    );
+  assert.equal(await atEnd(), false);
+  for (let step = 0; step < 5 && !(await atEnd()); step++) {
+    const scroll = await body.evaluateHandle((node) => ({
+      finished: new Promise((resolve) =>
+        node.addEventListener("scrollend", () => resolve(true), { once: true }),
+      ),
+    }));
+    await page.keyboard.press("PageDown");
+    await page.waitForFunction((event) => event.finished, scroll);
+    await scroll.dispose();
+  }
+  assert.ok(
+    await atEnd(),
+    "Keyboard users can reach the last line of the message",
+  );
+  await page.addScriptTag({ content: axe });
+  assert.deepEqual(
+    await full.evaluate(async (node) =>
+      (await window.axe.run(node)).violations.map(({ id }) => id),
+    ),
+    [],
+    "Full message accessibility",
+  );
+  await page.keyboard.press("Escape");
+  await full.waitFor({ state: "hidden" });
+  await page.waitForFunction(() =>
+    document.activeElement?.closest(".eve-lens-home-trace-page h1"),
   );
   console.log(
     `Verified ${theme} table-height trace drawer, full-width controls, table overflow, responsive pane layout, promotion with retained scope and span, focus return and design decisions.`,
