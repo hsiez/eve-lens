@@ -467,7 +467,7 @@ test("tabs retain independent explorers and restore inspector state without stea
   );
   await newTab(user, "New Chat");
   expect(
-    screen.getByRole("region", { name: "Playground preview" }),
+    await screen.findByRole("region", { name: "Playground preview" }),
   ).toBeVisible();
   expect(screen.getByRole("textbox", { name: "Message" })).toBeDisabled();
   await user.click(

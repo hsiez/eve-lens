@@ -41,16 +41,18 @@ html {
 }
 
 .eve-lens-demo-section {
+  --demo-inset: var(--eve-lens-space-inset-spacious);
   block-size: clamp(
     var(--eve-lens-size-marketing-demo-min-height),
     82dvh,
     var(--eve-lens-size-marketing-demo-max-height)
   );
   overflow: hidden;
-  padding-inline: var(--eve-lens-space-inset-default);
+  padding: var(--demo-inset);
+  padding-block-start: calc(var(--demo-inset) - var(--eve-lens-space-inset-compact));
   border: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
   border-radius: calc(
-    var(--eve-lens-size-radius-panel) + var(--eve-lens-space-inset-default) +
+    var(--eve-lens-size-radius-panel) + var(--demo-inset) +
       var(--eve-lens-size-border-control)
   );
   background: var(--eve-lens-surface-page);
@@ -109,7 +111,7 @@ html {
 }
 
 .eve-lens-demo .eve-lens-workbench-tabs {
-  margin-inline: 0;
+  margin: 0;
 }
 
 .eve-lens-brand {
@@ -257,22 +259,43 @@ html {
   color: var(--eve-lens-fill-border-purple);
 }
 
-.eve-lens-launch:has([data-copied]) code span {
-  background-color: var(--eve-lens-fill-border-purple);
+.eve-lens-command {
+  position: relative;
+  display: inline-block;
+}
+
+.eve-lens-launch:has([data-copied]) .eve-lens-command::after {
+  content: attr(data-command) / "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  background: var(--eve-lens-fill-border-purple);
   color: var(--eve-lens-surface-page);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .eve-lens-launch:has([data-copied]) code span {
-    animation: eve-lens-copy-fade calc(3 * var(--eve-lens-motion-duration-feedback))
-      var(--eve-lens-motion-easing-press) var(--eve-lens-motion-duration-feedback) forwards;
+  .eve-lens-launch:has([data-copied]) .eve-lens-command::after {
+    --copy-duration: calc(2 * var(--eve-lens-motion-duration-feedback));
+    animation:
+      eve-lens-copy-highlight var(--copy-duration) var(--eve-lens-motion-easing-move) both,
+      eve-lens-copy-fade var(--copy-duration) var(--eve-lens-motion-easing-press)
+        calc(var(--copy-duration) + var(--eve-lens-motion-duration-feedback)) forwards;
+  }
+}
+
+@keyframes eve-lens-copy-highlight {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 
 @keyframes eve-lens-copy-fade {
   to {
-    background-color: transparent;
-    color: var(--eve-lens-text-primary);
+    opacity: 0;
   }
 }
 

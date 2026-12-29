@@ -15,7 +15,11 @@ export function LaunchCommand({
       <div className="eve-lens-launch">
         <div className="eve-lens-terminal">
           <span className="eve-lens-directory">~/eve-project</span>
-          <code><span>{command}</span></code>
+          <code>
+            <span className="eve-lens-command" data-command={command}>
+              {command}
+            </span>
+          </code>
         </div>
         <CopyButton
           iconOnly

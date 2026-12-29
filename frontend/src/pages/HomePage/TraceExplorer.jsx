@@ -146,13 +146,6 @@ export function TraceExplorer({
       if (!Number.isFinite(right)) return -1;
       return right - left;
     });
-  const oldestLoaded = Date.parse(filtered.at(-1)?.startedAt);
-  const reloads =
-    remote.nextCursor && Number.isFinite(oldestLoaded)
-      ? remote.reloads.filter(
-          (reload) => Date.parse(reload.observedAt) >= oldestLoaded,
-        )
-      : remote.reloads;
   const selectedSummary =
     selection &&
     (!error || dataSource) &&
@@ -416,7 +409,7 @@ export function TraceExplorer({
                   }}
                   updating={updating}
                   traces={filtered}
-                  reloads={emptyMessage ? [] : reloads}
+                  reloads={remote.reloads}
                   emptyMessage={emptyMessage}
                   columnWidths={columnWidths}
                   onColumnWidthsChange={setColumnWidths}

@@ -23,14 +23,34 @@ test("creates an isolated playground session and sends text through the composer
   expect(screen.getByRole("log")).toHaveTextContent("Inspect deployment");
 });
 
-test("the simulated reload adds the newest occurrence to the fixture timeline", async () => {
+test("filtering the fixture hides edge reloads and clearing the filter restores the dividers", async () => {
   const user = userEvent.setup();
   render(<WorkbenchFixture />);
   expect(screen.getAllByText("Agent Reloaded")).toHaveLength(1);
   await user.click(
-    screen.getByRole("button", { name: "Simulate reload (fixture)" }),
+    screen.getByRole("button", { name: "Simulate reload and trace (fixture)" }),
   );
-  expect(screen.getAllByText("Agent Reloaded")).toHaveLength(2);
-  const rows = screen.getAllByRole("row");
-  expect(rows[1]).toHaveTextContent("Agent Reloaded");
+  const kinds = () =>
+    screen
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => row.dataset.rowKind);
+  const full = [
+    "trace",
+    "reload",
+    "trace",
+    "trace",
+    "reload",
+    "trace",
+    "trace",
+  ];
+  expect(kinds()).toEqual(full);
+  const search = screen.getByRole("searchbox", { name: "Search traces" });
+  await user.type(search, "status");
+  expect(kinds()).toEqual(["trace"]);
+  await user.clear(search);
+  await user.type(search, "check");
+  expect(kinds()).toEqual(["trace"]);
+  await user.clear(search);
+  expect(kinds()).toEqual(full);
 });
