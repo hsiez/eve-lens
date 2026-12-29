@@ -54,7 +54,13 @@ Keep versions, paths, consequences and choices at full contrast. Use words that 
 
 ## Motion
 
-Keep progress on one line for the entire operation. Use the one-cell Orbit spinner at 100 ms per frame. At a phase change, fill the spinner cell with `⠿`, then add one full cell to its right every 20 ms until the brush spans five cells. Sweep across the label and shrink at the right edge. The full transition takes 300 ms. If a phase ends mid-sweep, cancel the brush and show the next phase immediately with Orbit. Resume Orbit on the left when that label is revealed. Stop immediately when the work ends. Clear progress before any prompt, receipt or diagnostic. Never extend real work for the animation.
+Keep progress on one line. Never delay the result to finish an animation.
+
+1. Start the one-cell Orbit spinner at 100 ms per frame.
+2. When the phase changes, fill the spinner cell with `⠿`. Add a cell to the right every 20 ms until the brush spans five cells.
+3. Sweep across the label and shrink at the right edge. The full transition takes 300 ms. Resume Orbit on the left as the label appears.
+4. If a phase ends mid-sweep, cancel the brush and show Orbit with the next phase immediately.
+5. Clear progress as soon as work ends and before any prompt, receipt or diagnostic.
 
 Use an ellipsis only on static progress labels. Use static phases for narrow terminals or `NO_MOTION=1`. Keep Orbit, the brush and normal terminal input in monochrome mode (`NO_COLOR=1` or `--no-color`).
 

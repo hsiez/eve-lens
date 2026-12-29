@@ -1,13 +1,10 @@
 # Lens website
 
-Next.js marketing site and interactive UI preview for Lens. The preview
-uses synthetic data and a canned chat response; it does not call an LLM or eve.
-
-Follow the [shared tooltip guidelines](../frontend/README.md#when-to-use-tooltips) for marketing controls and the interactive preview. Use `eve-lens-ui` controls for icon-only actions and hints that reveal additional detail.
+Run the Next.js site locally to try the interactive preview. The demo uses synthetic data and canned replies without contacting eve or a model.
 
 ## Local development
 
-From this directory:
+Run these commands from `website/`.
 
 ```sh
 npm ci --prefix ../frontend
@@ -15,12 +12,25 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000>. To make a production build locally:
+Open [localhost:3000](http://localhost:3000). For a production preview, stop the dev server with **Ctrl+C**, run `npm run build` and start it with `npm run start`.
+
+## Check the demo
+
+With the site running, open a second terminal at the repository root.
 
 ```sh
-npm run build
-npm run start
+node frontend/scripts/check-marketing-demo.mjs
 ```
+
+Append the local URL if the port differs. Set `CHROME` to a Chromium executable with H.264 support if the bundled browser cannot play the MP4.
+
+| Screen | Expected behavior |
+| --- | --- |
+| Desktop | Three sample tabs stay pinned. The plus button opens the shared `TabHome` launcher. Visitors can pick an agent and get canned replies. Only the recorded sample reply links to a trace. |
+| Below 52rem wide or coarse pointer under 32rem tall | The silent 4:5 loop plays inside the viewport’s safe area. Scrolling it partly offscreen restores the opening desktop overview. |
+| Reduced motion | Playback starts only on request. |
+
+Tap the video or focus it and press Space to pause or resume. [Regenerate the video and poster](../video/README.md) after visual changes.
 
 ## Shared workbench UI
 
@@ -29,26 +39,15 @@ the reusable components and design-system stylesheet. Add components to that
 package boundary when the website needs them. Marketing styles live in
 `app/demo.css`, and their decisions live in `../frontend/tokens/decisions`.
 
-Below 52rem wide or on coarse-pointer screens under 32rem tall, the silent 4:5 demo loops while fully inside the viewport’s safe area. Scrolling it partially offscreen returns it to the opening desktop overview.
-Tap the loop or press Space while focused to pause or resume. With reduced motion enabled, playback starts only on request.
-See [the video project](../video/README.md) to recapture and render it.
-
-On wider screens the demo keeps the three sample tabs pinned. The plus button uses the shared
-`TabHome` launcher and workspace reducer. Fresh chats let visitors choose an
-agent and use canned replies. Only the recorded sample reply links to its trace.
-
-With the website running, check desktop navigation and mobile playback from the
-repository root using `node frontend/scripts/check-marketing-demo.mjs`. The
-script accepts an optional local URL when the site runs on a different port.
-Set `CHROME` to a local Chromium executable with H.264 support if the bundled browser cannot play the MP4.
+Use the shared workspace reducer for demo tabs. Follow the [tooltip guidelines](../frontend/README.md#when-to-use-tooltips) for icon-only actions and hints that reveal additional detail.
 
 ## Published beta
 
-The site uses `app/beta.json` for the npm link, requirements, structured data and
-`/llms.txt`. The release commit can reach main before npm approval. After the
-package is public, check `npm view h5-lens@next version` and copy the matching
-tag’s `src/eve-versions.json` into the `eveVersions` field when updating `version`.
-Check the deployed footer and guide against the published package.
+Wait for npm approval before updating `app/beta.json`. The release commit can reach main earlier.
+
+1. Run `npm view h5-lens@next version` to confirm the public beta.
+2. Set `version` and copy the matching tag’s `src/eve-versions.json` into `eveVersions`.
+3. Check the deployed footer, guide, npm link, structured data and `/llms.txt` against the published package.
 
 ## Vercel
 

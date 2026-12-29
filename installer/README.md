@@ -1,34 +1,46 @@
 # Launch Lens
 
-Use Node.js 24 or later in a project with eve 1.21.0, 1.25.0 or 1.28.0 already installed. Create the eve project first.
+Run the beta from a trusted project with Node.js 24 or later and eve 1.21.0, 1.25.0 or 1.28.0 installed.
+
+```sh
+npx h5-lens@next
+```
+
+npm may ask to cache Lens. The workbench opens in your browser. Keep the launch link private and press **Ctrl+C** to stop.
+
+**Before opening +** in chat, check that you trust the project. eve can run code and install sandbox dependencies. See [what Lens runs and stores](runtime.md).
+
+[Connect a model](#connect-a-model) · [Launch options](#launch-options) · [Fix a launch problem](#recovery) · [Prepare a release](#prepare-a-release)
 
 ## Run without installing
 
-From a trusted eve project, use the supplied archive. Replace the example path with your file.
+For a private build, replace the archive path with the file you received.
 
 ```sh
 npx --package=/absolute/path/to/h5-lens-VERSION.tgz h5-lens
 ```
 
-Use `npx h5-lens@next` for the published Lens beta. npm may prompt before downloading to its cache. To run another command with a private archive, append it to the archive invocation, for example `login`.
-
-Keep the launch link private. Press Ctrl+C to stop. There is no Lens dependency to uninstall. The search index is temporary. Existing installs and old caches are left alone. Keep eve’s `.eve/` recordings.
-
-Opening **+** can start eve and run project code. eve may install sandbox dependencies or write model settings. Lens uses a temporary startup lock when starting or attaching to eve. See [execution and trust](../README.md#execution-and-trust).
+Append `login` or any launch option to that same command. Both launch methods leave existing installs and old caches alone. There’s no Lens dependency to uninstall. Keep eve’s `.eve/` recordings.
 
 ## Compatibility
 
-Launch checks the installed eve version against the running copy of Lens. A match skips the release lookup. On a mismatch, Lens checks the stable compatibility index and suggests an exact one-off command, such as `npx h5-lens@0.2.0`. It exits without replacing dependencies. If the stable index is missing, Lens lists the versions it supports and links to all releases, including betas.
+Lens checks the project’s installed eve version first.
+
+- **Supported** — Launch continues without a release lookup.
+- **Unsupported** — Lens checks the stable compatibility index for an exact one-off command such as `npx h5-lens@0.2.0`. It exits without replacing dependencies.
+- **Missing index** — Lens lists supported versions and links to all releases, including betas.
 
 ## Connect a model
 
-The examples below use the beta. For a private archive, append `login` to the original archive command.
+Run `npx h5-lens@next login` in an interactive terminal to connect or switch providers. For a private build, append `login` to the archive command.
 
-Interactive launch checks whether eve needs credentials for the configured model.
+1. Choose an agent if several workspace members need setup. The connection is shared at the project root.
+2. Choose a provider. Enter keys only at eve’s masked prompt.
+3. Retry your message. If the server still reports a missing connection, save your draft and restart the eve server and Lens. This ends the current Lens session.
 
-Choose a provider in the terminal or select **Skip for now** to browse traces. If you skip, Lens offers setup on the next start while credentials are missing. In a workspace, choose the agent if several need setup. The connection is shared at the project root. eve can update the chosen agent’s model.
+eve’s [local login flow](https://eve.dev/docs/guides/dev-tui) can update the agent’s model, save the project connection and set the machine’s default connection.
 
-The check uses eve’s credential resolution without sending a chat message. It skips custom or dynamic models it cannot identify, running eve servers and launches with `--eve-headers`. It does not validate every key with the provider. JSON, CI, redirected input or output and `--non-interactive` never prompt. Use `npx h5-lens@next login` to reconnect or switch providers.
+### Skip the provider menu
 
 | Connection | Command |
 | --- | --- |
@@ -38,13 +50,33 @@ The check uses eve’s credential resolution without sending a chat message. It 
 | OpenAI API key | `npx h5-lens@next login openai-api-key` |
 | Anthropic API key | `npx h5-lens@next login anthropic-api-key` |
 
-eve runs its [local login flow](https://eve.dev/docs/guides/dev-tui). Enter keys only at eve’s masked prompt. eve can update the agent’s model, save the project connection and set the machine’s default connection. Login requires an interactive terminal.
+### When setup appears
 
-In chat, `/login` shows the command to copy into another terminal. Retry your message after connecting. If the running server still reports a missing connection, save your draft and restart the eve server and Lens. A restart ends the current Lens session.
+Interactive startup checks for missing credentials without sending a message or validating every key with its provider. **Skip for now** lets you browse traces. Lens offers setup again next time if credentials are still missing.
+
+Lens skips this check for running eve servers, `--eve-headers` and custom or dynamic models it cannot identify. JSON, CI, redirected input or output and `--non-interactive` skip prompts.
+
+Before the first send in a new chat, Lens checks the model status. A disconnected Gateway or signed-out ChatGPT model leaves the draft in the composer. Type `/login` for a command to run in another terminal. Other models and unknown statuses follow eve’s normal send path.
 
 ## Launch options
 
-Use `--project PATH` to choose an eve project, `--no-open` to skip browser launch or `--non-interactive` to skip prompts, motion and browser launch. Run `npx h5-lens@next --help` for all options. Use `--json --no-open` for automation. Keep the launch token private.
+Run `npx h5-lens@next --help` for all options.
+
+| Goal | Option |
+| --- | --- |
+| Select another project | `--project PATH` defaults to the current directory |
+| Choose a port | `--port PORT` or `--port 0` for a free port |
+| Keep the browser closed | `--no-open` |
+| Skip prompts, motion and browser launch | `--non-interactive` |
+| Simplify terminal output | Set `NO_COLOR=1` for monochrome, `NO_MOTION=1` for static progress or both for plain text |
+
+### Automate startup
+
+```sh
+npx h5-lens@next --json --no-open
+```
+
+Redirected output and `--json` produce one line with `url`, `browserUrl`, `token`, `project` and `eveVersion`. Keep the token and browser URL out of shared logs. See [API authentication](runtime.md#protect-the-launch-link) and [terminal states](../docs/design-system/cli.md).
 
 ## Recovery
 

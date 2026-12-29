@@ -1,6 +1,14 @@
 # Token sources: options and decisions
 
-These JSON files are the source of truth. We use the DTCG `$type`, `$value`, `$description`, and `{token.path}` reference conventions. There are only two layers: no component-token layer or public/private classification.
+Start in [decisions](decisions) to find a token for the purpose you need. Use that decision in component styles.
+
+1. Follow its alias to [options](options) to inspect the underlying value.
+2. Check dependent decisions before changing a shared option. Add a decision if the purpose is missing.
+3. [Generate and verify the outputs](#build-and-review) from `frontend/`.
+
+## How tokens reach the UI
+
+The two JSON layers use DTCG `$type`, `$value`, `$description` and `{token.path}` references. There is no separate component layer or public/private classification.
 
 ```text
 tokens/options/*.json + tokens/decisions/*.json + tokens/decisions/themes/{theme}.json
@@ -50,23 +58,23 @@ border-radius: max(
 
 ## Build and review
 
-From `frontend`:
+Run these steps from `frontend/`.
 
-```sh
-npm run tokens:derive-alpha # after changing neutral steps or the page canvas
-npm run tokens:generate
-npm run tokens:check
-npm run tokens:watch # optional separate terminal during authoring
-npm test
-npm run build-storybook
-npm run test:browser
-```
+1. If you changed neutral steps or the page canvas, run `npm run tokens:derive-alpha`.
+2. Run `npm run tokens:generate`. For continuous updates, use `npm run tokens:watch` in a separate terminal.
+3. Run `npm run tokens:check` and `npm test` to catch stale output.
+4. Run `npm run build-storybook` followed by `npm run test:browser` for rendered checks.
+5. Commit the JSON sources with the generated CSS, motion runtime and manifest.
 
-`storybook`, `build-storybook`, and `test:watch` generate tokens first. `npm test` rejects stale outputs rather than silently repairing them. Commit the JSON sources and both deterministic generated outputs together. Editing generated CSS/manifest directly will fail the freshness check.
+`storybook`, `build-storybook` and `test:watch` generate tokens first. Direct edits to generated files fail the freshness check.
+
+### Review generated values
 
 The configuration keeps our established color CSS names stable, names dimension options `--eve-lens-dimension-*`, and names spacing/sizing decisions `--eve-lens-space-*` / `--eve-lens-size-*`. Its custom color serializer is intentional: Style Dictionary's default `color/css` currently emits hex, losing wide-gamut source colors. The serializer uses Color.js to retain sRGB and OKLCH coordinates; the remaining build/reference/formatting machinery is Style Dictionary.
 
 Open **Foundations / Colors** and **Foundations / Dimensions** in Storybook. The browser gate checks real resolved colors and contrast in both themes/gamuts, nested-theme aliases, absence of global leakage, and dimension scaling at 16px/20px root sizes. It also retains all component/overlay checks. The DOM tests cover option-to-decision propagation and broken/circular alias failures.
+
+### Apply a theme in a host
 
 The stylesheet remains opt-in under `[data-eve-lens-theme="light"]` or `[data-eve-lens-theme="dark"]`. Apply the theme at the app's html root when building the app; portalled content must inherit or explicitly receive its theme. The pipeline only emits values. `src/components/components.css` consumes decisions to style controls and layouts. Storybook applies the active theme to HTML, including portalled content.
 

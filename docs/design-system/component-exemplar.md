@@ -1,6 +1,11 @@
 # Base UI-backed compound component exemplar
 
-Use Base UI for common interaction primitives. Do not build another context/state/keyboard engine for behavior it already provides. Product features may compose these controls and own their data. Keep presentation separate from behavior; shared CSS consumes decision tokens.
+Start with [Disclosure.jsx](../../frontend/src/components/Disclosure/Disclosure.jsx) when building a control with cooperating parts.
+
+1. Let Base UI manage interaction state, context, keyboard behavior and accessibility.
+2. Expose the cooperating parts through one component API. Keep product data in the feature that uses it.
+3. Apply [decision tokens](../../frontend/tokens/README.md) through shared CSS.
+4. [Test the assembled control](#story-and-behavior-test) through observable behavior.
 
 ## Component: disclosure
 
