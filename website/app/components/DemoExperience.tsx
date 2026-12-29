@@ -439,6 +439,15 @@ const captureCommands = process.env.NEXT_PUBLIC_LENS_CAPTURE === "1"
     }
   : undefined;
 
+const demoAttachmentLimitMB = 5;
+
+function validateDemoAttachments({ files }: { files: { size: number }[] }) {
+  const bytes = files.reduce((total, file) => total + file.size, 0);
+  if (bytes > demoAttachmentLimitMB * 1_000_000) {
+    throw new Error(`Attachments exceed ${demoAttachmentLimitMB} MB. Remove a file or choose a smaller one.`);
+  }
+}
+
 function DemoChat({
   sessionId,
   onOpenTrace,
@@ -520,8 +529,12 @@ function DemoChat({
         disabled={!agentId}
         sessionId={sessionId}
         onOpenSessionTraces={onOpenSessionTraces}
+        onValidateAttachments={validateDemoAttachments}
         onSend={sendMessage}
       />
+      <p className="eve-lens-demo-privacy">
+        Demo only. Messages and attachments stay in your browser. Files up to {demoAttachmentLimitMB} MB total per message.
+      </p>
     </div>
   );
 }

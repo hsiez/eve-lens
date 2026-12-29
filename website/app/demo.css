@@ -112,6 +112,15 @@ html {
   margin-inline: 0;
 }
 
+.eve-lens-demo-privacy {
+  margin: 0;
+  padding: 0 var(--eve-lens-space-inset-default) var(--eve-lens-space-inset-compact);
+  color: var(--eve-lens-text-secondary);
+  font-size: var(--eve-lens-font-size-caption);
+  text-align: center;
+  text-wrap: balance;
+}
+
 .eve-lens-brand {
   display: flex;
   align-items: flex-start;

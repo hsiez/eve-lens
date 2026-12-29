@@ -197,9 +197,33 @@ try {
     assert.ok(await message.isDisabled());
     await demo.getByRole("combobox", { name: "Agent" }).click();
     await page.getByRole("option", { name: "research", exact: true }).click();
+    const playground = demo.getByRole("tabpanel", { name: "Playground" });
+    const notice = playground.getByText(
+      /Messages and attachments stay in your browser/,
+    );
+    await notice.waitFor();
+    assert.match(await notice.innerText(), /5 MB total per message/);
+    const picker = playground.getByLabel("Choose attachments");
+    await picker.setInputFiles([
+      { name: "note.txt", mimeType: "text/plain", buffer: Buffer.from("a") },
+      {
+        name: "extra.bin",
+        mimeType: "application/octet-stream",
+        buffer: Buffer.alloc(5_000_000),
+      },
+    ]);
     await message.fill("Inspect the preview");
     await message.press("Enter");
+    await demo.getByText(/Attachments exceed 5 MB/).waitFor();
+    assert.equal(await message.inputValue(), "Inspect the preview");
+    assert.equal(
+      await demo.getByText(/This demo uses a canned reply/).count(),
+      0,
+    );
+    await button("Remove extra.bin").click();
+    await message.press("Enter");
     await demo.getByText(/This demo uses a canned reply/).waitFor();
+    await demo.getByText("note.txt", { exact: true }).first().waitFor();
     assert.equal(await button("View trace").count(), 0);
     await button("New tab").click();
     await button("Open traces dashboard").click();
