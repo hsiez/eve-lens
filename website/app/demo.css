@@ -264,21 +264,23 @@ html {
   display: inline-block;
 }
 
+.eve-lens-launch:has([data-copied]) .eve-lens-command::after {
+  content: attr(data-command) / "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  background: var(--eve-lens-fill-border-purple);
+  color: var(--eve-lens-surface-page);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .eve-lens-launch:has([data-copied]) .eve-lens-command::after {
-    --sweep-duration: calc(2 * var(--eve-lens-motion-duration-feedback));
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    user-select: none;
-    content: attr(data-command) / "";
-    background: var(--eve-lens-fill-border-purple);
-    color: var(--eve-lens-surface-page);
+    --copy-duration: calc(2 * var(--eve-lens-motion-duration-feedback));
     animation:
-      eve-lens-copy-highlight var(--sweep-duration) var(--eve-lens-motion-easing-move) both,
-      eve-lens-copy-fade calc(2 * var(--eve-lens-motion-duration-feedback))
-        var(--eve-lens-motion-easing-press)
-        calc(var(--sweep-duration) + var(--eve-lens-motion-duration-feedback)) forwards;
+      eve-lens-copy-highlight var(--copy-duration) var(--eve-lens-motion-easing-move) both,
+      eve-lens-copy-fade var(--copy-duration) var(--eve-lens-motion-easing-press)
+        calc(var(--copy-duration) + var(--eve-lens-motion-duration-feedback)) forwards;
   }
 }
 
@@ -294,13 +296,6 @@ html {
 @keyframes eve-lens-copy-fade {
   to {
     opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .eve-lens-launch:has([data-copied]) .eve-lens-command {
-    background: var(--eve-lens-fill-border-purple);
-    color: var(--eve-lens-surface-page);
   }
 }
 

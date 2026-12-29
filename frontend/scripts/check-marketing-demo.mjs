@@ -275,11 +275,14 @@ try {
 
   const copy = page.getByRole("button", { name: "Copy command" });
   const command = page.locator(".eve-lens-command");
+  const confirmation = page.locator(".eve-lens-launch-copy[data-copied]");
+  const hasHighlight = () =>
+    command.evaluate(
+      (node) => getComputedStyle(node, "::after").content !== "none",
+    );
   const hasSweep = () =>
-    command.evaluate((node) =>
-      getComputedStyle(node, "::after").animationName.includes(
-        "eve-lens-copy-highlight",
-      ),
+    command.evaluate(
+      (node) => node.getAnimations({ subtree: true }).length > 0,
     );
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", {
@@ -295,23 +298,23 @@ try {
     await page.emulateMedia({ reducedMotion });
     const bounds = await command.boundingBox();
     await copy.click();
-    await page.locator(".eve-lens-launch-copy[data-copied]").waitFor();
+    await confirmation.waitFor();
+    assert.ok(await hasHighlight());
     assert.equal(
       await page.evaluate(() => window.copiedCommand),
       await command.textContent(),
     );
     assert.equal(await hasSweep(), reducedMotion === "no-preference");
     assert.deepEqual(await command.boundingBox(), bounds);
-    await page
-      .locator(".eve-lens-launch-copy[data-copied]")
-      .waitFor({ state: "detached" });
+    await confirmation.waitFor({ state: "detached" });
+    assert.equal(await hasHighlight(), false);
   }
   await page.evaluate(() => {
     window.rejectCopy = true;
   });
   await copy.click();
   await page.getByText("Copy failed. Try again.").waitFor();
-  assert.equal(await hasSweep(), false);
+  assert.equal(await hasHighlight(), false);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
