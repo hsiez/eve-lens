@@ -266,7 +266,7 @@ html {
 
 @media (prefers-reduced-motion: no-preference) {
   .eve-lens-launch:has([data-copied]) .eve-lens-command::after {
-    --sweep-duration: calc(3 * var(--eve-lens-motion-duration-feedback));
+    --sweep-duration: calc(2 * var(--eve-lens-motion-duration-feedback));
     position: absolute;
     inset: 0;
     pointer-events: none;
