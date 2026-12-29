@@ -1,14 +1,35 @@
 # Code quality gates
 
-Run `npm ci`, `npm --prefix frontend ci`, and `npm --prefix website ci` from the repository root to install the dependencies for the lint gates. The lint workflow uses Node 24, and the tooling requires Node 24.15 or newer within that release line. Lint dependencies are development-only and are not included in Lens's published runtime files.
+Run `npm run lint` from the repository root before finishing a change. Any warning or error fails the check.
+
+## First run
+
+Use Node 24.15 or newer in the 24.x line. Install the development dependencies from the repository root. These tools stay out of the published runtime.
 
 ```sh
+npm ci
+npm --prefix frontend ci
+npm --prefix website ci
 npm run lint
-npm run lint:audit
-npm run test:lint
 ```
 
-`lint` fails on any error or warning. It runs ESLint, Stylelint, and the effect-review inventory check. `test:all` runs lint before both unit suites. The [Quality GitHub workflow](../../.github/workflows/quality.yml) runs on every push and pull request. Its **Lint** job reports JavaScript/React, design-system, reviewed-effect and linter-regression checks as separate steps. **Tests and build** runs only after lint passes, covering both unit suites, token freshness, frontend formatting and the Storybook build. Both jobs install the root and frontend dependencies with lockfiles on Node 24, have time limits and use read-only repository permissions. New runs cancel superseded runs for the same ref. Browser interaction/contrast checks remain a separate `npm --prefix frontend run test:browser` gate after building Storybook. Merge protection is configured separately in GitHub repository rules; adding this workflow alone does not make its checks required for merging.
+| Task | Command |
+| --- | --- |
+| Check JavaScript, styles, reviewed effects, documentation links and token freshness | `npm run lint` |
+| Inspect effects, comments and resource use | `npm run lint:audit` |
+| Check the lint rules themselves | `npm run test:lint` |
+| Run lint and both unit suites | `npm run test:all` |
+
+## What CI checks
+
+The [Quality workflow](../../.github/workflows/quality.yml) runs on pushes and pull requests.
+
+1. **Lint** runs the individual lint checks and linter regression tests.
+2. **Tests and build** runs after lint passes. It checks both unit suites, token freshness, frontend formatting and the Storybook build.
+
+Run [browser interaction and contrast checks](../../frontend/README.md#check-a-change) separately. Configure required merge checks in GitHub repository rules.
+
+Both jobs use Node 24, lockfile installs, read-only repository permissions and time limits. New runs cancel superseded runs for the same ref.
 
 ## Test creation and review
 
