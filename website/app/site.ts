@@ -11,9 +11,9 @@ export const title = "Lens — Local GUI for eve agents and trace inspection";
 export const description =
   "Chat with eve agents, search local OpenTelemetry traces, and inspect tool calls in a timeline. Run Lens from your project with npx h5-lens@next.";
 export const image = {
-  url: `${site}/lens-social.png`,
+  url: `${site}/lens-social.png?v=2`,
   width: 1200,
   height: 630,
   type: "image/png",
-  alt: "Lens — The local GUI for eve agents. Run npx h5-lens@next. The trace inspector shows the read_logs tool call and its JSON data.",
+  alt: "Lens — The local GUI for eve agents. Run npx h5-lens@next. The trace shows the message “Check the API logs.” above the stats and the selected read_logs tool call.",
 };

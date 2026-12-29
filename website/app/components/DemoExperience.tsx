@@ -67,7 +67,9 @@ const UiTraceExplorer = TraceExplorer as unknown as ComponentType<SharedProps>;
 const supportSessionId = "wrun_fixture_support_session_001";
 const researchSessionId = "wrun_fixture_research_session_002";
 
-const deploymentPrompt = "Can you verify the deployment?";
+const deploymentPrompt = process.env.NEXT_PUBLIC_LENS_CAPTURE === "1"
+  ? "Check the API logs."
+  : "Can you verify the deployment?";
 const deploymentSummary =
   "The deployment is live. The API health check passed, and the startup logs show the service is ready.";
 const deploymentLogs = "API ready. Health check returned 200 OK.";
@@ -126,7 +128,7 @@ const additionalRuns = [
 const sampleTraces = [
   {
     traceId: "run-deploy-01",
-    label: "Verify the deployment",
+    label: deploymentPrompt,
     startedAt: "2026-11-20T18:40:00Z",
     durationMs: 4800,
     primaryAgentName: "Support",
