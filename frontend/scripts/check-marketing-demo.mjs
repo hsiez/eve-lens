@@ -16,6 +16,20 @@ try {
     await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
     await video.waitFor();
     assert.equal(await demo.count(), 0);
+    const videoFrame = await video.evaluate((clip) => {
+      const section = clip
+        .closest(".eve-lens-demo-section")
+        .getBoundingClientRect();
+      const video = clip.getBoundingClientRect();
+      return Math.max(
+        Math.abs(section.width - video.width),
+        Math.abs(section.height - video.height),
+      );
+    });
+    assert.ok(
+      videoFrame < 1,
+      "The mobile video must fill its borderless frame",
+    );
     const libraries = page.getByRole("img", { name: "eve and Lens overlap" });
     const card = page.getByRole("figure").filter({ has: libraries });
     const illustration = await libraries.boundingBox();
@@ -170,6 +184,41 @@ try {
     await page.goto(process.argv[2] ?? "http://127.0.0.1:3000/");
     await demo.locator('tr[data-row-kind="trace"]').first().waitFor();
     assert.equal(await video.count(), 0);
+    const insets = await demo.evaluate((node) => {
+      const frame = node.closest(".eve-lens-demo-section");
+      const panel = node.querySelector(
+        ".eve-lens-workbench-tab-panel:not([hidden])",
+      );
+      const active = node.querySelector(
+        ".eve-lens-workbench-tab:has([data-active])",
+      );
+      const outer = frame.getBoundingClientRect();
+      const inner = panel.getBoundingClientRect();
+      const style = getComputedStyle(frame);
+      return {
+        left: inner.left - outer.left - frame.clientLeft,
+        right: outer.right - inner.right - frame.clientLeft,
+        top: active.getBoundingClientRect().top - outer.top - frame.clientTop,
+        bottom: outer.bottom - inner.bottom - frame.clientTop,
+        radius: parseFloat(style.borderBottomLeftRadius),
+        innerRadius: parseFloat(getComputedStyle(panel).borderBottomLeftRadius),
+        border: frame.clientLeft,
+      };
+    });
+    for (const edge of ["top", "right", "bottom", "left"]) {
+      assert.ok(
+        Math.abs(insets[edge] - 24) < 1,
+        `Uneven demo inset at ${width}px on ${edge}`,
+      );
+    }
+    if (insets.border) {
+      assert.equal(
+        insets.radius,
+        insets.innerRadius + insets.left + insets.border,
+      );
+    } else {
+      assert.equal(insets.radius, 0);
+    }
     await tab("Trace view").click();
     const stats = demo.getByRole("group", { name: "Trace stats" });
     await stats.waitFor();

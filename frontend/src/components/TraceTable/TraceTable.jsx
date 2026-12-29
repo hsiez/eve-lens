@@ -42,7 +42,7 @@ export function TraceTable({
     defaultColumnWidths,
     onColumnWidthsChange,
   });
-  const rows = traceTimeline(traces, reloads, sort);
+  const { rows, hiddenReloads } = traceTimeline(traces, reloads, sort);
   return (
     <div
       ref={scrollRef}
@@ -65,9 +65,7 @@ export function TraceTable({
       >
         <caption>
           Recorded traces
-          {reloads.length > 0 &&
-            sort.key !== "startedAt" &&
-            " · Reload markers appear when sorted by Time"}
+          {hiddenReloads && " · Reload markers appear when sorted by Time"}
         </caption>
         <colgroup>
           {columns.map((column) => (

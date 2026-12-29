@@ -2,56 +2,61 @@ function timestamp(value) {
   return value == null ? NaN : new Date(value).getTime();
 }
 
-export function traceTimeline(traces, reloads, sort) {
-  const direction = sort.direction === "ascending" ? 1 : -1;
+function visibleReloads(traces, reloads) {
+  if (traces.length < 2 || !reloads.length) return [];
+  let oldest = Infinity;
+  let newest = -Infinity;
+  for (const trace of traces) {
+    const time = timestamp(trace.startedAt);
+    if (!Number.isFinite(time)) continue;
+    oldest = Math.min(oldest, time);
+    newest = Math.max(newest, time);
+  }
   const seen = new Set();
-  const markers =
-    sort.key === "startedAt"
-      ? reloads
-          .filter((item) => {
-            if (
-              item.type !== "agent.reloaded" ||
-              !item.id ||
-              seen.has(item.id) ||
-              !Number.isFinite(timestamp(item.observedAt))
-            )
-              return false;
-            seen.add(item.id);
-            return true;
-          })
-          .sort(
-            (a, b) =>
-              direction * (timestamp(a.observedAt) - timestamp(b.observedAt)),
-          )
-      : [];
+  const markers = [];
+  for (const reload of reloads) {
+    if (reload.type !== "agent.reloaded" || !reload.id || seen.has(reload.id))
+      continue;
+    const time = timestamp(reload.observedAt);
+    if (time > oldest && time <= newest) {
+      seen.add(reload.id);
+      markers.push({ reload, time });
+    }
+  }
+  return markers;
+}
+
+export function traceTimeline(traces, reloads, sort) {
+  const markers = visibleReloads(traces, reloads);
+  const chronological = sort.key === "startedAt";
+  const ascending = sort.direction === "ascending";
+  if (chronological)
+    markers.sort((a, b) => (ascending ? a.time - b.time : b.time - a.time));
   const rows = [];
   let cursor = 0;
   let stripe = "base";
+  let previousTime = NaN;
   for (const trace of traces) {
-    const startedAt = timestamp(trace.startedAt);
-    const previous = rows.at(-1);
-    const first = cursor;
-    while (cursor < markers.length) {
-      const observedAt = timestamp(markers[cursor].observedAt);
-      const beforeTrace =
-        direction === 1 ? observedAt <= startedAt : observedAt > startedAt;
-      if (!beforeTrace) break;
-      cursor++;
-    }
-    if (
-      cursor > first &&
-      previous &&
-      Number.isFinite(timestamp(previous.trace.startedAt))
-    ) {
-      rows.push({
-        kind: "reload",
-        reload: markers[direction === 1 ? cursor - 1 : first],
-        stripe: previous.stripe,
-        nextStripe: stripe,
-      });
+    if (chronological && cursor < markers.length) {
+      const time = timestamp(trace.startedAt);
+      const first = cursor;
+      while (
+        cursor < markers.length &&
+        (ascending ? markers[cursor].time <= time : markers[cursor].time > time)
+      )
+        cursor++;
+      if (cursor > first && Number.isFinite(previousTime)) {
+        rows.push({
+          kind: "reload",
+          reload: markers[ascending ? cursor - 1 : first].reload,
+          stripe: rows.at(-1).stripe,
+          nextStripe: stripe,
+        });
+      }
+      previousTime = time;
     }
     rows.push({ kind: "trace", trace, stripe });
     stripe = stripe === "base" ? "alternate" : "base";
   }
-  return rows;
+  return { rows, hiddenReloads: !chronological && markers.length > 0 };
 }

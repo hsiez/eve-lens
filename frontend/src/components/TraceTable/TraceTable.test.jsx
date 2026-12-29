@@ -254,6 +254,11 @@ test.each(["ascending", "descending"])(
       ...container.querySelectorAll('[data-row-kind="reload"] time'),
     ].map((time) => new Date(time.dateTime).getUTCMinutes());
     expect(times).toEqual([5]);
+    expect(
+      [...container.querySelectorAll("tbody tr")].map(
+        (row) => row.dataset.rowKind,
+      ),
+    ).toEqual(["trace", "reload", "trace"]);
   },
 );
 
@@ -273,7 +278,10 @@ test.each(["ascending", "descending"])(
     expect(screen.getAllByRole("row")[2]).toHaveTextContent("Agent Reloaded");
     rerender(
       <TraceTable
-        traces={[newer, { traceId: "unknown" }]}
+        traces={[
+          direction === "ascending" ? older : newer,
+          { traceId: "unknown" },
+        ]}
         reloads={reloads}
         sort={{ key: "startedAt", direction }}
       />,
@@ -311,7 +319,23 @@ test("empty and single-trace results hide reloads, as do nonchronological sorts"
     rerender(<TraceTable traces={[trace]} reloads={observedReloads} />);
     expect(screen.queryByText("Agent Reloaded")).toBeNull();
     expect(screen.getByText(trace.label)).toBeVisible();
+    rerender(
+      <TraceTable
+        traces={[trace]}
+        reloads={observedReloads}
+        sort={{ key: "durationMs", direction: "descending" }}
+      />,
+    );
+    expect(screen.queryByText(/Reload markers/)).toBeNull();
   }
+  rerender(
+    <TraceTable
+      traces={traceHistory.slice(0, 2)}
+      reloads={observedReloads}
+      sort={{ key: "durationMs", direction: "descending" }}
+    />,
+  );
+  expect(screen.queryByText(/Reload markers/)).toBeNull();
   rerender(
     <TraceTable
       traces={traceHistory}

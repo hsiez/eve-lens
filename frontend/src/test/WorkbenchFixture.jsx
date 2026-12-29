@@ -25,7 +25,8 @@ export function WorkbenchFixture() {
   const [sessionId, setSessionId] = useState("");
   const [messages, setMessages] = useState({});
   const [reloads, setReloads] = useState(observedReloads);
-  const traces = traceHistory
+  const [history, setHistory] = useState(traceHistory);
+  const traces = history
     .filter(
       (item) =>
         item.agentNames.includes(agent) &&
@@ -88,25 +89,28 @@ export function WorkbenchFixture() {
           >
             <Button
               disabled={agent !== "support"}
-              onClick={() =>
-                setReloads((previous) => [
-                  ...previous,
+              onClick={() => {
+                const time = Date.parse(history[0].startedAt) + 60_000;
+                setReloads([
+                  ...reloads,
                   {
-                    id: `fixture-reload-${previous.length + 1}`,
+                    id: `fixture-reload-${time}`,
                     type: "agent.reloaded",
-                    observedAt: new Date(
-                      Math.max(
-                        ...traceHistory.map((item) =>
-                          Date.parse(item.startedAt),
-                        ),
-                        ...previous.map((item) => Date.parse(item.observedAt)),
-                      ) + 60_000,
-                    ).toISOString(),
+                    observedAt: new Date(time).toISOString(),
                   },
-                ])
-              }
+                ]);
+                setHistory([
+                  {
+                    ...traceHistory[0],
+                    traceId: time.toString(16).padStart(32, "0"),
+                    label: "Check deployment after reload",
+                    startedAt: new Date(time + 1000).toISOString(),
+                  },
+                  ...history,
+                ]);
+              }}
             >
-              Simulate reload (fixture)
+              Simulate reload and trace (fixture)
             </Button>
           </TraceToolbar>
           <ResultsState
