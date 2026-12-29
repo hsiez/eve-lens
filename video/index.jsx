@@ -10,6 +10,7 @@ import {
   useCurrentFrame,
 } from "remotion";
 
+import { clicks, captureWidth, captureHeight } from "./clicks.mjs";
 import { connector, prompt } from "./typing.mjs";
 
 const fps = 24;
@@ -23,29 +24,19 @@ const move = (t, keys) =>
     keys.map((k) => k[1]),
     { ...clamp, easing: ease },
   );
+const actions = Object.values(clicks);
 const shots = [
+  ...actions.map(({ at, shot }) => [at, shot]),
   [0, "trace"],
-  [1.8, "start"],
-  [3.45, "menu"],
-  [5.1, "file"],
   [5.9, "commands"],
   [7.4, "skills"],
-  [9, "skill"],
   ...connector.map(({ frame, image }) => [frame / fps, image]),
   [9.65, "connections"],
-  [11.4, "ready"],
   ...prompt.map(({ frame, image }) => [frame / fps, image]),
   [14.9, "draft"],
-  [16.7, "reply"],
-  [20.8, "trace"],
-  [23.3, "waterfall"],
-  [27.6, "timeline"],
   [28.9, "result"],
-  [33.4, "trace"],
-];
+].sort(([a], [b]) => a - b);
 
-const captureWidth = 1038;
-const captureHeight = 599;
 const overview = [captureWidth / 2, captureHeight / 2, captureWidth];
 const cameraMoves = [
   [0.62, 2.15, 747, 288, 614, -33],
@@ -57,8 +48,8 @@ const cameraMoves = [
   [16.65, 17.97, 647, 256, 434, 16],
   [18.18, 20.32, 366, 264, 400, -29],
   [20.64, 22.03, 192, 251, 382, 19],
-  [23.42, 25.45, 247, 329, 494, 12],
-  [25.05, 27.24, 553, 329, 365, -30],
+  [23.38, 24.95, 783, 330, 526, -32],
+  [25.14, 27.24, 553, 329, 365, 18],
   [27.56, 29.15, 226, 349, 409, -27],
   [28.88, 30.98, 450, 380, 366, 21],
   [31.55, 33.32, ...overview, 21],
@@ -67,42 +58,42 @@ const cameraMoves = [
 const cursor = [
   [0, 545, 328],
   [0.66, 545, 328],
-  [1.67, 799, 30, 649, 102],
-  [2, 799, 30],
-  [3.34, 224, 557, 490, 225],
-  [3.87, 224, 557],
-  [4.94, 247, 172, 328, 396],
-  [5.49, 247, 172],
+  [1.67, ...clicks.chat.point, 649, 102],
+  [2, ...clicks.chat.point],
+  [3.34, ...clicks.options.point, 490, 225],
+  [3.87, ...clicks.options.point],
+  [4.94, ...clicks.files.point, 328, 396],
+  [5.49, ...clicks.files.point],
   [6.15, 298, 510, 212, 381],
   [8.08, 298, 510],
-  [8.86, 266, 361, 256, 472],
-  [9.23, 266, 361],
+  [8.86, ...clicks.skill.point, 256, 472],
+  [9.23, ...clicks.skill.point],
   [9.77, 311, 428, 312, 393],
   [10.57, 311, 428],
-  [11.26, 251, 390, 277, 449],
-  [11.69, 251, 390],
+  [11.26, ...clicks.connection.point, 277, 449],
+  [11.69, ...clicks.connection.point],
   [12.56, 399, 536, 302, 524],
   [15.41, 399, 536],
-  [16.6, 814, 557, 571, 487],
-  [16.94, 814, 557],
+  [16.6, ...clicks.send.point, 571, 487],
+  [16.94, ...clicks.send.point],
   [17.84, 702, 269, 823, 398],
   [18.33, 702, 269],
-  [20.47, 204, 341, 414, 392],
-  [20.96, 204, 341],
+  [20.47, ...clicks.trace.point, 414, 392],
+  [20.96, ...clicks.trace.point],
   [21.62, 118, 377, 159, 333],
   [22.15, 118, 377],
-  [23.15, 355, 191, 202, 209],
-  [23.65, 355, 191],
-  [24.59, 88, 349, 156, 190],
-  [25.24, 88, 349],
-  [27.06, 521, 349, 307, 245],
-  [27.72, 521, 349],
+  [23.15, ...clicks.timeline.point, 202, 209],
+  [23.65, ...clicks.timeline.point],
+  [24.88, ...clicks.close.point, 788, 156],
+  [25.24, ...clicks.close.point],
+  [27.06, ...clicks.logs.point, 772, 267],
+  [27.72, ...clicks.logs.point],
   [28.81, 301, 466, 467, 463],
   [29.5, 301, 466],
   [30.72, 546, 528, 399, 576],
   [31.98, 546, 528],
-  [33.25, 1009, 191, 633, 295],
-  [34, 1009, 191],
+  [33.25, ...clicks.tree.point, 633, 295],
+  [34, ...clicks.tree.point],
 ];
 
 function cameraAt(t) {
@@ -149,9 +140,7 @@ function Demo() {
   const zoom = 864 / width;
   const press = Math.max(
     0,
-    ...[1.8, 3.45, 5.1, 9, 11.4, 16.7, 20.8, 23.3, 27.6, 33.4].map((at) =>
-      ease(Math.max(0, 1 - Math.abs(t - at) / 0.16)),
-    ),
+    ...actions.map(({ at }) => ease(Math.max(0, 1 - Math.abs(t - at) / 0.16))),
   );
   return (
     <AbsoluteFill style={{ backgroundColor: "#1b1b1b" }}>

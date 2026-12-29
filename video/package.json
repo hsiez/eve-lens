@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "capture": "node capture.mjs",
+    "social": "node social.mjs",
     "render": "remotion render index.jsx Lens ../website/public/lens-demo.mp4 --codec=h264 --crf=21 --concurrency=3 --muted",
     "poster": "remotion still index.jsx Lens ../website/public/lens-demo.jpg --frame=0"
   },

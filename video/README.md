@@ -37,3 +37,9 @@ Cursor keyframes use `[seconds, x, y, controlX, controlY]`. The control point be
 ### Typing
 
 The character timings in `typing.mjs` are absolute frame numbers at 24 fps. Each entry captures the real composer after a single keystroke, including spaces. Keep one frame number per character and leave enough time to read the draft before the camera moves to Send.
+
+## Check the recording and social preview
+
+The capture and render share the click targets in `clicks.mjs`. Capture checks the screenshot size and clicks each visible control at its recorded position. If a check fails after a layout change, measure the new bounds and review the camera moves before rendering.
+
+Run `npm run social` after capture to rebuild the shared Open Graph and X image from the trace screenshot. Check the crop at 1200 × 630. Update the image URL in `website/app/site.ts` when the artwork changes so crawlers can fetch a fresh copy.
