@@ -23,14 +23,14 @@ test("creates an isolated playground session and sends text through the composer
   expect(screen.getByRole("log")).toHaveTextContent("Inspect deployment");
 });
 
-test("the simulated reload adds the newest occurrence to the fixture timeline", async () => {
+test("a simulated reload stays hidden until a newer trace arrives", async () => {
   const user = userEvent.setup();
   render(<WorkbenchFixture />);
   expect(screen.getAllByText("Agent Reloaded")).toHaveLength(1);
   await user.click(
     screen.getByRole("button", { name: "Simulate reload (fixture)" }),
   );
-  expect(screen.getAllByText("Agent Reloaded")).toHaveLength(2);
+  expect(screen.getAllByText("Agent Reloaded")).toHaveLength(1);
   const rows = screen.getAllByRole("row");
-  expect(rows[1]).toHaveTextContent("Agent Reloaded");
+  expect(rows[1]).toHaveAttribute("data-row-kind", "trace");
 });

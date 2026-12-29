@@ -27,29 +27,31 @@ export function traceTimeline(traces, reloads, sort) {
   const rows = [];
   let cursor = 0;
   let stripe = "base";
-  let previousStripe = stripe;
-  function appendLatestReload(startedAt, nextStripe) {
-    const first = cursor;
-    while (
-      cursor < markers.length &&
-      (!Number.isFinite(startedAt) ||
-        direction * (timestamp(markers[cursor].observedAt) - startedAt) <= 0)
-    )
-      cursor++;
-    if (cursor === first) return;
-    rows.push({
-      kind: "reload",
-      reload: markers[direction === 1 ? cursor - 1 : first],
-      stripe: previousStripe,
-      nextStripe,
-    });
-  }
   for (const trace of traces) {
-    appendLatestReload(timestamp(trace.startedAt), stripe);
+    const startedAt = timestamp(trace.startedAt);
+    const previous = rows.at(-1);
+    const first = cursor;
+    while (cursor < markers.length) {
+      const observedAt = timestamp(markers[cursor].observedAt);
+      const beforeTrace =
+        direction === 1 ? observedAt <= startedAt : observedAt > startedAt;
+      if (!beforeTrace) break;
+      cursor++;
+    }
+    if (
+      cursor > first &&
+      previous &&
+      Number.isFinite(timestamp(previous.trace.startedAt))
+    ) {
+      rows.push({
+        kind: "reload",
+        reload: markers[direction === 1 ? cursor - 1 : first],
+        stripe: previous.stripe,
+        nextStripe: stripe,
+      });
+    }
     rows.push({ kind: "trace", trace, stripe });
-    previousStripe = stripe;
     stripe = stripe === "base" ? "alternate" : "base";
   }
-  appendLatestReload(undefined, previousStripe);
   return rows;
 }

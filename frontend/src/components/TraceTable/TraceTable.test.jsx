@@ -225,10 +225,8 @@ test("reload dividers match neighboring stripes without shifting trace stripes",
       .filter((row) => row.dataset.rowKind === "reload")
       .map((row) => [row.dataset.stripe, row.dataset.nextStripe]),
   ).toEqual([
-    ["base", "base"],
     ["base", "alternate"],
     ["alternate", "base"],
-    ["alternate", "alternate"],
   ]);
 });
 
@@ -255,7 +253,32 @@ test.each(["ascending", "descending"])(
     const times = [
       ...container.querySelectorAll('[data-row-kind="reload"] time'),
     ].map((time) => new Date(time.dateTime).getUTCMinutes());
-    expect(times).toEqual(direction === "ascending" ? [2, 5, 8] : [8, 5, 2]);
+    expect(times).toEqual([5]);
+  },
+);
+
+test.each(["ascending", "descending"])(
+  "a reload at a trace start separates it from older traces in %s order",
+  (direction) => {
+    const [newer, older] = traceHistory;
+    const reloads = [{ ...observedReloads[0], observedAt: newer.startedAt }];
+    const traces = direction === "ascending" ? [older, newer] : [newer, older];
+    const { rerender } = render(
+      <TraceTable
+        traces={traces}
+        reloads={reloads}
+        sort={{ key: "startedAt", direction }}
+      />,
+    );
+    expect(screen.getAllByRole("row")[2]).toHaveTextContent("Agent Reloaded");
+    rerender(
+      <TraceTable
+        traces={[newer, { traceId: "unknown" }]}
+        reloads={reloads}
+        sort={{ key: "startedAt", direction }}
+      />,
+    );
+    expect(screen.queryByText("Agent Reloaded")).toBeNull();
   },
 );
 
@@ -279,11 +302,16 @@ test("ascending chronology inserts markers without assigning unknown-time traces
   expect(rows.at(-1)).toHaveTextContent("Unknown start");
 });
 
-test("reload-only timelines remain visible and nonchronological sorts omit markers", () => {
+test("empty and single-trace results hide reloads, as do nonchronological sorts", () => {
   const { rerender } = render(
     <TraceTable traces={[]} reloads={observedReloads} />,
   );
-  expect(screen.getByText("Agent Reloaded")).toBeVisible();
+  expect(screen.queryByText("Agent Reloaded")).toBeNull();
+  for (const trace of [traceHistory[0], traceHistory.at(-1)]) {
+    rerender(<TraceTable traces={[trace]} reloads={observedReloads} />);
+    expect(screen.queryByText("Agent Reloaded")).toBeNull();
+    expect(screen.getByText(trace.label)).toBeVisible();
+  }
   rerender(
     <TraceTable
       traces={traceHistory}
