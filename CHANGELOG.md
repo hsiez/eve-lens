@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-beta.9
+
+- See the message above trace stats. Open a long message to read it in full.
+- See one reload divider between visible traces, even after several reloads.
+- Find setup and troubleshooting steps in shorter task guides.
+
 ## 0.2.0-beta.8
 
 - Run Lens with eve 1.28.0. Lens still supports 1.21.0 and 1.25.0.
