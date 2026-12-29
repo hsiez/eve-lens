@@ -274,8 +274,13 @@ try {
   }
 
   const copy = page.getByRole("button", { name: "Copy command" });
-  const brush = page.locator(".eve-lens-copy-brush");
   const command = page.locator(".eve-lens-command");
+  const hasSweep = () =>
+    command.evaluate((node) =>
+      getComputedStyle(node, "::after").animationName.includes(
+        "eve-lens-copy-highlight",
+      ),
+    );
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", {
       value: {
@@ -295,7 +300,7 @@ try {
       await page.evaluate(() => window.copiedCommand),
       await command.textContent(),
     );
-    assert.equal(await brush.isVisible(), reducedMotion === "no-preference");
+    assert.equal(await hasSweep(), reducedMotion === "no-preference");
     assert.deepEqual(await command.boundingBox(), bounds);
     await page
       .locator(".eve-lens-launch-copy[data-copied]")
@@ -306,7 +311,7 @@ try {
   });
   await copy.click();
   await page.getByText("Copy failed. Try again.").waitFor();
-  assert.equal(await brush.isVisible(), false);
+  assert.equal(await hasSweep(), false);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

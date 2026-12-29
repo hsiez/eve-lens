@@ -264,41 +264,18 @@ html {
   display: inline-block;
 }
 
-.eve-lens-copy-brush {
-  display: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .eve-lens-launch:has([data-copied]) .eve-lens-command {
-    --brush-cells: 5;
-    --brush-overhang: calc(-100% * var(--brush-cells) / var(--copy-characters));
+  .eve-lens-launch:has([data-copied]) .eve-lens-command::after {
     --sweep-duration: calc(3 * var(--eve-lens-motion-duration-feedback));
-    --sweep-steps: steps(calc(var(--copy-characters) + var(--brush-cells)));
-  }
-
-  .eve-lens-launch:has([data-copied]) .eve-lens-command::after,
-  .eve-lens-launch:has([data-copied]) .eve-lens-copy-brush {
-    display: block;
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
     pointer-events: none;
     user-select: none;
-  }
-
-  .eve-lens-launch:has([data-copied]) .eve-lens-copy-brush {
-    background: var(--eve-lens-surface-secondary);
-    color: var(--eve-lens-fill-border-purple);
-    animation: eve-lens-copy-sweep var(--sweep-duration) var(--sweep-steps) both;
-  }
-
-  .eve-lens-launch:has([data-copied]) .eve-lens-command::after {
     content: attr(data-command) / "";
     background: var(--eve-lens-fill-border-purple);
     color: var(--eve-lens-surface-page);
     animation:
-      eve-lens-copy-highlight var(--sweep-duration) var(--sweep-steps) both,
+      eve-lens-copy-highlight var(--sweep-duration) var(--eve-lens-motion-easing-move) both,
       eve-lens-copy-fade calc(2 * var(--eve-lens-motion-duration-feedback))
         var(--eve-lens-motion-easing-press)
         calc(var(--sweep-duration) + var(--eve-lens-motion-duration-feedback)) forwards;
@@ -307,7 +284,7 @@ html {
 
 @keyframes eve-lens-copy-highlight {
   from {
-    clip-path: inset(0 calc(100% - var(--brush-overhang)) 0 0);
+    clip-path: inset(0 100% 0 0);
   }
   to {
     clip-path: inset(0);
@@ -317,15 +294,6 @@ html {
 @keyframes eve-lens-copy-fade {
   to {
     opacity: 0;
-  }
-}
-
-@keyframes eve-lens-copy-sweep {
-  from {
-    clip-path: inset(0 100% 0 var(--brush-overhang));
-  }
-  to {
-    clip-path: inset(0 var(--brush-overhang) 0 100%);
   }
 }
 
