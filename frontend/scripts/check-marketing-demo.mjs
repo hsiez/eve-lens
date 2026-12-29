@@ -272,6 +272,42 @@ try {
     assert.deepEqual(errors, []);
     console.log("Verified the marketing demo at", width);
   }
+
+  const copy = page.getByRole("button", { name: "Copy command" });
+  const brush = page.locator(".eve-lens-copy-brush");
+  const command = page.locator(".eve-lens-command");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText(value) {
+          if (window.rejectCopy) throw new Error("Clipboard unavailable");
+          window.copiedCommand = value;
+        },
+      },
+    });
+  });
+  for (const reducedMotion of ["reduce", "no-preference"]) {
+    await page.emulateMedia({ reducedMotion });
+    const bounds = await command.boundingBox();
+    await copy.click();
+    await page.locator(".eve-lens-launch-copy[data-copied]").waitFor();
+    assert.equal(
+      await page.evaluate(() => window.copiedCommand),
+      await command.textContent(),
+    );
+    assert.equal(await brush.isVisible(), reducedMotion === "no-preference");
+    assert.deepEqual(await command.boundingBox(), bounds);
+    await page
+      .locator(".eve-lens-launch-copy[data-copied]")
+      .waitFor({ state: "detached" });
+  }
+  await page.evaluate(() => {
+    window.rejectCopy = true;
+  });
+  await copy.click();
+  await page.getByText("Copy failed. Try again.").waitFor();
+  assert.equal(await brush.isVisible(), false);
+  assert.deepEqual(errors, []);
 } finally {
   await browser.close();
 }
