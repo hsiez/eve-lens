@@ -222,6 +222,9 @@ try {
     await tab("Trace view").click();
     const stats = demo.getByRole("group", { name: "Trace stats" });
     await stats.waitFor();
+    await demo
+      .getByRole("heading", { name: "Can you verify the deployment?" })
+      .waitFor();
     for (const label of ["Timing", "Steps", "Usage", "IDs"]) {
       assert.ok(await stats.getByLabel(label, { exact: true }).isVisible());
     }

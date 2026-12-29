@@ -94,6 +94,12 @@ try {
   await shot("reply");
   await button("View trace").click();
   await demo.getByRole("treeitem", { name: /read_logs/ }).waitFor();
+  await demo
+    .getByRole("heading", {
+      name: prompt.map(({ key }) => key).join(""),
+      exact: true,
+    })
+    .waitFor();
   await shot("trace");
   await button("Timeline").click();
   await shot("timeline");

@@ -28,7 +28,7 @@ In `video/`, run `npm ci`. Install Chromium with `(cd ../frontend && npx playwri
 
 The camera and pointer use coordinates from the captured workbench. Recheck both after layout changes.
 
-The camera follows a single desktop layout throughout the 34-second loop. Each move in `index.jsx` uses `[start, end, centerX, centerY, width, bend]`. Times are in seconds. Width and bend are in workbench pixels. Bend sets the signed distance from the straight path at its midpoint. Overlap adjacent intervals to carry momentum through a turn, or leave a gap to hold the frame. The camera reaches peak speed early so it has more time to settle. The 1054 × 639 workbench sits on the same plain surface as the live demo. The first and last frames show the same trace with the pointer hidden. The video has no audio track.
+The camera follows a single desktop layout throughout the 34-second loop. Each move in `index.jsx` uses `[start, end, centerX, centerY, width, bend]`. Times are in seconds. Width and bend are in workbench pixels. Bend sets the signed distance from the straight path at its midpoint. Overlap adjacent intervals to carry momentum through a turn, or leave a gap to hold the frame. The camera reaches peak speed early so it has more time to settle. The 1038 × 599 workbench sits on the same plain surface as the live demo. The first and last frames show the same trace with the pointer hidden. The video has no audio track.
 
 ### Pointer
 
