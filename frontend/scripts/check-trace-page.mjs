@@ -491,20 +491,27 @@ export async function checkTracePage(page, base, theme, axe) {
   const original = await previewButton.textContent();
   assert.ok(original.startsWith("  Investigate") && original.endsWith("🚀\n"));
   assert.equal(await full.textContent(), original);
-  await full.evaluate(async (node) => {
-    await Promise.all(
-      node.getAnimations().map((animation) => animation.finished),
+  const body = full.locator(".eve-lens-trace-message-body:focus");
+  await body.waitFor();
+  const atEnd = () =>
+    body.evaluate(
+      (node) => node.scrollTop + node.clientHeight >= node.scrollHeight - 1,
     );
-  });
-  await page.keyboard.press("End");
-  await page.waitForFunction(() => {
-    const body = document.activeElement;
-    return (
-      body.closest('[role="dialog"]') &&
-      body.scrollTop > 0 &&
-      body.scrollTop + body.clientHeight >= body.scrollHeight - 1
-    );
-  });
+  assert.equal(await atEnd(), false);
+  for (let step = 0; step < 5 && !(await atEnd()); step++) {
+    const scroll = await body.evaluateHandle((node) => ({
+      finished: new Promise((resolve) =>
+        node.addEventListener("scrollend", () => resolve(true), { once: true }),
+      ),
+    }));
+    await page.keyboard.press("PageDown");
+    await page.waitForFunction((event) => event.finished, scroll);
+    await scroll.dispose();
+  }
+  assert.ok(
+    await atEnd(),
+    "Keyboard users can reach the last line of the message",
+  );
   await page.addScriptTag({ content: axe });
   assert.deepEqual(
     await full.evaluate(async (node) =>
