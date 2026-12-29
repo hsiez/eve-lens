@@ -41,16 +41,18 @@ html {
 }
 
 .eve-lens-demo-section {
+  --demo-inset: var(--eve-lens-space-inset-spacious);
   block-size: clamp(
     var(--eve-lens-size-marketing-demo-min-height),
     82dvh,
     var(--eve-lens-size-marketing-demo-max-height)
   );
   overflow: hidden;
-  padding-inline: var(--eve-lens-space-inset-default);
+  padding: var(--demo-inset);
+  padding-block-start: calc(var(--demo-inset) - var(--eve-lens-space-inset-compact));
   border: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
   border-radius: calc(
-    var(--eve-lens-size-radius-panel) + var(--eve-lens-space-inset-default) +
+    var(--eve-lens-size-radius-panel) + var(--demo-inset) +
       var(--eve-lens-size-border-control)
   );
   background: var(--eve-lens-surface-page);
@@ -109,7 +111,7 @@ html {
 }
 
 .eve-lens-demo .eve-lens-workbench-tabs {
-  margin-inline: 0;
+  margin: 0;
 }
 
 .eve-lens-brand {
