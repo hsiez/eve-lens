@@ -2,6 +2,9 @@
 
 Next.js marketing site and interactive UI preview for Lens. The preview
 uses synthetic data and a canned chat response; it does not call an LLM or eve.
+Demo messages and attachments stay in browser memory until the chat is discarded
+or the page reloads. The demo checks the combined 5 MB limit per message before
+reading any file contents.
 
 Follow the [shared tooltip guidelines](../frontend/README.md#when-to-use-tooltips) for marketing controls and the interactive preview. Use `eve-lens-ui` controls for icon-only actions and hints that reveal additional detail.
 
